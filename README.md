@@ -31,7 +31,7 @@ If these skills already exist as loose files in `~/.claude/skills` or `~/.claude
 | `compact-notes` | Condenses a note, one section of it, or pasted text, keeping decisions, owners and open questions. Works on its own or loaded by other skills |
 | `create-pr` | Opens or updates a GitHub PR with a concise, reviewer-first description, shaped to the PR's type, with examples for common types, then humanized |
 | `humanizer` | Rewrites AI-sounding prose so it reads like a person wrote it, keeping what it says. Forked from [blader/humanizer](https://github.com/blader/humanizer) v4.0.0 (MIT). Works on its own, and the skills that draft prose run it before showing or writing it |
-| `guided-code-review` | Guided review of a PR from its URL: a plain summary, a review map (routes, environments, ticket, Confluence, API docs, files to read first), then a two-axis code review (Standards and Spec). Read-only. Invoke it yourself; it never triggers on its own |
+| `guided-code-review` | Guided review of a PR from its URL: a plain summary, a review map (routes, environments, ticket, Confluence, API docs, files to read first), then a two-axis code review (Standards and Spec), and a short approval comment when nothing blocks. Read-only. Invoke it yourself; it never triggers on its own |
 | `trace` | Traces an issue across Jira, GitHub, Confluence, Slack and notes, and checks it against your notes. Read-only |
 | `orchestrate` | Runs a large task with the main agent delegating to subagents. Invoke it yourself; it never triggers on its own |
 
