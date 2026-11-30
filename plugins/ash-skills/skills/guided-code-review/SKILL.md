@@ -1,6 +1,6 @@
 ---
 name: guided-code-review
-description: Guided review of a GitHub PR from its URL. Gives a plain summary of what the PR does, a review map (affected app routes, environments, ticket, Confluence pages, API docs, files to read first), then runs Matt Pocock's two-axis code-review (Standards and Spec). Invoke it yourself; it never triggers on its own.
+description: Guided review of a GitHub PR from its URL. Gives a plain summary of what the PR does, a review map (affected app routes, environments, ticket, Confluence pages, API docs, files to read first), then runs Matt Pocock's two-axis code-review (Standards and Spec), and drafts a short approval comment when nothing blocks. Invoke it yourself; it never triggers on its own.
 argument-hint: "<GitHub PR URL>"
 disable-model-invocation: true
 ---
@@ -12,8 +12,9 @@ The only input is a PR URL, such as `https://github.com/<owner>/<repo>/pull/<n>`
 1. **Summary**: what the PR does and why.
 2. **Review map**: where the change lives in the running app, and the links and files a reviewer needs.
 3. **Code review**: Matt Pocock's `code-review`, with Standards and Spec reported side by side.
+4. **Approval comment**: only when nothing blocks, a short comment for me to post.
 
-This is read-only. Leave the PR alone: no comments, reviews, labels or pushes. Never check out a branch in any working checkout either.
+This is read-only. Leave the PR alone: no comments, reviews, labels or pushes. I post the approval comment myself. Never check out a branch in any working checkout either.
 
 ## 1. Gather
 
@@ -73,4 +74,18 @@ Use one sub-agent at most. Give the Standards axis to one background agent with 
 
 Before printing, run the prose from the Summary, the Review map and the Code review through this plugin's `humanizer` skill in embedded mode. If it isn't loaded, read `../humanizer/SKILL.md` and apply it. It changes prose only: code, paths, URLs, ticket keys and table data stay exactly as written. Check that no finding, file reference or number was lost in the rewrite.
 
-Print the three parts under `# Summary`, `# Review map` and `# Code review`. End with one line on what you didn't check, for example "didn't run tests" or "links not opened". Then offer once to publish it as an Artifact page for sharing.
+Print the three parts under `# Summary`, `# Review map` and `# Code review`, then the approval comment from step 6 if there is one. End with one line on what you didn't check, for example "didn't run tests" or "links not opened". Then offer once to publish it as an Artifact page for sharing.
+
+## 6. Approval comment
+
+When no finding on either axis blocks the PR and approval is a given, draft a comment for me to post with the approval, under `# Approval comment` in a quote block. It replaces a bare "LGTM" and is short and sweet:
+
+- One or two sentences, then `LGTM 👍`.
+- Name one or two specific things the author did well, taken from the review: something reused rather than rebuilt, an edge case the tests pin down, a small diff for the job.
+- No findings, nits or suggestions in it. If a non-blocking nit is worth passing on, offer it as a separate optional line below the quote.
+
+For example:
+
+> Nice and tidy. Reusing `multiSelect` kept this to a couple of lines, and the "No role" combo cases plus the lone-value URL test cover the edges I'd have checked. LGTM 👍
+
+Skip this step when any finding should block, and say why in one line instead.
