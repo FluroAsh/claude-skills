@@ -1,6 +1,6 @@
 ---
 name: compact-notes
-description: Condense, tidy or summarise notes in place — a whole note, one section of it, or pasted text. Use when asked to compact, condense, shorten, clean up or summarise meeting notes or a transcription-tool paste. Keeps decisions, owners, numbers, ticket keys and open questions; drops filler and paste noise. Drafts first, writes only on confirmation.
+description: Condense, tidy or summarise notes in place — a whole note, one section of it, or pasted text. Use when asked to compact, condense, shorten, clean up or summarise meeting notes or a transcription-tool paste. Keeps decisions, owners, numbers, ticket keys and open questions; drops filler and paste noise. Shows the draft, then writes it without asking.
 argument-hint: "<file> [instructions] [--section \"Heading\"] [--keep-original] [--dry-run]"
 ---
 
@@ -76,16 +76,15 @@ Each refinement ("shorter", "you dropped X") re-runs on the original source, not
 ## Workflow
 
 1. Read the note and find the source.
-2. Draft. Show it in the terminal with line counts before and after.
-3. Refine on request (see Refining).
+2. Draft. Show it in the terminal with line counts before and after, then go straight to the write.
+3. Refine on request (see Refining). A refinement after the write re-runs on the original only if `--keep-original` was used; otherwise on the written note.
 4. `--dry-run`: stop here.
-5. Ask to write, saying the original will be removed (or kept under `## Original notes` with `--keep-original`). Write only on a yes.
-6. Write:
+5. Write straight away, without asking:
    - Replace only the source.
    - Set `updated` (today, `YYYY-MM-DD`) and `compacted` (today) in the frontmatter.
    - Whole note: remove any paste hint (`%% … %%`). With `--section`, the frontmatter is the only change outside the section; everything else stays byte-identical.
-7. Verify the written note, ignoring `## Original notes` (kept unchanged): one H1, no leftover transcript or paste hint, no double blank lines, a blank line before every table. With `--section`, check only the section. Fix and re-check if any fail.
-8. Report the path, line counts before and after, and `obsidian://open?vault={vault}&file={path, URL-encoded, no .md}`.
+6. Verify the written note, ignoring `## Original notes` (kept unchanged): one H1, no leftover transcript or paste hint, no double blank lines, a blank line before every table. With `--section`, check only the section. Fix and re-check if any fail.
+7. Report the path, line counts before and after, and `obsidian://open?vault={vault}&file={path, URL-encoded, no .md}`.
 
 ## When loaded by another skill
 
@@ -93,11 +92,11 @@ Another skill (e.g. `standup --after`, `dev-note --after`) may load this one; it
 
 - The caller supplies the section (`--section`) and its shape as instructions. The caller's shape overrides the default shape; Keep, Drop, Clean up and Fidelity still apply.
 - Produce the draft and ask nothing. Do not write.
-- The calling skill owns the single confirmation and the write. If it then asks for the write, run steps 6–8.
+- The calling skill owns the single confirmation and the write. If it then asks for the write, run steps 5–7.
 
 ## Rules
 
 - Run the draft through `ash-skills:humanizer` (embedded mode) before showing it. Keep names, numbers, links and the shape in use.
-- Nothing is written without confirmation.
+- Never ask before writing. Show the draft and write it in the same turn, unless `--dry-run`.
 - `--dry-run` never offers to write.
 - Never touch content outside the source.
