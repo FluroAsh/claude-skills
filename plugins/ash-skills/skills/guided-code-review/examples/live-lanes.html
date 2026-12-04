@@ -1,0 +1,25 @@
+<!--
+Scenario: code that runs in more than one pipeline, some from source and some from a
+pinned package (PR #4137). One lane per path, from merge to live, so "when does
+this ship" is answered at a glance.
+
+A guide, not a template: borrow the shape and the level of detail, and write
+the picture, headings and words for the PR in front of you.
+-->
+<style>
+.lanes{display:grid;gap:14px}
+.lane{display:grid;grid-template-columns:minmax(8em,11em) minmax(0,1fr);gap:12px;align-items:center}
+.stops{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.stop{border:1px solid var(--rule);border-radius:16px;padding:4px 10px;background:var(--bg)}
+.stop.live{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.stops .sep{color:var(--mute)}
+</style>
+<section class="band" id="live"><div class="wrap">
+  <h2>Half of it goes live on merge, half after a release</h2>
+  <p class="q">Which workflows pick this up, and when.</p>
+  <div class="lanes">
+    <div class="lane"><b>Closing a cycle</b><div class="stops"><span class="stop">Merge #4137</span><span class="sep">→</span><span class="stop live">Live</span><span class="note" style="margin:0">· <a href="https://github.com/megaport/web-monorepo/blob/da4063346c7d12d0eabefc69674c8cf172237baa/.github/workflows/i18n-plan-finalize.yml#L149">i18n-plan-finalize.yml</a> runs the script from source</span></div></div>
+    <div class="lane"><b>Merge-run start and finish</b><div class="stops"><span class="stop">Merge #4137</span><span class="sep">→</span><span class="stop">Release i18n-tools 2.10.x</span><span class="sep">→</span><span class="stop">Step 2 bumps <code>package-version</code></span><span class="sep">→</span><span class="stop live">Live</span><span class="note" style="margin:0">· <a href="https://github.com/megaport/web-monorepo/blob/da4063346c7d12d0eabefc69674c8cf172237baa/.github/workflows/i18n-translate-portal.yml#L51">i18n-translate-portal.yml</a> pins 2.8.0 today</span></div></div>
+  </div>
+  <p class="note">Nothing tests this against Slack before release, because a dry run skips the Slack jobs. The first cycle close after merge is the earliest real check. The first Portal merge run after step 2 proves AC A.</p>
+</div></section>

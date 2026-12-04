@@ -31,7 +31,7 @@ If these skills already exist as loose files in `~/.claude/skills` or `~/.claude
 | `compact-notes` | Condenses a note, one section of it, or pasted text, keeping decisions, owners and open questions. Works on its own or loaded by other skills |
 | `create-pr` | Opens or updates a GitHub PR with a concise, reviewer-first description, shaped to the PR's type, with examples for common types, then humanized |
 | `humanizer` | Rewrites AI-sounding prose so it reads like a person wrote it, keeping what it says. Forked from [blader/humanizer](https://github.com/blader/humanizer) v4.0.0 (MIT). Works on its own, and the skills that draft prose run it before showing or writing it |
-| `guided-code-review` | Guided review of a PR from its URL: an at-a-glance verdict, a plain summary (with an Evidence table when the proof is CI runs or other things outside the PR), a review map (routes, pipelines, environments, ticket, Confluence, API docs, files to read first), a two-axis code review (Standards and Spec), and a short approval comment when nothing blocks. Every reference is a link. Read-only. Invoke it yourself; it never triggers on its own |
+| `guided-code-review` | Guided review of a PR from its URL. Publishes the full review as a private Artifact page (background for a newcomer, the PR's screenshots, where to see it, what the diff does, claims checked, a two-axis code review, and a copyable approval comment) and prints a compact summary that links to it. Every reference is a link. Read-only. Invoke it yourself; it never triggers on its own |
 | `trace` | Traces an issue across Jira, GitHub, Confluence, Slack and notes, and checks it against your notes. Read-only |
 | `orchestrate` | Runs a large task with the main agent delegating to subagents. Invoke it yourself; it never triggers on its own |
 
@@ -52,7 +52,7 @@ Invoke skills namespaced, eg: `/ash-skills:standup`.
 | [GitHub CLI](https://cli.github.com) (`gh`), signed in | Optional | Work-log skills, `standup`, `progress`, `trace`, `create-pr`, `guided-code-review` | PR and review lookups are skipped; `create-pr` and `guided-code-review` can't run |
 | Slack MCP server | Optional | `daily-work-wrap`, `weekly-work-wrap`, `standup`, `progress`, `trace` | Slack signal is skipped |
 | [Sunsama](https://www.sunsama.com) MCP server | Optional | Work-log skills, `standup`, `progress`, `setup` | Skills work from git and your own input. It needs to expose `sunsama://tasks/{date}` and `sunsama://calendar/events/{date}` |
-| [mattpocock-skills](https://github.com/mattpocock/skills) `code-review` | Required for `guided-code-review` | `guided-code-review` | The summary and review map still print; the code review step can't run |
+| [mattpocock-skills](https://github.com/mattpocock/skills) `code-review` | Required for `guided-code-review` | `guided-code-review` | The page and summary still publish; the code review step can't run |
 
 ## Configuration
 

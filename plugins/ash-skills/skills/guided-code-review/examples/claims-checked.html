@@ -1,0 +1,28 @@
+<!--
+Scenario: a small PR whose description makes factual claims (PR #4138). A condensed
+diff of the key lines, then each claim beside where it was checked. Claims that fail
+become findings instead of rows here.
+
+A guide, not a template: borrow the shape and the level of detail, and write
+the picture, headings and words for the PR in front of you.
+-->
+<style>
+pre.diff{margin:0;background:var(--panel);border-radius:6px;padding:12px 0;overflow-x:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre.diff span{display:block;padding:0 14px;white-space:pre}
+pre.diff .a{background:var(--add)}
+pre.diff .d{background:var(--del)}
+pre.diff .c{color:var(--mute)}
+</style>
+<section class="band" id="change"><div class="wrap">
+  <h2>A wrapper swap and one move</h2>
+  <p class="q">What the 38 changed lines amount to.</p>
+  <pre class="diff" aria-label="Condensed diff of DiversityZoneSelect.vue"><span class="c">&lt;!-- DiversityZoneSelect.vue, condensed: the tooltip body moves unchanged --&gt;</span><span class="d">-  &lt;div class="tw:flex tw:items-center"&gt;</span><span class="a">+  &lt;MpHStack gap="xs" align-items="center"&gt;</span><span>     &lt;span class="tw:text-sm …"&gt;</span><span>       {{ t('services.diversity-zone') }}</span><span class="a">+      &lt;MpHelp …&gt;…&lt;/MpHelp&gt;</span><span>     &lt;/span&gt;</span><span class="d">-    &lt;MpHelp …&gt;…&lt;/MpHelp&gt;</span><span>     &lt;SegmentedSelect … /&gt;</span><span class="d">-  &lt;/div&gt;</span><span class="a">+  &lt;/MpHStack&gt;</span></pre>
+  <div class="scroll" style="margin-top:18px"><table>
+    <thead><tr><th>Claim in the PR description</th><th>Checked against</th><th></th></tr></thead>
+    <tbody>
+      <tr><td>#3935 dropped <code>gap-2</code>, the row's only space</td><td><a href="https://github.com/megaport/web-monorepo/commit/d024715502">d024715</a> removes <code>tw:gap-2</code> from this row</td><td>✅</td></tr>
+      <tr><td>Restores an 8px gap</td><td><code>xs</code> is 8px in <a href="https://github.com/megaport/web-monorepo/blob/487dab4f86ab964a668386a673593e25a1d20dde/libs/ui/src/components/layout/stack/MpStack.styles.ts#L55">MpStack.styles.ts:55</a>, the same as <code>gap-2</code></td><td>✅</td></tr>
+      <tr><td>Same shape as <code>LocationModeSelect</code></td><td>Its help icon also sits inside the label (<a href="https://github.com/megaport/web-monorepo/blob/487dab4f86ab964a668386a673593e25a1d20dde/apps/portal/src/components/ordering/LocationModeSelect.vue">LocationModeSelect.vue</a>), though it still uses a flex <code>div</code></td><td>✅</td></tr>
+    </tbody>
+  </table></div>
+</div></section>
