@@ -1,0 +1,65 @@
+<!--
+Scenario: a small UI fix (PR #4138, diversity zone gap).
+The picture is the component itself, before and after, drawn in HTML from the diff,
+with the problem outlined and the fix measured. It's labelled as a drawing; the real
+screenshot from the PR goes in "Where to see it" (where-to-see-it.html).
+
+A guide, not a template: borrow the shape and the level of detail, and write
+the picture, headings and words for the PR in front of you.
+-->
+<style>
+.band{padding-block:clamp(32px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.bars{display:grid;gap:10px;position:relative}
+.bar{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:26px}
+.mock{background:#fff;color:#1b2a25;border-radius:8px;padding:18px 16px 14px}
+.mock .cap{font-size:13px;font-weight:600;margin-bottom:12px;color:#4d5f58}
+.row{display:flex;align-items:center;flex-wrap:wrap;row-gap:8px}
+.lbl{font-size:14px;font-weight:500;white-space:nowrap}
+.help{display:inline-grid;place-items:center;width:var(--h,16px);height:var(--h,16px);border-radius:50%;border:1.5px solid #6b7d76;color:#6b7d76;font-size:10px;font-weight:700;vertical-align:-2px;margin-left:4px}
+.seg{display:inline-flex;border:1px solid #c9d3cf;border-radius:6px;overflow:hidden;font-size:13px}
+.seg span{padding:5px 10px;border-left:1px solid #c9d3cf}
+.seg span:first-child{border-left:0;background:#00463c;color:#fff}
+.gap{position:relative;width:8px;align-self:stretch}
+.gap::after{content:"8px";position:absolute;top:-16px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;color:#1f8a5a}
+.gap::before{content:"";position:absolute;inset:4px 0;background:repeating-linear-gradient(90deg,#1f8a5a 0 1px,transparent 1px 7px,#1f8a5a 7px 8px);opacity:.8}
+.touch{outline:2px solid var(--coral);outline-offset:2px;border-radius:2px}
+.mock .foot{font-size:12.5px;color:#4d5f58;margin-top:12px}
+</style>
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div>
+        <h1>PR #4138 puts back the 8px a refactor removed</h1>
+        <p class="lede">The diversity zone label sat flush against its "All" button after <a href="https://github.com/megaport/web-monorepo/pull/3935">#3935</a> dropped a <code>gap-2</code>. This one-file fix restores the gap with <code>MpHStack</code>. The code is right. The ticket's <code>dev-verified</code> label doesn't fit a change customers will see in six order flows.</p>
+        <span class="verdict">Approve. Ask about the QA label</span>
+      </div>
+      <div class="tally" aria-label="Findings by severity">
+        <div><b>0</b><span>blocking</span></div>
+        <div><b>1</b><span>should fix</span></div>
+        <div><b>0</b><span>nits</span></div>
+        <div><b>2</b><span>notes</span></div>
+      </div>
+    </div>
+    <div class="ba" role="img" aria-label="Before: the Diversity Zone label and help icon touch the All button. After: an 8px gap separates them, and the help icon sits inside the label at 14px.">
+      <div class="mock">
+        <div class="cap">Before, on main since #3935</div>
+        <div class="row"><span class="lbl touch">Diversity Zone</span><span class="help touch">?</span><span class="seg"><span>All</span><span>Red</span><span>Blue</span></span></div>
+        <div class="foot">The label and help icon touch "All" (outlined in red).</div>
+      </div>
+      <div class="mock">
+        <div class="cap">After, this PR</div>
+        <div class="row"><span class="lbl">Diversity Zone<span class="help" style="--h:14px">?</span></span><span class="gap"></span><span class="seg"><span>All</span><span>Red</span><span>Blue</span></span></div>
+        <div class="foot">An 8px gap (<code style="background:#eef3f1;color:#1b2a25">gap="xs"</code>), and the help icon now sits inside the 14px label.</div>
+      </div>
+    </div>
+    <p class="note" style="color:#cfe3db">A drawing based on the diff and the PR's screenshot, not a capture of the app.</p>
+    <nav class="toc" aria-label="Sections">
+      <a href="#where">Where to see it</a>
+      <a href="#change">What the diff does</a>
+      <a href="#review">Review findings</a>
+      <a href="#approve">Approval comment</a>
+      <a href="#links">Links and files</a>
+    </nav>
+  </div>
+</header>

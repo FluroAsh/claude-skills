@@ -1,0 +1,47 @@
+<!--
+Scenario: an app change (PR #4138). Routes the component reaches, traced from the
+page files; the PR's own screenshot, captioned with what it shows and which views it
+doesn't cover; a preview and an old-code environment to compare; how it reaches
+production. The screenshot is published beside the page via the Artifact `files` map.
+
+A guide, not a template: borrow the shape and the level of detail, and write
+the picture, headings and words for the PR in front of you.
+-->
+<style>
+.stops{display:flex;flex-wrap:wrap;gap:6px;align-items:center;font-size:14px}
+.stop{border:1px solid var(--rule);border-radius:16px;padding:4px 10px;background:var(--bg)}
+.stop.live{background:var(--ok);border-color:var(--ok);color:#fff;font-weight:600}
+.stops .sep{color:var(--mute)}
+.sep{color:var(--mute)}
+.shot{margin:22px 0 0;max-width:760px}
+.shot img{display:block;width:100%;height:auto;border:1px solid var(--rule);border-radius:6px;background:#fff}
+.shot figcaption{color:var(--mute);font-size:14px;margin-top:8px}
+</style>
+<section class="band" id="where"><div class="wrap">
+  <h2>It shows on Move connections and five create pages</h2>
+  <p class="q">Where the change lives in the app, and how to open it. <code>DiversityZoneSelect</code> is the shared row that picks or filters by diversity zone, so it needs no background.</p>
+  <div class="scroll"><table>
+    <thead><tr><th>Route</th><th>Rendered by</th><th>What to check</th></tr></thead>
+    <tbody>
+      <tr><td><code>/move-connections/&lt;productUid&gt;</code></td><td><code>MoveDestinationList</code> (filter mode)</td><td>The bug from the ticket: a gap before "All" in the Move To section</td></tr>
+      <tr><td><code>/services/create/port</code></td><td><code>CreatePortV2</code></td><td>The gap is there, and the help icon is a little smaller (14px)</td></tr>
+      <tr><td><code>/services/create/vxc</code> · <code>mcr</code> · <code>mve</code> · <code>nat-gateway</code></td><td><code>CreateVxcV2</code>, <code>CreateMcrV2</code>, <code>CreateMveV2</code>, <code>CreateNatGatewayV2</code></td><td>Same as Create Port</td></tr>
+      <tr><td><code>/services/create/interconnect-port</code></td><td><code>CreatePortV2</code></td><td>Not in the PR description. It also renders <code>CreatePortV2</code>, so it may show the row too</td></tr>
+    </tbody>
+  </table></div>
+  <figure class="shot">
+    <img src="shots/pr-1.png" width="1202" height="1017" alt="Move Connections page after the fix: the Diversity Zone label, help icon and All, Red, Blue buttons sit top right of Move To with a gap before All">
+    <figcaption>From the PR description, after the fix: Move connections. The selector is the row at the top right of <strong>Move To</strong>. There's no screenshot of a create page.</figcaption>
+  </figure>
+  <div class="split" style="margin-top:22px">
+    <div>
+      <h3>Open it</h3>
+      <p style="margin:0">PR preview: <a href="https://portal-qa3.megaport.com/?pr=4138">portal-qa3.megaport.com/?pr=4138</a>, which runs the new code. Compare it with <a href="https://portal-qa3.megaport.com/">portal-qa3 without <code>?pr</code></a>, which runs main and still has the bug.</p>
+    </div>
+    <div>
+      <h3>When it goes live</h3>
+      <div class="lane"><span class="stop">Merge</span><span class="sep">→</span><span class="stop">Someone runs Release</span><span class="sep">→</span><span class="stop">Staging</span><span class="sep">→</span><span class="stop live">Production</span></div>
+      <p class="note">Merging doesn't deploy. The next Portal release ships it, along with everything else merged by then.</p>
+    </div>
+  </div>
+</div></section>

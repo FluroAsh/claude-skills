@@ -1,0 +1,72 @@
+<!--
+Scenario: a change to a limit plus new control flow (PR #4137). A bar chart of the
+sizes against the hard limit, a retry flow, and one short diff of the call site.
+Figures from the ticket are marked "about". Pick only the pictures your PR needs.
+
+A guide, not a template: borrow the shape and the level of detail, and write
+the picture, headings and words for the PR in front of you.
+-->
+<style>
+.bars{display:grid;gap:10px;position:relative}
+.bar{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr) 4.5em;gap:10px;align-items:center;font-size:14px}
+.track{position:relative;height:22px;background:var(--panel);border-radius:3px}
+.fill{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--c)}
+.limit{position:absolute;top:-6px;bottom:-6px;width:2px;background:var(--coral)}
+.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.flow{display:grid;gap:0}
+.step{border:1px solid var(--rule);background:var(--panel);border-radius:6px;padding:10px 14px;font-size:15px}
+.step.bad{border-color:var(--coral)}
+.step.good{border-color:var(--ok)}
+.arrow{height:22px;width:2px;background:var(--mute);margin-left:22px;position:relative}
+.arrow::after{content:"";position:absolute;bottom:-1px;left:-4px;border:5px solid transparent;border-top-color:var(--mute);border-bottom:0}
+.fork{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px}
+.fork .lab{font-size:13px;color:var(--mute);margin:8px 0 4px}
+pre.diff{margin:0;background:var(--panel);border-radius:6px;padding:12px 0;overflow-x:auto;font:13px/1.55 ui-monospace,SFMono-Regular,Menlo,monospace}
+pre.diff span{display:block;padding:0 14px;white-space:pre}
+pre.diff .a{background:var(--add)}
+pre.diff .d{background:var(--del)}
+pre.diff .c{color:var(--mute)}
+</style>
+<section class="band" id="change"><div class="wrap">
+  <h2>The text now stops at 3,000 characters, with one retry at 1,500</h2>
+  <p class="q">What the diff does, in a chart, a flow and the call site that changed.</p>
+  <div class="split">
+    <div>
+      <h3>Headroom under Slack's limit</h3>
+      <div class="bars" id="bars"></div>
+      <p class="note">The red line is Slack's 4,000. Figures marked "about" come from the ticket and the PR description, not from a run I measured. Slack doesn't say how it counts, which is why 3,985 by <code>String.length</code> was still refused.</p>
+    </div>
+    <div>
+      <h3>What happens on each card update</h3>
+      <div class="flow" aria-label="sendFitting flow">
+        <div class="step">Render the text at <strong>3,000</strong> and send it</div>
+        <div class="arrow"></div>
+        <div class="fork">
+          <div><div class="lab">Slack accepts</div><div class="step good">Save the state. Done</div></div>
+          <div><div class="lab">Slack says <code>msg_too_long</code></div><div class="step bad">Log a warning with the refused size, render at <strong>1,500</strong>, send again</div></div>
+        </div>
+        <div class="arrow" style="margin-left:calc(50% + 27px)"></div>
+        <div class="fork">
+          <div></div>
+          <div><div class="step">Accepted: save. Refused again: the run fails and <strong>nothing is saved</strong></div></div>
+        </div>
+      </div>
+      <p class="note">Any other Slack error behaves as before. A lost message is still reposted, and the repost goes through the same retry.</p>
+    </div>
+  </div>
+  <h3 style="margin-top:28px">The call site, before and after</h3>
+  <pre class="diff" aria-label="Diff of publishTranslate in planNotify.mjs"><span class="c">// planNotify.mjs › publishTranslate</span><span class="d">-  const message = renderTranslatePlan(state)</span><span class="d">-  await slack.updateMessage({ channel: state.channel, ts, ...message })</span><span class="a">+  await sendFitting({</span><span class="a">+    send: message => slack.updateMessage({ channel: state.channel, ts, ...message }),</span><span class="a">+    state,</span><span class="a">+    report,</span><span class="a">+  })</span><span class="c"></span><span class="c">// the warning the run logs on a refusal (planNotify.cli.mjs)</span><span>::warning::Slack refused the plan text as too long (3985 characters, 4075 bytes),</span><span>  so it is being sent again at 1460 characters</span></pre>
+  <p class="note">The numbers in the warning are the PR description's example. Read the full change at <a href="https://github.com/megaport/web-monorepo/blob/da4063346c7d12d0eabefc69674c8cf172237baa/tools/i18n/slack/planNotify.mjs#L397-L444">planNotify.mjs:397–444</a>.</p>
+</div></section>
+<script>
+{
+const bars=[
+  ['Refused under 2.8.0','about 3,985',3985,'var(--coral)'],
+  ['New budget','3,000',3000,'var(--hero)'],
+  ['60-run cycle now','about 2,970',2970,'var(--ok)'],
+  ['Retry budget','1,500',1500,'var(--blue)']
+];
+const max=4400,lim=4000/max*100;
+document.getElementById('bars').innerHTML=bars.map(b=>`<div class="bar"><span>${b[0]}</span><div class="track"><div class="fill" style="width:${b[2]/max*100}%;--c:${b[3]}"></div><div class="limit" style="left:${lim}%"></div></div><span class="num">${b[1]}</span></div>`).join('');
+}
+</script>

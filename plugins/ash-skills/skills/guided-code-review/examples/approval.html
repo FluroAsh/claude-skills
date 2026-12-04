@@ -1,0 +1,31 @@
+<!--
+The approval comment with a Copy button. The button copies GitHub markdown (backticks
+kept), which is why the text lives in the script as well as the quote. If the clipboard
+is blocked, the text is selected and the page says to press Cmd-C.
+
+A guide, not a template: borrow the shape and the level of detail, and write
+the picture, headings and words for the PR in front of you.
+-->
+<style>
+.copy{font:600 15px Inter,sans-serif;min-height:44px;padding:0 18px;border-radius:6px;border:0;background:var(--hero);color:#fff;cursor:pointer}
+.copy:hover{background:#006353}
+.copy:focus-visible{outline:2px solid var(--link);outline-offset:2px}
+blockquote{margin:0;padding:16px 20px;background:var(--panel);border-left:3px solid var(--hero);font-size:17px}
+</style>
+<section class="band" id="approve"><div class="wrap">
+  <h2>Approval comment, ready to paste</h2>
+  <p class="q">Nothing blocks. Raise the label question separately.</p>
+  <blockquote id="approval">Nice catch tracing it back to #3935. Swapping the flex <code>div</code> for <code>MpHStack</code> fixes the gap and follows the design-system rule in one go, and matching <code>LocationModeSelect</code>'s shape keeps the two selectors consistent. LGTM 👍</blockquote>
+  <div style="display:flex;gap:12px;align-items:center;margin-top:12px"><button id="copy" type="button" class="copy">Copy comment</button><span id="copied" class="note" style="margin:0" aria-live="polite"></span></div>
+</div></section>
+<script>
+{
+// Markdown, so the backticks survive when pasted into GitHub.
+const comment="Nice catch tracing it back to #3935. Swapping the flex `div` for `MpHStack` fixes the gap and follows the design-system rule in one go, and matching `LocationModeSelect`'s shape keeps the two selectors consistent. LGTM 👍";
+const status=document.getElementById('copied');
+document.getElementById('copy').addEventListener('click',async()=>{
+  try{await navigator.clipboard.writeText(comment);status.textContent='Copied, ready to paste into the PR'}
+  catch{const r=document.createRange();r.selectNodeContents(document.getElementById('approval'));const sel=getSelection();sel.removeAllRanges();sel.addRange(r);status.textContent='Copy was blocked, so the text is selected: press ⌘C'}
+});
+}
+</script>

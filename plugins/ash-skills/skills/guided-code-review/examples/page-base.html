@@ -1,0 +1,75 @@
+<!--
+The shared base for a review page: tokens (light and dark), the green hero, the
+severity tally, the section links and the heading-plus-question pattern. Section
+examples add their own CSS on top. Change the look only when the subject calls for it.
+-->
+<title>PR <N> Review</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: a code review a teammate reads top to bottom, then acts on
+   IDEA <what this PR's world looks like: a service notice, an inspection sheet, …>
+   PICTURE <the one picture: runs timeline, component before/after, …>
+   COLOUR deep green hero, white below, coral for failure, lime for passing, amber for should-fix
+   TYPE Inter Tight 700 + Inter
+   LAYOUT verdict and tally across the top, picture full width; sections one column */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1714);--ink:light-dark(#10201b,#e6efe9);--mute:light-dark(#4d5f58,#9fb2aa);--rule:light-dark(#dfe6e2,#25342e);--panel:light-dark(#f4f7f5,#16211d);--hero:#00463c;--lime:#e6f5c8;--coral:#e8513b;--amber:light-dark(#b86e00,#f0a840);--yel:light-dark(#8a7700,#e0c84a);--blue:light-dark(#1f6fd1,#6aa7f0);--ok:light-dark(#1f8a5a,#4cc38a);--link:light-dark(#00695a,#7fd8c4);--add:light-dark(#e3f6ea,#123323);--del:light-dark(#fde8e4,#3a1a15)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;margin:0}
+.band{padding-block:clamp(32px,4vw,56px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1120px;margin:0 auto}
+.hero{background:var(--hero);color:#fff;margin-top:calc(-1*env(safe-area-inset-top,0px));padding-top:calc(env(safe-area-inset-top,0px) + 2.5rem)}
+.hero a{color:var(--lime)}
+.hero code{background:rgba(255,255,255,.12);color:#fff}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;letter-spacing:-.02em;line-height:1.1;margin:0}
+h1{font-size:clamp(30px,4.4vw,46px);max-width:20ch}
+h2{font-size:clamp(23px,2.8vw,32px)}
+h3{font-size:18px;margin:0 0 8px}
+.q{color:var(--mute);margin:6px 0 22px;font-size:15px}
+.top{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:clamp(20px,4vw,56px);align-items:end}
+.lede{font-size:17px;max-width:60ch;margin:14px 0 0;color:#d7e8e1}
+.verdict{display:inline-block;margin-top:14px;font-weight:600;background:var(--lime);color:#00463c;padding:6px 12px;border-radius:4px}
+.tally{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;background:rgba(255,255,255,.2);border:1px solid rgba(255,255,255,.2)}
+.tally div{background:var(--hero);padding:12px 10px}
+.tally b{display:block;font:700 clamp(30px,4vw,42px)/1 "Inter Tight",sans-serif}
+.tally span{font-size:13px;color:#cfe3db}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:18px;padding-top:14px;border-top:1px solid rgba(255,255,255,.2);font-size:14px}
+.toc a{color:#fff;text-decoration:none;border-bottom:1px solid rgba(255,255,255,.35)}
+section{border-top:1px solid var(--rule)}
+.split{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:clamp(20px,4vw,48px);align-items:start}
+code{font:13.5px/1.4 ui-monospace,SFMono-Regular,Menlo,monospace;background:var(--panel);padding:1px 4px;border-radius:3px;overflow-wrap:anywhere}
+.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:15px}
+th{text-align:left;font-weight:600;color:var(--mute);font-size:13px;border-bottom:1px solid var(--ink);padding:8px 12px 6px 0}
+td{border-bottom:1px solid var(--rule);padding:9px 12px 9px 0;vertical-align:top}
+.note{color:var(--mute);font-size:14px;margin-top:12px}
+@media(max-width:600px){.deps dl div{grid-template-columns:minmax(0,1fr);gap:2px}}
+@media(max-width:860px){.top,.split{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.bar{grid-template-columns:minmax(0,1fr) 4em}.bar .track{grid-column:1/-1;order:3}.fork,.acs{grid-template-columns:minmax(0,1fr)}.lane{grid-template-columns:minmax(0,1fr)}.tally b{font-size:28px}}
+@media(max-width:860px){.top,.split,.ba{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){table{font-size:13px}.tally b{font-size:28px}}
+</style>
+
+<header class="band hero"><div class="wrap">
+  <div class="top">
+    <div>
+      <h1><the verdict as a sentence about this PR></h1>
+      <p class="lede"><two or three sentences: what it does, whether the code is right, what's asked></p>
+      <span class="verdict"><Approve · Approve with changes · Request changes></span>
+    </div>
+    <div class="tally" aria-label="Findings by severity">
+      <div><b>0</b><span>blocking</span></div><div><b>1</b><span>should fix</span></div>
+      <div><b>0</b><span>nits</span></div><div><b>2</b><span>notes</span></div>
+    </div>
+  </div>
+  <!-- the header picture: see header-pipeline.html and header-ui.html -->
+  <nav class="toc" aria-label="Sections"><a href="#background">…</a> <a href="#where">…</a></nav>
+</div></header>
+
+<section class="band" id="background"><div class="wrap">
+  <h2><the section's point, as a sentence></h2>
+  <p class="q"><what this section answers></p>
+  …
+</div></section>

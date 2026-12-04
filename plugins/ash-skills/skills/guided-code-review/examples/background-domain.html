@@ -1,0 +1,66 @@
+<!--
+Scenario: the PR changes something the reviewer has likely never touched (PR #4137:
+a Slack message a bot posts during AI translation). Plain explanation and a called-out
+"what this PR touches" beside a mock of what people actually see; key dependencies
+folded away with their names in the summary line. For well-known code (a shared Portal
+component) this whole section shrinks to one sentence, as in where-to-see-it.html.
+
+A guide, not a template: borrow the shape and the level of detail, and write
+the picture, headings and words for the PR in front of you.
+-->
+<style>
+.slack{background:light-dark(#fff,#1a1d21);color:light-dark(#1d1c1d,#d1d2d3);border:1px solid var(--rule);border-radius:8px;padding:14px 16px;font-size:14px;box-shadow:0 1px 0 var(--rule)}
+.slack .who{display:flex;gap:10px;align-items:center;margin-bottom:8px}
+.slack .av{width:32px;height:32px;border-radius:6px;background:var(--hero);color:var(--lime);display:grid;place-items:center;font-weight:700}
+.slack .ttl{font-weight:700;margin:4px 0 10px}
+.task{display:flex;gap:10px;padding:7px 0;border-top:1px solid light-dark(#eee,#2b2f34)}
+.task i{font-style:normal;width:18px;flex:none;text-align:center}
+.task small{display:block;color:light-dark(#616061,#9a9b9d)}
+.tag{display:inline-block;font-size:12px;font-weight:600;padding:2px 7px;border-radius:10px;margin-left:6px;vertical-align:1px}
+.anno{display:grid;gap:12px;margin-top:4px}
+.anno div{border-left:3px solid var(--c);padding:2px 0 2px 12px}
+.anno b{display:block}
+.deps{margin-top:22px;border:1px solid var(--rule);border-radius:6px;padding:12px 16px}
+.deps summary{cursor:pointer}
+.deps dl{display:grid;gap:12px;margin:14px 0 2px}
+.deps dl div{display:grid;grid-template-columns:minmax(9em,13em) minmax(0,1fr);gap:12px}
+.deps dt{font-weight:600}
+.deps dd{margin:0;font-size:15px}
+</style>
+<section class="band" id="background"><div class="wrap">
+  <h2>The "card" is one Slack message per translation cycle</h2>
+  <p class="q">Read this first if you haven't worked on the AI translation trial.</p>
+  <div class="split">
+    <div>
+      <p>Portal is trialling AI translation. After each merge that changes English, a workflow has Claude translate the new strings and opens a draft PR beside Lokalise's, which is still the one that ships. The <strong>Megaport Babelfish</strong> bot follows each <strong>cycle</strong> on a single Slack message, the plan card. A cycle runs from the first merge that changes English until the PR carrying its translations merges.</p>
+      <p>Each merge run edits the card twice, once when it starts and once when it finishes. A cycle with many merges makes for a long card.</p>
+      <div class="anno">
+        <div class="s-bl" style="--c:var(--blue)"><b>Blocks</b>What Slack draws: one task per merged PR, up to 50. This PR doesn't change them.</div>
+        <div style="--c:var(--coral)"><b>Text</b>The plain fallback that notifications and screen readers use. Slack refuses it over 4,000 characters with <code>msg_too_long</code>. <strong>This is what the PR changes.</strong></div>
+      </div>
+      <p class="note">Source: <a href="https://github.com/megaport/web-monorepo/blob/da4063346c7d12d0eabefc69674c8cf172237baa/apps/portal/documentation/i18n/aiTranslation.md#the-translation-plan-card">aiTranslation.md, "The translation plan card"</a></p>
+    </div>
+    <div>
+      <div class="slack" role="img" aria-label="Illustration of the Slack plan card: a title line and one task per merged PR with a status mark">
+        <div class="who"><div class="av">B</div><div><b>Megaport Babelfish</b> <small style="color:var(--mute)">APP</small></div></div>
+        <div class="ttl">⚠️ Portal translations (trial): 31 runs, 1 needs someone</div>
+        <div class="task"><i>✅</i><div>feat(portal): create a form set with the create wizard<small>3 new, 1 removed · @author · PR · ticket · run</small></div></div>
+        <div class="task"><i>❌</i><div>fix(portal): explain order rejections that name an internal…<small>2 strings to retry (Japanese) · What to do</small></div></div>
+        <div class="task"><i>⏳</i><div>fix(portal): allow underscore in the IX BGP password<small>translating…</small></div></div>
+        <div class="task"><i>🔗</i><div>Translation PR<small>draft trial PR · Lokalise still translates Portal</small></div></div>
+      </div>
+      <p class="note">Illustrative: titles taken from recent merges, counts made up.</p>
+    </div>
+  </div>
+  <details class="deps">
+    <summary><strong>Key dependencies</strong>: Megaport Babelfish, Lokalise, <code>@megaport/i18n-tools</code>, the shared translate workflow, Slack's API</summary>
+    <dl>
+      <div><dt>Megaport Babelfish</dt><dd>The team's Slack bot for i18n, signed in with <code>I18N_SLACK_BOT_TOKEN</code>. It posts both plan cards: the Lokalise one (<a href="https://github.com/megaport/web-monorepo/blob/da4063346c7d12d0eabefc69674c8cf172237baa/apps/portal/documentation/i18n/lokalise.md#slack-plan-card-megaport-babelfish-bot">lokalise.md</a>) and the AI translation one this PR changes. Both share <code>planNotify.mjs</code>.</dd></div>
+      <div><dt>Lokalise</dt><dd>The translation service that ships Portal's translations today. Its daily pull opens a PR with the locale files, and merging that PR closes the AI trial's cycle. AI translation is meant to replace it after the trial (<a href="https://github.com/megaport/web-monorepo/blob/da4063346c7d12d0eabefc69674c8cf172237baa/apps/portal/documentation/i18n/lokalise.md">lokalise.md</a>).</dd></div>
+      <div><dt><code>@megaport/i18n-tools</code></dt><dd>The <code>tools/i18n</code> folder, released as a package to GitHub Packages. The translate workflows install a pinned version, so a change here does nothing until it's released and the pin is bumped (now 2.10.0 on main, 2.8.0 pinned).</dd></div>
+      <div><dt><code>frontend-i18n-translate</code></dt><dd>The shared workflow in <code>megaport/reusable-workflows</code> that does the translating. <code>i18n-translate-portal.yml</code> is a thin caller that passes it the package version and secrets.</dd></div>
+      <div><dt>Slack <code>chat.update</code></dt><dd>The API call that edits the card. Its <code>text</code> is capped at 4,000 characters without saying how they're counted (<a href="https://docs.slack.dev/reference/methods/chat.update">Slack docs</a>).</dd></div>
+    </dl>
+  </details>
+  <p style="margin-top:18px"><strong>Why a reviewer should care:</strong> when Slack refuses the card, the Slack job fails and the whole merge run goes red, even though every translation worked. That noise hides real failures and teaches people to ignore red i18n runs.</p>
+</div></section>
