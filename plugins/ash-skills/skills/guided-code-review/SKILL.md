@@ -1,91 +1,171 @@
 ---
 name: guided-code-review
-description: Guided review of a GitHub PR from its URL. Gives a plain summary of what the PR does, a review map (affected app routes, environments, ticket, Confluence pages, API docs, files to read first), then runs Matt Pocock's two-axis code-review (Standards and Spec), and drafts a short approval comment when nothing blocks. Invoke it yourself; it never triggers on its own.
+description: Guided review of a GitHub PR from its URL. Prints an at-a-glance verdict, a plain summary with the evidence behind it (failing runs, cited PRs), a review map (routes, environments, pipelines, ticket and plans, files to read first), Matt Pocock's two-axis code-review (Standards and Spec), and a short approval comment when nothing blocks. Every reference is a link. Invoke it yourself; it never triggers on its own.
 argument-hint: "<GitHub PR URL>"
 disable-model-invocation: true
 ---
 
 # Guided code review
 
-The only input is a PR URL, such as `https://github.com/<owner>/<repo>/pull/<n>`. The output goes to the terminal in three parts, in this order:
-
-1. **Summary**: what the PR does and why.
-2. **Review map**: where the change lives in the running app, and the links and files a reviewer needs.
-3. **Code review**: Matt Pocock's `code-review`, with Standards and Spec reported side by side.
-4. **Approval comment**: only when nothing blocks, a short comment for me to post.
+Input: a PR URL (`https://github.com/<owner>/<repo>/pull/<n>`). Output: the terminal, in the shape of the [skeleton](#output-skeleton) below.
 
 This is read-only. Leave the PR alone: no comments, reviews, labels or pushes. I post the approval comment myself. Never check out a branch in any working checkout either.
 
+## Rules for the output
+
+**Link everything.** The review is a jumping-off point, so every reference I might open is a link, in prose and in table cells. Keep the link text short (`ENG-39784`, `#4097`, `planNotify.mjs:397`) and put the URL behind it.
+
+| Reference | Link to |
+|---|---|
+| Ticket key, PR number, commit SHA | its Jira, PR or `…/commit/<sha>` URL, including ones mentioned in passing |
+| `file` or `file:line` | `…/blob/<head sha>/<path>#L<a>-L<b>`, pinned to the head SHA so lines don't drift |
+| Check, job or run | its URL from `gh pr checks` or `gh run list` |
+| Workflow | its file at the head SHA, and its runs page (`…/actions/workflows/<file>`) |
+| A count of runs ("six runs failed") | the runs themselves in the Evidence table when there is one, otherwise one or two example runs; plus the workflow's runs page filtered to them (`?query=is%3Afailure+event%3Apush`) |
+| Confluence, docs, specs | the page URL |
+
+Don't invent a URL. If one couldn't be resolved, leave the reference plain and list it in the closing line.
+
+**Severity**: one legend everywhere:
+
+| Mark | Meaning |
+|---|---|
+| 🔴 | blocking: must change before merge |
+| 🟠 | should fix: wrong or misleading, but not unsafe to merge |
+| 🟡 | nit: optional |
+| 🔵 | note: context for the reviewer, or future work |
+
+AC and check status use ✅ met or passing · ⚠️ partly, or unproven until later · ❌ not met or failing · ⏳ pending.
+
+**Tables over prose.** Anything with repeated attributes goes in a table. Prose is for reasoning that won't fit a cell, at most two sentences per paragraph. Caps: What changed ≤ 6 rows, Pipelines ≤ 8, Code to read ≤ 6, Evidence ≤ 10 (link the filtered list for the rest).
+
+**Leave out what doesn't apply.** A section with nothing in it becomes one line saying why ("No app route: runs in CI"), never an empty table.
+
 ## 1. Gather
 
-**PR.** Run `gh pr view <url> --json title,body,headRefName,baseRefName,commits,files,additions,deletions`. Save `gh pr diff <url>` to the scratchpad. Diffs run to thousands of lines, so read them from the file in parts.
+**PR.** `gh pr view <url> --json title,body,headRefName,headRefOid,baseRefName,commits,files,additions,deletions`. Save `gh pr diff <url>` to the scratchpad and read it in parts. `headRefOid` is the SHA that file links pin to.
 
-**Git refs.** Fetch into a bare repo under a private namespace. That way no working tree and no branch is touched. Use an existing bare mirror of the repo if you keep one (eg `~/workspaces/.mirrors/<repo>.git`):
+**Git refs.** Fetch into a bare repo under a private namespace, so no working tree or branch is touched. Use an existing bare mirror if there is one (eg `~/workspaces/.mirrors/<repo>.git`). Otherwise make a blobless bare clone in the scratchpad (`git clone --bare --filter=blob:none`).
 
 ```bash
-M=<path to the bare mirror>
 git -C $M fetch -q origin +refs/heads/<base>:refs/review/<N>/base +refs/pull/<N>/head:refs/review/<N>/head
 ```
 
-If there is no mirror, make a blobless bare clone in the scratchpad (`git clone --bare --filter=blob:none`) and fetch the same refs into it.
+Diff `refs/review/<N>/base...refs/review/<N>/head`, and check that its file count matches `gh`'s `files`. A stale base pulls in other people's merged work.
 
-Diff with `refs/review/<N>/base...refs/review/<N>/head`. Before going on, check that the file count matches the `files` list from `gh`. A stale base pulls in other people's merged work: a stale local `main` can turn a 37-file diff into hundreds.
+**Checks and pipelines.** `gh pr checks <url> --json name,state,link,workflow`. If the change runs inside a pipeline (a workflow, script or tool), `git grep` the changed paths or package under `.github/workflows` to find the workflows that run it. Note whether each one runs the code from source or from a released package: that decides when the change goes live.
 
-**Ticket.** Take the Jira key from the PR title, branch or body. Fetch it through the Atlassian MCP (on the v2 connector, `view: "evidence"`), which returns the description, ACs, parent epic and issue links. Then fetch the epic's summary.
+**Evidence.** Only for a change whose proof lives outside the PR: failing CI or workflow runs, a production incident, an external system's behaviour. A change the diff and its tests can prove on their own gets no Evidence table. When it applies, list the runs with `gh run list -w <file> --json databaseId,conclusion,event,createdAt,displayTitle,url`. Find each run's failed step with `gh run view <id> --json jobs`. Recount: if the number has moved on since the ticket was written, say so. Do the same for PRs the body cites (`gh pr view <n> --json title,state,mergedAt`).
 
-**Confluence.** Run one CQL search on the feature's nouns, the epic's theme and "test plan", for example `title ~ "activity log" OR title ~ "TIP 12"`. Keep the pages a reviewer would actually open: design or spike pages, the epic's plan, and test plans for the same area. An existing test plan is often the best checklist for "behaves the same as before".
+**Ticket.** Take the Jira key from the PR title, branch or body. Fetch it through the Atlassian MCP (v2 connector, `view: "evidence"`) for the description, ACs, parent epic and links, then fetch the epic's summary.
 
-## 2. Summary
+**Confluence.** One CQL search on the feature's nouns, the epic's theme and "test plan". Keep only pages a reviewer would open: design or spike pages, the epic's plan, test plans for the same area.
 
-Write it for a reviewer who hasn't seen the ticket:
+## 2. Code review
 
-- **In one line**: what the PR achieves, and the epic or larger effort it belongs to.
-- **What changed**: a table with one row per group of changes by concern (new library code, schemas, app callers moved over, code deleted, behaviour fixes): `# | Concern | Change | Main files`, files in backticks.
-- **What users notice**: concrete behaviour changes, or "nothing" when it is a pure refactor.
-- **Why it matters**: what it unblocks (linked tickets) and what it removes.
+Use `mattpocock-skills:code-review` with the fixed point and spec you already have:
 
-Base every claim on the diff, the PR body or the ticket. If the PR body claims something the diff doesn't show, say so instead of repeating it.
+- **Diff**: `refs/review/<N>/base...refs/review/<N>/head` in the mirror. Read files with `git show "refs/review/<N>/head:<path>"`. In zsh, quote the ref, since `$H:t` is a path modifier.
+- **Spec**: the Jira ticket.
+- **Standards**: root and per-app or per-lib `AGENTS.md` and `CLAUDE.md`, plus `.claude/rules/*`. These may exist only on disk in a local checkout. If so, read them there and say so.
 
-## 3. Review map
+For a diff under about 300 changed lines, do both axes inline. For a larger one, give Standards to one background agent with the full brief, and do Spec yourself while it runs.
 
-Trace each changed component up to the page that renders it. The goal is a URL a reviewer can open.
+## 3. Write, humanize, print
 
-Put anything that lists items with the same attributes in a table: routes, environments, links and files. Keep prose for reasoning that doesn't fit a cell.
+Fill in the skeleton. Base every claim on the diff, the PR body, the ticket or a run. Where the PR body claims something the code or a workflow contradicts, raise it as a 🟠 Spec finding instead of repeating the claim.
 
-- **Routes.** Learn the repo's routing convention from its `AGENTS.md` or router setup. With file-based pages (eg `apps/<app>/src/pages/`), tabs are often a query parameter whose key can differ per page, so read the page file for it rather than assuming `tab`. Give one table row per affected view: `Route | Component | Endpoints | What to check`, where the last column names the behaviour the PR changes on that view.
-- **Environments.** Take base URLs from the team note (`team_context_file`, see `reference/config.md`), the repo's docs or your own notes. Use a table, `Environment | URL | Code`, where `Code` says whether it runs the old or new code, since the old ones are useful for comparing before and after. Add a row for the PR preview if the app has one; otherwise say a local dev server or a deploy is needed.
-- **Ticket and plans**: one `Link | What it is` table with the PR, the ticket (note any QA label), the epic, linked or blocked tickets, and the Confluence pages from step 1.
-- **API contract**: a `Method and path or schema | Change | OpenAPI link` table built from the links the code cites in `@see` tags, one row for each endpoint and schema the PR adds or changes.
-- **Code to read first**: a `File | Why it matters` table of about five to eight files. Include any shared default or config the change inherits silently, such as query defaults or an HTTP serializer.
+Run the prose (not code, paths, URLs, keys or table data) through this plugin's `humanizer` skill in embedded mode. If it isn't loaded, read `../humanizer/SKILL.md`. Afterwards, check that no finding, link or number was lost.
 
-Use `<companyUid>`-style placeholders for IDs. Say which links you didn't open.
+Then offer once to publish the review as an Artifact page.
 
-## 4. Code review
+## Output skeleton
 
-Invoke `mattpocock-skills:code-review` with the Skill tool, passing the PR URL. Give it the fixed point and spec you already have:
+Keep the headings, separators and order. Placeholders are in `<…>`.
 
-- **Diff**: `refs/review/<N>/base...refs/review/<N>/head` in the mirror. Tell any sub-agent that exact command and to read files with `git show refs/review/<N>/head:<path>`.
-- **Spec**: the Jira ticket from step 1.
-- **Standards sources**: root and per-app or per-lib `AGENTS.md` and `CLAUDE.md`, plus `.claude/rules/*`. These may only exist on disk in a local checkout, not in git. If so, read them there and say so.
+````markdown
+# 🧭 At a glance
 
-Use one sub-agent at most. Give the Standards axis to one background agent with the full brief and smell baseline, and do the Spec axis yourself while it runs. Report the two axes under separate headings, as the skill asks, with each axis's findings in a `Severity | File:line | Finding` table, and end with its one-line summary.
+| | |
+|---|---|
+| **Verdict** | ✅ Approve · or 🟠 Approve with changes · or 🔴 Request changes |
+| **Findings** | 🔴 <n> · 🟠 <n> · 🟡 <n> · 🔵 <n> |
+| **PR** | [#<n>](<url>) by `<author>` · <files> files +<add>/−<del> · [ticket](<url>) |
+| **CI** | ✅ <n> passing · ❌ <n> · ⏳ <n> (<name>) |
+| **Live when** | on merge · or after <step / release / flag> |
 
-## 5. Humanize, then print
+---
 
-Before printing, run the prose from the Summary, the Review map and the Code review through this plugin's `humanizer` skill in embedded mode. If it isn't loaded, read `../humanizer/SKILL.md` and apply it. It changes prose only: code, paths, URLs, ticket keys and table data stay exactly as written. Check that no finding, file reference or number was lost in the rewrite.
+# 📋 Summary
 
-Print the three parts under `# Summary`, `# Review map` and `# Code review`, then the approval comment from step 6 if there is one. End with one line on what you didn't check, for example "didn't run tests" or "links not opened". Then offer once to publish it as an Artifact page for sharing.
+**In one line:** <what the PR achieves, and the epic or effort it belongs to>.
 
-## 6. Approval comment
+**What changed**
 
-When no finding on either axis blocks the PR and approval is a given, draft a comment for me to post with the approval, under `# Approval comment` in a quote block. It replaces a bare "LGTM" and is short and sweet:
+| # | Concern | Change | Files |
+|---|---|---|---|
 
-- One or two sentences, then `LGTM 👍`.
-- Name one or two specific things the author did well, taken from the review: something reused rather than rebuilt, an edge case the tests pin down, a small diff for the job.
-- No findings, nits or suggestions in it. If a non-blocking nit is worth passing on, offer it as a separate optional line below the quote.
+**What users notice:** <concrete behaviour change, or "nothing">.
 
-For example:
+**Why it matters:** <one or two sentences: what it fixes or unblocks, with links>.
+
+**Evidence** (only when the proof lives outside the PR, such as CI runs or an incident; otherwise leave this block out)
+
+| Run or PR | When | Trigger | What failed |
+|---|---|---|---|
+
+[All <n> failing runs](<filtered runs page URL>) · <any recount note>
+
+---
+
+# 🗺️ Review map
+
+**Where to look**: routes `Route | Component | Endpoints | What to check`, or pipelines `Check or workflow | State | What it proves`. Use whichever applies, or both. List only checks that run the change, plus anything failing or pending, and one row for "<n> others passed or were skipped".
+
+**Environments**: `Environment | URL | Code (old/new)`, from the team note (`team_context_file`, see `../../reference/config.md`). Include the PR preview if there is one.
+
+**Ticket and plans**: `Link | What it is`: PR and commits, ticket (any QA label), epic, linked tickets, Confluence pages.
+
+**API contract**: `Method and path or schema | Change | Docs`, from the code's `@see` links.
+
+**Code to read first**: `File | Why it matters`. Include any shared default the change inherits silently.
+
+---
+
+# 🔍 Code review
+
+## Standards
+
+| | File:line | Finding |
+|---|---|---|
+
+**Summary:** <one line>
+
+## Spec
+
+| AC | Status | Evidence |
+|---|---|---|
+
+| | File:line | Finding |
+|---|---|---|
+
+**Summary:** <one line>
+
+---
+
+# ✅ Approval comment
+
+> <one or two sentences naming one or two specific things done well>. LGTM 👍
+
+Optional to pass on: <one non-blocking nit or note, if any>.
+
+---
+
+_Not checked: <tests not run, links not opened, steps skipped>._
+````
+
+**Approval comment.** Write it only when nothing is 🔴 and approval is a given. It replaces a bare "LGTM". Name something reused rather than rebuilt, an edge case the tests pin down, or a small diff for the job, with no findings or suggestions in the quote. For example:
 
 > Nice and tidy. Reusing `multiSelect` kept this to a couple of lines, and the "No role" combo cases plus the lone-value URL test cover the edges I'd have checked. LGTM 👍
 
-Skip this step when any finding should block, and say why in one line instead.
+If anything is 🔴, replace the section with one line saying what blocks it.
