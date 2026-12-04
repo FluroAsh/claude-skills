@@ -34,6 +34,7 @@ If these skills already exist as loose files in `~/.claude/skills` or `~/.claude
 | `guided-code-review` | Guided review of a PR from its URL. Publishes the full review as a private Artifact page (background for a newcomer, the PR's screenshots, where to see it, what the diff does, claims checked, a two-axis code review, and a copyable approval comment) and prints a compact summary that links to it. Every reference is a link. Read-only. Invoke it yourself; it never triggers on its own |
 | `trace` | Traces an issue across Jira, GitHub, Confluence, Slack and notes, and checks it against your notes. Read-only |
 | `orchestrate` | Runs a large task with the main agent delegating to subagents. Invoke it yourself; it never triggers on its own |
+| `trial-build-ticket` | Trial. Takes a Jira ticket from pickup to PR, sized to the work: phases with review stops for larger features, one pass for small ones. Keeps the dev note, the repo's `.ai/` plan and a timestamped progress log in step, edits docs in place, and asks before each critical step. Invoke it yourself; it never triggers on its own |
 
 `orchestrate` ships two agents in `plugins/ash-skills/agents/`: `worker` (Opus) and `light` (Haiku).
 
