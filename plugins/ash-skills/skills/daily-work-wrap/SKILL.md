@@ -36,7 +36,7 @@ Identify today's day name (Mon–Fri) and look at its section. If it already has
 ## Step 2 — Gather today's signal
 
 1. If the Sunsama MCP is available, pull today's calendar events and tasks from it (`sunsama://calendar/events/{date}` and `sunsama://tasks/{date}`).
-2. Identify ticket numbers referenced (Jira links on tasks, or ticket prefixes in titles).
+2. Build the ticket list per config.md's **Ticket discovery**: keys from task titles, subtask titles, notes and the log (items 8 and 9 below are its Jira cross-check and log pass). A key named only in a subtask is its own ticket.
 3. For each ticket found, search the relevant repo's git log (the current repo, or one beside it) for today's commits authored by the user: `git log --all --since="{date} 00:00" --until="{date+1} 00:00" --author="$(git config user.name)"`.
 4. PRs add outcome-level wording for what shipped: `gh pr list --author @me --state all --search "updated:>={date}"` (title and description summarise the work better than individual commits).
 5. **Reviews of other people's PRs.** These leave no commits or authored PRs, so they are otherwise missed:
