@@ -6,7 +6,7 @@ argument-hint: "[--add|--edit|--rank|--rfc|--tip|--forward|--drop|--list|--tidy]
 
 # Improvement
 
-Keeps one note current: `Improvements Backlog.md` at the root of the vault (`vault_path`, resolved as `../../reference/config.md` describes). Read it first, every time. Its intro paragraph owns the rules; the layout below is a snapshot, so follow the note if they differ.
+Keeps one note current: `Improvements Backlog.md` at the root of the vault (`vault_path`, resolved as `${CLAUDE_PLUGIN_ROOT}/reference/config.md` describes). Read it first, every time. Its intro paragraph owns the rules; the layout below is a snapshot, so follow the note if they differ.
 
 Each row is a problem I've seen plus a first idea to start the conversation, not a decided fix. Follow the vault style in `~/.claude/AGENTS.md` (first-person voice, `[[wikilinks]]`, frontmatter links as short captioned links).
 

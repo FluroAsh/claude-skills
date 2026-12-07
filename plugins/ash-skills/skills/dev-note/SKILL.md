@@ -10,7 +10,7 @@ One folder per ticket in the vault. It holds the dev note, the working record wh
 
 ## Paths
 
-Vault root: `vault_path`, resolved as `../../reference/config.md` describes. `{DEV}` below is the dev notes folder inside it: `dev_notes_folder`, else the vault's existing `20 - Projects/<team>/Dev/`.
+Vault root: `vault_path`, resolved as `${CLAUDE_PLUGIN_ROOT}/reference/config.md` describes. `{DEV}` below is the dev notes folder inside it: `dev_notes_folder`, else the vault's existing `20 - Projects/<team>/Dev/`.
 
 | What | Path |
 | --- | --- |

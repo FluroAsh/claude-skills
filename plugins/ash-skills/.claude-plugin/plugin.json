@@ -87,6 +87,11 @@
       "type": "string",
       "title": "Dev notes folder",
       "description": "Optional. Vault-relative folder that holds one dev-note folder per ticket, used by dev-note and trial-build-ticket, eg: 20 - Projects/<team>/Dev. Leave empty to use the vault's existing 20 - Projects/<team>/Dev folder (you're asked if there are several)"
+    },
+    "diagrams_dir": {
+      "type": "directory",
+      "title": "Diagram definitions folder",
+      "description": "Optional. Folder of your own svg-diagram collections (diagrams/<collection>/<name>.py, each with a _config.py naming its OUT_DIR), kept outside the plugin so updates never touch them. Leave empty to use only the bundled examples"
     }
   }
 }

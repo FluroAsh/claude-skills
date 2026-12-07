@@ -1,0 +1,54 @@
+<!doctype html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>pr-screenshots compose</title>
+<style>
+  html, body { margin: 0; background: #1f1d24; }
+  .fig { position: relative; overflow: hidden; font-family: -apple-system, system-ui, sans-serif; }
+  .layer { position: absolute; left: 0; background-repeat: no-repeat; }
+  .fill { position: absolute; background: linear-gradient(#26232b 0 40px, #36333b 40px); }
+  .box { position: absolute; border: 3px solid; border-radius: 8px; box-sizing: border-box; }
+  .label { position: absolute; padding: 4px 10px; border-radius: 6px; font-size: 15px; font-weight: 600; color: #fff; white-space: nowrap; }
+  .bad.box { border-color: #ff4d6d; } .bad.label { background: #e0284f; }
+  .good.box { border-color: #3ddc84; } .good.label { background: #1f9d55; }
+  .note.box { border-color: #5aa9f0; } .note.label { background: #2f6fb3; }
+  .redact.box { border-color: #000; background: #000; border-radius: 4px; }
+</style>
+</head>
+<body>
+<div class="fig" id="fig"></div>
+<script>
+  // The spec arrives as JSON in ?spec=; see SKILL.md for its fields.
+  const spec = JSON.parse(new URLSearchParams(location.search).get('spec'))
+  const { img, width, height, kind = 'note', stripHeight = 0, stripWidth = width, contentTop = 0 } = spec
+  const fig = document.getElementById('fig')
+  Object.assign(fig.style, { width: `${width}px`, height: `${height}px` })
+
+  const add = (className, style, text) => {
+    const el = document.createElement('div')
+    el.className = className
+    Object.assign(el.style, style)
+    if (text) el.textContent = text
+    fig.append(el)
+  }
+  const px = n => `${n}px`
+
+  if (stripHeight) {
+    add('layer', { top: 0, width: px(stripWidth), height: px(stripHeight), backgroundImage: `url("${img}")`, backgroundPosition: '0 0' })
+    if (stripWidth < width) add('fill', { left: px(stripWidth), top: 0, right: 0, height: px(stripHeight) })
+  }
+  add('layer', {
+    top: px(stripHeight),
+    width: px(width),
+    height: px(height - stripHeight),
+    backgroundImage: `url("${img}")`,
+    backgroundPosition: `0 -${contentTop}px`,
+  })
+
+  for (const b of spec.boxes ?? []) add(`box ${b.kind ?? kind}`, { left: px(b.x), top: px(b.y), width: px(b.w), height: px(b.h) })
+  for (const l of spec.labels ?? []) add(`label ${l.kind ?? kind}`, { left: px(l.x), top: px(l.y) }, l.text)
+  document.title = 'ready'
+</script>
+</body>
+</html>
