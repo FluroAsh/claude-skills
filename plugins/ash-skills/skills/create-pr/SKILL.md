@@ -84,6 +84,8 @@ Before drafting, read the closest example in `examples/` (indexed in `examples/R
 
 Risk facts go up front when they exist, as one callout line each rather than a section: a feature flag and where it's on, a merge precondition or ordering, how to roll back.
 
+Part of an initiative or larger project (a PR in a series under one epic, like the NNI work)? Leave out what the whole series shares and every reviewer of it already knows: the initiative's umbrella flag, a backend that's already deployed where it's tested, the epic's background. Repeating them on every PR is noise. Call out a flag, dependency or merge order only when it's specific to this PR, such as a new flag, a backend change that isn't deployed yet, or an ordering with a sibling PR.
+
 ### Writing rules
 
 - **Plain English first.** Short sentences, one idea each, in the active voice: "The booking now saves once the guest picks a date", not "`saveDraft`, run by a watcher on `selectedDate`, saves…". Code names go in backticks where the reviewer needs to recognise them, never as a chain of clauses.
