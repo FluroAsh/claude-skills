@@ -84,7 +84,7 @@ Each refinement ("shorter", "you dropped X") re-runs on the original source, not
    - Set `updated` (today, `YYYY-MM-DD`) and `compacted` (today) in the frontmatter.
    - Whole note: remove any paste hint (`%% … %%`). With `--section`, the frontmatter is the only change outside the section; everything else stays byte-identical.
 6. Verify the written note, ignoring `## Original notes` (kept unchanged): one H1, no leftover transcript or paste hint, no double blank lines, a blank line before every table. With `--section`, check only the section. Fix and re-check if any fail.
-7. Report the path, line counts before and after, and `obsidian://open?vault={vault}&file={path, URL-encoded, no .md}`.
+7. Report the path, line counts before and after, and a link to the note. In T3 Code (its `mcp__t3-code__*` tools are present) `obsidian://` links don't open from chat, so link the absolute path instead (`[name.md](/abs/path/name.md)`, spaces as `%20`). Elsewhere use `obsidian://open?vault={vault}&file={path, URL-encoded, no .md}`.
 
 ## When loaded by another skill
 
