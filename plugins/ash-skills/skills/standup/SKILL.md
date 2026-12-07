@@ -116,7 +116,7 @@ For a ticket in scope that's `Blocked`, don't stop at the status flag — read i
 
 ## Step 5 — Draft the standup update
 
-Output is one section, the **Standup Update**, which the user reads out. No sprint header, no "nothing to update" list.
+Output is one section, the **Standup Update**, which the user reads out. No sprint header, no "nothing to update" list. T3 opens with a one-line headline instead of a title (see Output format).
 
 This is the user reporting to their manager and team, out loud. It should give them the context to understand what the user is working on: what the work is in plain terms, where it's at, what happens next, and anything the user needs from someone. Write it as the user talking, first person, in natural sentences. Ticket keys and PR numbers are fine inline; status fields, metadata tags and shorthand are not.
 
@@ -137,7 +137,7 @@ Just before showing the draft, re-check every PR it names (`gh pr view {n} --jso
 
 #### Grouping
 
-Group by status, in the order the update is talked through. Omit empty groups. ⛔ goes only on the BLOCKED heading and is the only emoji; each blocked ticket says what it's waiting on and who.
+Group by status, in the order the update is talked through. Omit empty groups. In `--cli`, ⛔ goes only on the BLOCKED heading and is the only emoji. In T3, each group heading carries its own emoji (Output format). Each blocked ticket says what it's waiting on and who.
 
 | Group | Holds |
 |---|---|
@@ -151,19 +151,53 @@ Group by status, in the order the update is talked through. Omit empty groups. �
 
 - **Pick the group from the evidence, not the Jira field alone.** A blocker puts a ticket in BLOCKED whatever its status; an open PR waiting on review puts an "In Progress" ticket in IN REVIEW. A PR waiting on review or with changes requested is IN REVIEW, not a blocker, unless something else stops the work. Say in Step 7 where the group differs from the Jira status.
 - **Epic in brackets:** each ticket header ends with its epic's name in brackets, as Jira writes it and without the key, e.g. `(Payments Revamp)`. Take it from get issue (`fields.parent`), only when the parent's issue type is Epic; for a sub-task, use its parent's epic. Reuse data already fetched. No epic: no brackets. Never invent one.
-- **Follow-ups:** a ticket split out of another, or whose PR is stacked on another's, nests under its parent ticket when its status differs; its own update says where it's at. Same status: combine them instead.
+- **Follow-ups:** in `--cli`, a ticket split out of another, or whose PR is stacked on another's, nests under its parent ticket when its status differs; its own update says where it's at. Same status: combine them instead. T3 never nests tickets: see Output format.
 - **Combined updates:** for related tickets (config.md's Ticket discovery) in the same status group that share one story (one was split from the other, one depends on the other, they're worked in parallel, or they're stuck for the same reason), and always when the user asks. An epic isn't required; bracket it only when they share one. Otherwise one header per ticket.
 - Within a group, order tickets by how they'd be talked through (dependencies before dependents).
 
 #### Output format (default, T3)
 
-T3 renders full markdown, so write the update as ordinary markdown, not a tree:
+T3 renders full markdown, so write ordinary markdown, not a tree. The shape was tuned against 19 earlier runs (2–9 tickets each, median update 32 words, 13 of 41 updates over three sentences).
 
-- Each group is a bold label (`**◆ IN REVIEW**`) on its own line, then a blank line and a bullet list.
-- Each ticket is a top-level bullet: `**Title** · [KEY]({JIRA_SERVER}/browse/KEY) (Epic Name)`, with the spoken update on the next line, indented two spaces under the bullet.
-- Follow-ups and split tickets are nested bullets under their parent ticket.
-- Write the spoken update as natural sentences. No box-drawing characters, non-breaking spaces or trailing-space line breaks.
-- Separate distinct thoughts within one ticket with a new indented line, not a separator line.
+**Headline.** First line, no heading: `**Standup · <Day D Mon>** · N tickets · N blocked · N questions`. Show only the counts above zero. There is no `## Standup Update` title.
+
+**Groups.** `### <emoji> <Name>`, in the Grouping table's order, empty groups omitted. One emoji per group heading and nowhere else; the name always follows it.
+
+| Group | Heading |
+|---|---|
+| Done · ready to go out | `### ✅ Done · ready to go out` |
+| In review | `### 👀 In review` |
+| In progress | `### 🔨 In progress` |
+| Not started | `### 📋 Not started` |
+| Blocked | `### ⛔ Blocked` |
+| Other | `### 📌 Other` |
+| Code reviews | `### 🤝 Code reviews` |
+
+**Ticket.** A level-4 heading, then the spoken update as a blockquote:
+
+```
+#### Title · [KEY]({JIRA_SERVER}/browse/KEY) (Epic Name)
+> The spoken update.
+```
+
+- Epic in brackets only when known. Combined tickets: `#### Shared title · [KEY-1](…) · [KEY-2](…) (Epic Name)`.
+- **One thought per update stays a sentence; more becomes bullets.** One or two sentences about one thing: a plain quoted paragraph. Two or more distinct thoughts (where it stands, a handoff, a side finding), or about 45+ words: one quoted bullet per thought (`> - …`), each at most two sentences. Never split a sentence across bullets, and never bullet a single thought.
+- **Labels** go after the quote as bold lines, from a closed set, only when a source states them (never invent one), at most two per ticket:
+  - `**Next:**` my own next concrete action, including a decision that is mine to make. Omit it when it would only say "keep going".
+  - `**Waiting on:** **Name** for <thing>`: required on every Blocked ticket, allowed elsewhere.
+  - `**Question:**` an open question for someone else, name in bold when known.
+- A fact lives in the quote or in a label, never both. On a Blocked ticket the quote says where the work stands and the label says who and what.
+- A ticket with nothing true to say gets the heading and one plain line ("Nothing moved on this one."), no label.
+- **Stacked and split tickets are never nested.** The ticket sits in its own status group and its quote starts "Stacked on #PR." or "Split from KEY.". When it shares a group with its base, it goes directly after it.
+- **Order within a group:** tickets with a `Waiting on` or `Question` first, then most movement, a stacked child after its base.
+
+**Code reviews and Other** are plain bullets under their heading, no ticket headings: one bullet per PR author (`- Approved Oli's #4001 (ENG-36312).`).
+
+**Scale.** Done tickets get at most one sentence and no labels. With more than eight tickets, Not-started tickets with nothing to say collapse into one bullet: `- Not picked up yet: [KEY](url), [KEY](url).`
+
+**Reference note** (Step 7) goes last after a `---`, as the only blockquote outside a ticket: `> **Reference note (not read aloud):** …`, three lines at most.
+
+No box-drawing characters, non-breaking spaces or trailing-space line breaks in T3.
 
 #### Terminal tree format (`--cli` only)
 
@@ -184,33 +218,42 @@ Use only when `--cli` is passed. The tree is plain markdown, not a code block, s
 ### Default (T3)
 
 ````markdown
-## Standup Update
+**Standup · Mon 7 Dec** · 4 tickets · 1 blocked · 1 question
 
-**◆ DONE · READY TO GO OUT**
+### 👀 In review
 
-- **Provider details on order confirmation** · [PROJ-101]({JIRA_SERVER}/browse/PROJ-101) (Payments Revamp)
-  Approved and through QA, so it's ready to go out with the next release.
-  - **Report provider in checkout analytics** · [PROJ-105]({JIRA_SERVER}/browse/PROJ-105) (Payments Revamp)
-    Still in progress. Its draft PR (#125) is stacked on #120, so it lands straight after that merges.
+#### Interconnect Port details page · [PROJ-101]({JIRA_SERVER}/browse/PROJ-101) (Payments Revamp)
+> - PR #130 is up. It matches the existing port page and falls back to the list when the flag is off.
+> - This morning I updated the PR and acceptance criteria for Alex's comment. Sam had changed AC8 so Add Connection follows the hosted-port rule.
+> - Alex and Sam are away until Wednesday, so I've asked Jordan to review.
 
-**◆ IN REVIEW**
+**Next:** a second reviewer would help before the sprint ends tomorrow.
 
-- **Receipt email layout** · [PROJ-102]({JIRA_SERVER}/browse/PROJ-102) (Payments Revamp)
-  PR #130 is up and waiting on a second reviewer, if anyone has a moment.
-- **Refund reason dropdown** · [PROJ-107]({JIRA_SERVER}/browse/PROJ-107) (Refunds)
-  Alex requested changes yesterday. I've addressed them and re-requested review.
+#### Lock the port speed · [PROJ-102]({JIRA_SERVER}/browse/PROJ-102)
+> PR #128 is approved and green. One price-response race on the legacy pages is left, and it's logged.
 
-**◆ BLOCKED ⛔**
+**Next:** decide whether to raise follow-up tickets for the race and a possible crash on the legacy pages.
 
-- **Update status labels in the app** · [PROJ-103]({JIRA_SERVER}/browse/PROJ-103) (Payments Revamp)
-  The mocks are done, but I can't finish the labels until my test-setup fix (#123) is merged. That's waiting on a reviewer, and I'm still fixing failing tests there.
+### 🔨 In progress
 
-**◆ CODE REVIEWS**
+#### Term change confirmation modal · [PROJ-103]({JIRA_SERVER}/browse/PROJ-103) (Payments Revamp)
+> Stacked on #130. The modal is built and I'm wiring it to the term mutation.
 
-- Approved Sam's #412 (PROJ-210) and left comments on Alex's #398.
+### ⛔ Blocked
+
+#### Cancel a port · [PROJ-104]({JIRA_SERVER}/browse/PROJ-104)
+> - Planning only. The dev note is written and there's no code yet.
+> - I found a gap: a 409 from the charges preview leaves both cancel dialogs empty. I'm proposing we reuse the existing dialogs.
+
+**Waiting on:** **Priya** for the PROJ-90 backend PR and a QA environment.
+
+### 🤝 Code reviews
+
+- Approved Sam's #412 (PROJ-210).
 
 ---
-**Reference note:** epics are from Jira; PROJ-106 has none. PROJ-102 is In Progress in Jira but has an open PR, so it's under In review.
+
+> **Reference note (not read aloud):** PROJ-103's status comes from the branch, not Jira, which still shows To Do.
 ````
 
 ### CLI example (`--cli`)
@@ -269,7 +312,7 @@ This is a shape reference, not literal content to reuse — ticket keys, groups,
 
 ## Step 7 — Assumptions / reference footnote
 
-One short, plain line (or a couple, if genuinely distinct) for the user's eyes only — an inline comment _from the agent_, never something they'd say out loud, and never blended into the spoken body above. Use it to flag standout discrepancies: how the grouping was decided (tickets whose status group differs from their Jira status, and why; tickets with no epic — never present an inferred epic or status as fact), assumptions made, sources skipped (no `gh`/Slack), dismissed reviews and ambiguous DMs left out, data that contradicts what the user said, stale pipeline statuses, PR or ticket state that changed between gathering and the final check, Jira cross-check tickets left out (Step 1.4), etc. Separate it clearly from everything above with a horizontal rule (`---`) and a small `Reference note:` label, so it visually reads as a distinct footer:
+One short, plain line (or a couple, if genuinely distinct) for the user's eyes only — an inline comment _from the agent_, never something they'd say out loud, and never blended into the spoken body above. Use it to flag standout discrepancies: how the grouping was decided (tickets whose status group differs from their Jira status, and why; tickets with no epic — never present an inferred epic or status as fact), assumptions made, sources skipped (no `gh`/Slack), dismissed reviews and ambiguous DMs left out, data that contradicts what the user said, stale pipeline statuses, PR or ticket state that changed between gathering and the final check, Jira cross-check tickets left out (Step 1.4), etc. Separate it clearly from everything above with a horizontal rule (`---`) and a small `Reference note:` label, so it visually reads as a distinct footer. In T3, write it as the blockquote shown in Output format, not the plain form below:
 
 ```
 ---
