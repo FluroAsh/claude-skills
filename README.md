@@ -34,6 +34,12 @@ If these skills already exist as loose files in `~/.claude/skills` or `~/.claude
 | `guided-code-review` | Guided review of a PR from its URL. Publishes the full review as a private Artifact page (background for a newcomer, the PR's screenshots, where to see it, what the diff does, claims checked, a two-axis code review, and a copyable approval comment) and prints a compact summary that links to it. Every reference is a link. Read-only. Invoke it yourself; it never triggers on its own |
 | `trace` | Traces an issue across Jira, GitHub, Confluence, Slack and notes, and checks it against your notes. Read-only |
 | `orchestrate` | Runs a large task with the main agent delegating to subagents. Invoke it yourself; it never triggers on its own |
+| `dev-note` | Drafts and maintains a ticket's dev note in the vault as a tracker (approach, assumptions, code, API flow, manual testing, issues). `--test` runs the manual testing scenarios into a run note with screenshots; `--after` cleans the finished note into a reference |
+| `improvement` | Manages the vault's Improvements Backlog: checks the idea isn't already a row, ticket or TIP, then adds, ranks, writes up (RFC, TIP), takes forward or drops rows |
+| `group-commits` | Splits a large change on a draft PR into logical commits by concern, proposes the grouping first, and proves the commits add up to the original change. Never pushes |
+| `trial-build-ticket` | Runs a Jira ticket from pickup to PR, sized to the work, keeping the dev note, working docs, progress log and journal in step. Invoke it yourself; it never triggers on its own |
+| `svg-diagram` | Builds hand-laid, accessible SVG diagrams with light and dark palettes, and checks them in headless Chromium. Loaded by other skills when a note or document needs a diagram; your own definitions live outside the plugin (`diagrams_dir`) |
+| `pr-screenshots` | Captures annotated Before (`main`) / After screenshots of a web app change in your real Chrome profile and writes them into the PR's Screenshots section |
 
 `orchestrate` ships two agents in `plugins/ash-skills/agents/`: `worker` (Opus) and `light` (Haiku).
 

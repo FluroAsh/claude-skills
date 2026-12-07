@@ -3,7 +3,7 @@
   "author": {
     "name": "Ashley Thompson"
   },
-  "version": "0.7.9",
+  "version": "0.8.0",
   "description": "Shared skills & commands used across my day-to-day workflows",
   "userConfig": {
     "review_context_files": {
@@ -82,6 +82,16 @@
       "type": "string",
       "title": "Jira story points field",
       "description": "Id of the story points custom field, which differs per Jira site, eg: customfield_<number>. Usually set by /ash-skills:setup. Leave empty to find it by name in Jira's field metadata"
+    },
+    "dev_notes_folder": {
+      "type": "string",
+      "title": "Dev notes folder",
+      "description": "Optional. Vault-relative folder that holds one dev-note folder per ticket, used by dev-note and trial-build-ticket, eg: 20 - Projects/<team>/Dev. Leave empty to use the vault's existing 20 - Projects/<team>/Dev folder (you're asked if there are several)"
+    },
+    "diagrams_dir": {
+      "type": "directory",
+      "title": "Diagram definitions folder",
+      "description": "Optional. Folder of your own svg-diagram collections (diagrams/<collection>/<name>.py, each with a _config.py naming its OUT_DIR), kept outside the plugin so updates never touch them. Leave empty to use only the bundled examples"
     }
   }
 }
