@@ -82,6 +82,8 @@ Save each with `curl -sSL -o <scratchpad>/shots/pr-<i>.png "<url>"`, check it's 
 
 **Routes and environments.** For an app change, trace each changed component up to the page files that render it, and learn the routing convention from the repo's `AGENTS.md` or router setup. Take environment URLs and the PR preview pattern from the team note.
 
+**How to see it.** For an app change, also work out what a reviewer needs to reach the change: the clicks or input that bring it up, the role or permission the route or component checks (`git grep` its guards, `v-if`s on permissions, and the API's role rules), any feature flag and its state per environment, and the account data it needs (a company that owns an IX, a service in a given state). Take the environment and company from the team note or `TESTING.md` when one fits, and say when nothing on record does. To see an error or edge state, give the trigger (block a request in DevTools, use a company with no services).
+
 **Confluence.** One CQL search on the feature's nouns, the epic's theme and "test plan". Keep only pages a reviewer would open: design or spike pages, the epic's plan, test plans for the same area.
 
 ## 2. Code review
@@ -126,7 +128,9 @@ Page rules:
 
 ### The terminal summary
 
-The terminal summary points me to the page; it doesn't repeat it. It holds the at-a-glance table, one line on what the PR does, the 🔴 and 🟠 findings with their asks (only a count of 🟡 and 🔵), the approval comment when there is one, the page link, and the not-checked line. Shape: [`examples/terminal-summary.md`](examples/terminal-summary.md).
+The terminal summary points me to the page; it doesn't repeat it. It holds the at-a-glance table, one line on what the PR does, an optional **How to see it** block, the 🔴 and 🟠 findings with their asks (only a count of 🟡 and 🔵), the approval comment when there is one, the page link, and the not-checked line. Shape: [`examples/terminal-summary.md`](examples/terminal-summary.md).
+
+**How to see it** comes straight after the one-liner, for a change someone can open in an app. It's a short table: `Route` (linked to the preview), `Steps` (what to click or type to reach the change), `As` (environment, company and role or permission), plus `Flag` and `Edge state` rows only when they apply. Leave it out for a change nobody can open (CI, tooling, a library with no app caller yet), or replace it with one line saying so.
 
 ## Approval comment
 
