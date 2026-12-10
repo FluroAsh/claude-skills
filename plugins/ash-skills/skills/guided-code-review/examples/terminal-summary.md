@@ -1,6 +1,6 @@
 # Terminal summary examples
 
-The terminal summary is a pointer to the review page, not a copy of it. It answers "can I approve, what do I need to ask, and where's the detail", in this order: the at-a-glance table, one line on what the PR does, the 🔴 and 🟠 findings with their asks, the approval comment, the page link, and what wasn't checked. Notes and nits appear only as a count.
+The terminal summary is a pointer to the review page, not a copy of it. It answers "can I approve, what do I need to ask, and where's the detail", in this order: the at-a-glance table, one line on what the PR does, how to see it (for an app change), the 🔴 and 🟠 findings with their asks, the approval comment, the page link, and what wasn't checked. Notes and nits appear only as a count.
 
 Two examples follow. They're a guide to length and tone, not text to reuse.
 
@@ -51,6 +51,14 @@ _Not checked: tests not run locally, CI logs opened only for the failing transla
 | **Live when** | The next Portal release after merge · preview: [portal-qa3/?pr=4138](https://portal-qa3.megaport.com/?pr=4138) |
 
 **In one line:** Puts back the 8px gap between the Diversity Zone label and its "All" button, which [#3935](https://github.com/megaport/web-monorepo/pull/3935) dropped. It shows on Move connections and five create pages.
+
+**How to see it**
+
+| | |
+|---|---|
+| **Route** | [`/create-connection`](https://portal-qa3.megaport.com/create-connection?pr=4138) (and Move connections from a VXC's menu) |
+| **Steps** | Pick a Port, open the B-End location step; the gap is between "Diversity Zone" and "All" |
+| **As** | `qa3`, any company with a Port · a role that can order (Company Admin or Technical Admin) |
 
 **To raise**
 
