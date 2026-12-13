@@ -39,6 +39,7 @@ If these skills already exist as loose files in `~/.claude/skills` or `~/.claude
 | `group-commits` | Splits a large change on a draft PR into logical commits by concern, proposes the grouping first, and proves the commits add up to the original change. Never pushes |
 | `trial-build-ticket` | Runs a Jira ticket from pickup to PR, sized to the work, keeping the dev note, working docs, progress log and journal in step. Invoke it yourself; it never triggers on its own |
 | `svg-diagram` | Builds hand-laid, accessible SVG diagrams with light and dark palettes, and checks them in headless Chromium. Loaded by other skills when a note or document needs a diagram; your own definitions live outside the plugin (`diagrams_dir`) |
+| `visualize` | Turns the discussion so far into one inline visual in T3 Code: before/after scope, requirements, architecture, a product concept or options. HTML/CSS diagrams with cards and tables, built from sources weighed by trust (official docs and code over the issue tracker over vault notes) |
 | `pr-screenshots` | Captures annotated Before (`main`) / After screenshots of a web app change in your real Chrome profile and writes them into the PR's Screenshots section |
 
 `orchestrate` ships two agents in `plugins/ash-skills/agents/`: `worker` (Opus) and `light` (Haiku).
