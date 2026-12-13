@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+/* Fictional scenario: PROJ-412 shows a customer's subscription on the Billing page; a review comment adds unpaid trials. */
+:root{--gap:12px}
+body{margin:0;font-family:var(--font-sans);color:var(--foreground);font-size:13px;line-height:1.45}
+h2{font-size:14px;margin:20px 0 8px;font-weight:600}
+h2:first-child{margin-top:0}
+.sub{color:var(--muted-foreground);font-size:12px;margin:-4px 0 10px}
+.life{display:grid;grid-template-columns:110px repeat(4,1fr);gap:4px;align-items:stretch}
+.life .h{font-size:11px;color:var(--muted-foreground);text-align:center;padding:4px 2px;font-family:var(--font-mono)}
+.life .lab{font-size:12px;font-weight:600;display:flex;align-items:center}
+.cell{border-radius:6px;padding:6px;font-size:11px;text-align:center;display:flex;align-items:center;justify-content:center;min-height:34px}
+.other{background:var(--secondary);color:var(--secondary-foreground);border:1px dashed var(--border)}
+.mine{background:color-mix(in srgb,var(--chart-1) 22%,transparent);border:1px solid var(--chart-1);font-weight:600}
+.added{background:color-mix(in srgb,var(--chart-3) 24%,transparent);border:1px solid var(--chart-3);font-weight:600}
+.legend{display:flex;gap:14px;flex-wrap:wrap;margin-top:8px;font-size:11px;color:var(--muted-foreground)}
+.legend span{display:inline-flex;align-items:center;gap:5px}
+.sw{width:12px;height:12px;border-radius:3px;display:inline-block}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:var(--gap)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px}
+.card h3{margin:0 0 2px;font-size:13px}
+.card .meta{font-size:11px;color:var(--muted-foreground);margin-bottom:10px}
+ul{margin:0;padding:0;list-style:none}
+li{display:flex;gap:8px;padding:4px 0;border-top:1px solid var(--border);font-size:12px}
+li:first-child{border-top:0}
+.tag{flex:0 0 auto;font-size:10px;font-family:var(--font-mono);border-radius:4px;padding:1px 5px;height:fit-content;margin-top:1px}
+.t-ship{background:var(--muted);color:var(--muted-foreground)}
+.t-new{background:color-mix(in srgb,var(--chart-1) 25%,transparent)}
+.t-add{background:color-mix(in srgb,var(--chart-3) 30%,transparent)}
+.t-ext{background:var(--secondary);color:var(--secondary-foreground)}
+.dim{color:var(--muted-foreground)}
+.bars{display:grid;grid-template-columns:120px 1fr 34px;gap:6px 10px;align-items:center;font-size:12px}
+.bar{height:16px;border-radius:4px;display:flex;overflow:hidden;background:var(--muted)}
+.bar i{display:block;height:100%}
+table{width:100%;border-collapse:collapse;font-size:12px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--border);vertical-align:top}
+th{font-size:11px;color:var(--muted-foreground);font-weight:600}
+td:first-child{font-weight:600;white-space:nowrap}
+.up{color:var(--warning);font-weight:600}
+code{font-family:var(--font-mono);font-size:11px;background:var(--code-background);padding:0 3px;border-radius:3px}
+@media (max-width:560px){.cols{grid-template-columns:1fr}}
+</style></head><body>
+
+<h2>Which ticket draws each subscription state on the Billing page</h2>
+<div class="sub">Subscription lifecycle, customer's view. Before is the dev note; after is the review comment.</div>
+<div class="life">
+  <div></div>
+  <div class="h">INVITED<br>offer sent</div>
+  <div class="h">TRIAL<br>unpaid, read-only</div>
+  <div class="h">ACTIVE<br>paid</div>
+  <div class="h">CANCELLED</div>
+  <div class="lab">Before</div>
+  <div class="cell other">Inbox only<br>PROJ-398</div>
+  <div class="cell other">Unclear: PROJ-398 / 405 (A4)</div>
+  <div class="cell mine">PROJ-412</div>
+  <div class="cell mine">PROJ-412</div>
+  <div class="lab">After</div>
+  <div class="cell other">Inbox only<br>PROJ-398</div>
+  <div class="cell added">PROJ-412<br>pinned "Trial" row</div>
+  <div class="cell mine">PROJ-412</div>
+  <div class="cell mine">PROJ-412</div>
+</div>
+<div class="legend">
+  <span><i class="sw" style="background:color-mix(in srgb,var(--chart-1) 40%,transparent);border:1px solid var(--chart-1)"></i>This ticket, original scope</span>
+  <span><i class="sw" style="background:color-mix(in srgb,var(--chart-3) 40%,transparent);border:1px solid var(--chart-3)"></i>This ticket, added by the review comment</span>
+  <span><i class="sw" style="background:var(--secondary);border:1px dashed var(--border)"></i>Another ticket</span>
+</div>
+
+<h2>Acceptance criteria, before and after</h2>
+<div class="cols">
+  <div class="card">
+    <h3>Before: 10 criteria</h3>
+    <div class="meta">5 to build · 4 shipped · 1 owned by another ticket</div>
+    <ul>
+      <li><span class="tag t-new">BUILD</span><span><b>1</b> Active subscription row: plan, seats, renewal date</span></li>
+      <li><span class="tag t-new">BUILD</span><span><b>2</b> Invoices nested under it</span></li>
+      <li><span class="tag t-new">CHECK</span><span><b>3</b> No other company's subscriptions shown</span></li>
+      <li><span class="tag t-new">BUILD</span><span><b>6</b> No upgrade or seat actions on a cancelled row</span></li>
+      <li><span class="tag t-new">BUILD</span><span><b>7</b> Customer's own label, falling back to the plan name</span></li>
+      <li><span class="tag t-ship">SHIPPED</span><span class="dim"><b>4 5 8 9</b> Admin view and filters (#180, #186)</span></li>
+      <li><span class="tag t-ext">PROJ-377</span><span class="dim"><b>10</b> Cancel disabled while invoices are unpaid</span></li>
+    </ul>
+  </div>
+  <div class="card">
+    <h3>After: 13 criteria</h3>
+    <div class="meta">8 to build · the same 4 shipped · 1 elsewhere</div>
+    <ul>
+      <li><span class="tag t-new">BUILD</span><span class="dim">1 2 3 6 7, unchanged</span></li>
+      <li><span class="tag t-add">ADDED</span><span><b>R1</b> Unpaid trial at the top level: "Trial" label, read-only, pinned to the top</span></li>
+      <li><span class="tag t-add">ADDED</span><span><b>R2</b> "Complete payment" goes back to its checkout</span></li>
+      <li><span class="tag t-add">ADDED</span><span><b>R3</b> Once paid, becomes the regular row without the label</span></li>
+      <li><span class="tag t-ship">SHIPPED</span><span class="dim"><b>4 5 8 9</b> unchanged</span></li>
+      <li><span class="tag t-ext">PROJ-377</span><span class="dim"><b>10</b> unchanged</span></li>
+    </ul>
+  </div>
+</div>
+
+<h2>Build criteria</h2>
+<div class="bars">
+  <div>Before</div><div class="bar"><i style="width:62.5%;background:var(--chart-1)"></i></div><div>5</div>
+  <div>After</div><div class="bar"><i style="width:62.5%;background:var(--chart-1)"></i><i style="width:37.5%;background:var(--chart-3)"></i></div><div>8</div>
+</div>
+<div class="sub" style="margin-top:6px">The estimate hasn't changed. This counts criteria, not effort: R1 brings a second data source, which is the expensive part.</div>
+
+<h2>What else changes</h2>
+<table>
+  <tr><th>Area</th><th>Before</th><th>After</th></tr>
+  <tr><td>Data sources</td><td>One: <code>GET /subscriptions</code> (paid only)</td><td class="up">Two: plus unpaid trials from <code>GET /trials</code>, merged into the list client-side</td></tr>
+  <tr><td>Rows</td><td>One new row for an active subscription</td><td class="up">Two states of one row (active, trial), or two rows</td></tr>
+  <tr><td>List behaviour</td><td>Normal sort and filter</td><td class="up">Trial rows pinned to the top, above sort order</td></tr>
+  <tr><td>Depends on</td><td>Nothing open</td><td class="up">Open PR #214 (checkout for a trial), for R2</td></tr>
+  <tr><td>Existing work</td><td>None for the customer row</td><td>#209 (closed): a first trial row, to reuse or replace</td></tr>
+  <tr><td>Assumptions</td><td>A4: only paid subscriptions are rows; trials are out of scope</td><td class="up">A4 reversed; the dev note's out-of-scope line and criteria need updating</td></tr>
+</table>
+</body></html>
