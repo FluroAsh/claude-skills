@@ -1,7 +1,7 @@
 ---
 name: dev-note
-description: Draft and maintain a dev note for a Jira ticket in the Obsidian vault (one folder per ticket under the dev notes folder), in the tracker shape set by the Development Template (Ticket · Approach · Assumptions · Code · API flow · Manual testing · Issues). Records decisions, assumptions and issues as single rows that move or change status as the work goes through planning, build and review. --test runs the manual testing scenarios into a run note with steps and screenshots. --after cleans the finished note into a reference. Use when the user says "dev note", "new dev note", "tracker", "draft a note for ENG-12345", "/dev-note", "/dev-note --after", "/dev-note --test", "/dev-note --list", "what tickets am I in the middle of", "list my dev notes", "log this decision", "add an issue", "manual testing scenarios", "run the manual tests", "test our assumptions", or when the conversation makes a call, states an assumption, raises or resolves an issue or question, or takes review feedback that changes the approach on a ticket that has a dev note, including "update the note", "update the tracker", "we decided", "that's answered", "this is unblocked" or "keep the note in sync".
-argument-hint: "[ENG-12345 | note name] [--log] [--test] [--after] [--list [--all]]"
+description: Draft and maintain a dev note for a Jira ticket in the Obsidian vault (one folder per ticket under the dev notes folder), in the tracker shape set by the Development Template (Ticket · Approach · Assumptions · Code · API flow · Manual testing · Issues). Records decisions, assumptions and issues as single rows that move or change status as the work goes through planning, build and review. --test runs the manual testing scenarios into a run note with steps and screenshots. --after cleans the finished note into a reference. Tickets that share a feature are grouped in a feature folder with one shared diagrams note; --diagrams adds to it, refreshes it after an edit, and settles entries. Use when the user says "dev note", "new dev note", "tracker", "draft a note for ENG-12345", "/dev-note", "/dev-note --after", "/dev-note --test", "/dev-note --list", "what tickets am I in the middle of", "list my dev notes", "log this decision", "add an issue", "manual testing scenarios", "run the manual tests", "test our assumptions", "feature folder", "diagrams note", "add a diagram", "refresh the diagrams", "/dev-note --diagrams", or when the conversation makes a call, states an assumption, raises or resolves an issue or question, or takes review feedback that changes the approach on a ticket that has a dev note, including "update the note", "update the tracker", "we decided", "that's answered", "this is unblocked" or "keep the note in sync".
+argument-hint: "[ENG-12345 | note name] [--log] [--test] [--after] [--list [--all]] [--diagrams add <topic> | refresh | settle <entry>]"
 ---
 
 # Dev note
@@ -14,17 +14,27 @@ Vault root: `vault_path`, resolved as `${CLAUDE_PLUGIN_ROOT}/reference/config.md
 
 | What | Path |
 | --- | --- |
-| Ticket folder (from the vault root) | `{DEV}/<KEY>/`, or inside the project folder when the ticket belongs to one (`Dev/<Project>/<KEY>/`). Always create it, even before there's a run note: it's the ticket's entry point |
+| Ticket folder (from the vault root) | `{DEV}/<KEY>/`, or inside its feature folder when it belongs to one (`{DEV}/<Area>/<Feature>/<KEY>/`, see Feature folders). Always create it, even before there's a run note: it's the ticket's entry point |
 | Dev note (in the ticket folder) | `<KEY> - <Jira summary without FE:/BE:>.md`. No area, no date |
 | Test run (in the ticket folder) | `<KEY> - Manual testing.md` |
 | Known issues (in the ticket folder) | `<KEY> - Known issues.md`, optional: `--after` offers it only when a follow-up has no home |
 | Ticket index (from the vault root) | `{DEV}/../Dev Tickets.base`, a Bases table of every dev note, read from its frontmatter. Every note links it from its intro line |
-| Templates (from the vault root) | `00 - System/Templates/Development Template.md`, `00 - System/Templates/Manual Testing Template.md`, `00 - System/Templates/Known Issues Template.md` |
-| Screenshots and diagrams (from the vault root) | `00 - System/Attachments`, named `<KEY>-…` so a ticket's files can be found and pruned together |
+| Feature index and diagrams (in the feature folder) | `<Feature> Index.md`; `Diagrams/<Feature> Diagrams.md`, with its mock-ups and screenshots beside it |
+| Templates (from the vault root) | `00 - System/Templates/Development Template.md`, `00 - System/Templates/Manual Testing Template.md`, `00 - System/Templates/Known Issues Template.md`, `00 - System/Templates/Feature Diagrams Template.md` |
+| Screenshots and diagrams (from the vault root) | `00 - System/Attachments`, named `<KEY>-…` so a ticket's files can be found and pruned together. SVG diagrams shared by a feature are `<area>-<feature prefix>-<topic>.svg` there too (`nni-hp-checkout-split.svg`), so two features' diagrams never share a name; its mock-ups and screenshots live in its `Diagrams/` folder |
 
 **The templates own the structure**: sections, columns, legends, frontmatter keys and formatting rules are in their `%%` comments, which I edit in Obsidian. This skill owns the process. If the two disagree, follow the template. Strip every `%%` comment and `{…}` placeholder from what you write.
 
 Vault style is in `~/.claude/AGENTS.md`. Tags: `dev`, the app or lib (never in the title) and 2–4 topic tags, as on sibling notes. Before moving or renaming a note, `grep -rn` the vault for `[[wikilinks]]` to it and update them.
+
+## Feature folders
+
+Several tickets about one feature share a **feature folder** (not "project", which means a Jira project or initiative here): a folder under `{DEV}` holding `<Feature> Index.md`, one folder per ticket, and `Diagrams/<Feature> Diagrams.md`. A ticket folder whose parent holds an Index is in a feature folder.
+
+- **Create one** when a second ticket joins a topic that already has a ticket folder, or when I ask. On confirmation, move the ticket folders in, write the Index and the diagrams note from the Feature Diagrams Template, move in any diagram or mock-up the tickets already share, and update links. If the vault has no Feature Diagrams Template, stop and say so rather than inventing a layout.
+- **The diagrams note** holds the diagrams, mental models and mock-ups the tickets share, each once. Its template owns the layout (index, status callouts, captions); this skill owns when entries are added, refreshed and settled (`--diagrams`).
+- **Ticket notes link to an entry** (`[[<Feature> Diagrams#<Entry>]]`) and never copy or redraw it. Folding one in means embedding the same file, so an edit still reaches every note. Every ticket note in the folder has `[[<Feature> Diagrams]]` in `resources`.
+- **Settled entries are context**, like a Decided assumption: read the Index and diagrams note before planning a ticket in the folder.
 
 ## Every invocation
 
@@ -33,6 +43,7 @@ Vault style is in `~/.claude/AGENTS.md`. Tags: `dev`, the app or lib (never in t
 3. **Merged check.** If `pr` is set, run `gh pr view <n> --json state`. If it's merged or closed and `status` isn't `done`, say so in one line and offer `--after`.
 4. **Re-read before each edit.** Another session may have changed the note since you last read it.
 5. **Fresh BE dependencies.** If the note has a BE dependencies table, re-check each row's Jira state and whether it's on our test env, update its checked date, and drop or replace rows whose ticket was closed as won't do or superseded.
+6. **Fresh diagrams.** If the ticket is in a feature folder, check each Settled entry built on a PR: if that PR has closed unmerged or changed what the entry shows, say so in one line and offer to move it back to In flight, or `--diagrams refresh` if only the picture needs updating.
 
 ## New note
 
@@ -40,7 +51,7 @@ Vault style is in `~/.claude/AGENTS.md`. Tags: `dev`, the app or lib (never in t
 2. **Read the template, then the code** the ticket touches, so Code and Approach point at real lines.
    **Main is never the end state.** Before planning against the code, find the BE work the ticket builds on: the epic's children, linked tickets, JQL searches on the product's names and on the endpoint paths the ticket calls (`summary ~ "\"BE:\"" AND text ~ "<term>"`), and open FE PRs it touches. Read each BE ticket's description and ACs (and its PR or spec when the contract matters) so you know what it changes, then plan against it as if it had shipped. Record each in API flow's **BE dependencies** table, one row per ticket key, with its state from Jira and whether it's deployed to our test env: the env `~/.claude/TESTING.md` names for this work, verified with a read-only call where you can; if the env is unclear, ask rather than guess. A call the FE needs that no ticket covers is a ⚙️ BE Issues row asking for one. An in-flight change the FE can't be finished or tested without is an Issues row naming the env and who deploys it.
 3. **Fill the template so nobody reopens the ticket to start work.** ACs added later in comments go in, attributed, with disputed or TBC ones marked. Seed at least one Decided Assumptions row (the approach), an Assumed row for anything built on without a source, and an Issues row for every open question or gap against the ACs or an existing PR. Leave Manual testing out; `--test` adds it. Seed the Glossary callout after Ticket with the terms I'd otherwise have to look up or re-derive: domain words I don't use daily (re-term, rack rate), and anything the ticket, code and backend name differently (`costCentre` vs `serviceLevelReference`). It's my reference: two columns, Term and Meaning here, defined as this ticket uses it. Cite a source inline only when it's genuinely worth following (the schema behind a code value, say), not on every row. Point at [[Glossary]] for anything already defined there rather than repeating it. List Jira attachments (filename, author, date) and embed an image only if it downloads (`downloadJiraIssueAttachment` via `discover` and `executeRead`).
-4. **Draw only where a picture beats a table**, with the `svg-diagram` skill, named `<area>-<topic>.svg`. Run its render check.
+4. **Draw only where a picture beats a table**, with the `svg-diagram` skill, named `<area>-<topic>.svg`. Run its render check. In a feature folder, a picture more than one ticket needs goes in the diagrams note (`--diagrams add`) and the dev note links it.
 5. **Show the draft and wait for confirmation**, then write the folder, note and any diagrams, and report the `obsidian://open?vault={VAULT_NAME}&file=…` link.
 6. **Create the Sunsama task** for today; the note's confirmation covers it. Load the tools first, in one ToolSearch (`select:mcp__Sunsama__search_tasks,mcp__Sunsama__create_task`); only a new note needs them. `search_tasks` on the key first; if a task exists, offer missing subtasks instead of a duplicate. Title `<KEY> | Start: <summary without FE:/BE:>`, the `sunsama_channel` channel, `dailyPriority` `important`, no estimates. Notes: the Jira URL first, one or two lines of context, the note's path (the PR URL once one exists). Subtasks only from action items already documented, never a breakdown of the ACs. Report the title with the note link.
 
@@ -63,6 +74,7 @@ At every stage, record what a later reader would otherwise have to re-derive or 
 | A term comes up that I'd have to look up, or one word turns out to mean two things | A Glossary row. If a word was misused, fix it in every row that used it, and recheck any assumption built on the wrong meaning |
 | The UI itself is the evidence (a label, a layout, a state) | Save a screenshot to Attachments and embed it in the row or section it supports. When nothing cites it any more, delete the embed and the file |
 | A new doc or source is read | Add it to `resources` |
+| A call changes what a shared diagram or mock-up shows, or settles it | Offer `--diagrams refresh` or `--diagrams settle`. The Assumptions row holds the decision; the diagram only shows the result |
 | A BE ticket the work depends on appears, changes state or reaches our test env | Add or update its row in BE dependencies, with the date checked. A newly needed call with no ticket is an Issues row |
 | Something gates the work | `status: "🚩 blocked: issue N"`; set it back when the row settles |
 | A discussion settles a call that changes the scope, ACs or approach | Once it has settled, not per row: offer to refresh the PR description, and `update-ticket` if the ACs moved |
@@ -91,6 +103,17 @@ The first regression pass once dev is complete and the decisions have settled, s
 5. **Record the result on the dev note's row**, with the date: ✅ Pass, ❌ Fail (issue N), 🧪 QA (reason) or ⏳ Not run (why, only for one we'll run ourselves later). A failure opens an Issues row linking its run-note section; one that contradicts an assumption moves it back to Open. A rerun replaces the scenario's section and screenshots; delete the old files.
 6. **Reuse the evidence**: screenshots for `pr-screenshots`, and a link to the run note plus the QA handoff in the PR's testing section.
 
+## Diagrams (`--diagrams`)
+
+Works on the diagrams note of the current ticket's feature folder. Follow the Feature Diagrams Template's `%%` rules for layout, statuses and captions.
+
+- **`add <topic>`**: draw the diagram with `svg-diagram`, or the mock-up from a real Portal screenshot (mock-up HTML plus a PNG shot from it with headless Chrome at 2x, both in `Diagrams/`). Add an index row and an In flight entry (or update the entry if one for the topic exists), and link it from the ticket notes it serves. Show it and wait before writing.
+- **`refresh`**, after I edit a definition or a mock-up's HTML:
+  1. Rebuild the changed SVGs with `svg-diagram`'s `build.py` and run its render check. Re-shoot only the PNGs whose HTML is newer than the PNG.
+  2. List everywhere each changed file shows: vault notes (`grep -rlF` for `![[<name>` and `[[<Feature> Diagrams#`) and HTML artefacts that inline it. Re-inline those artefacts with `doc-artefact`'s `inline_svgs.py`; an inlined copy doesn't update by itself. If `doc-artefact` isn't installed, list them as not refreshed.
+  3. Re-read the caption and any ticket-note prose next to each embed, and offer edits where they now disagree with the picture. Don't write them unasked.
+- **`settle <entry>`**: move it to Settled once it matches built code or the team agreed it, and set its status (Built with the PR links, or Agreed). The reverse when code or a decision moves away from it. Who agreed and where goes in the ticket's Assumptions row, not the diagrams note.
+
 ## `--after`: cleanup pass
 
 When the ticket is merged (the merged check offers it) or in final review. Draft every change, show a summary, and write only on confirmation. Never drop an Assumptions or Issues row. Keep anything added in conversation outside the template (a Verifying paragraph, a reference section, a caveat); if it's long or clutters the main read, move it into a collapsed `> [!note]-` callout rather than cutting it.
@@ -99,14 +122,14 @@ When the ticket is merged (the merged check offers it) or in final review. Draft
 2. **Approach.** Past about 15 lines of prose or 8 bullets, run `compact-notes --section "Approach"` with "keep the durable points and the review outcomes; remove dead ends unless one explains an Assumptions row". Fold any decision or question it finds into its table first. Never run it on the tables.
 3. **Settle the rows.** Each Manual testing row is ✅, ❌ with its issue, or 🧪 QA with a reason; no ⏳ left. Each Issues row is ✅ Resolved with how, ↪️ Follow-up with where it goes, or ⚪ Open with an owner. A follow-up with no home (no ticket, no owner action) is offered for `<KEY> - Known issues.md` in the ticket folder, built from the Known Issues Template (columns and Reproduction format are in its `%%` comment); create it only on confirmation, and skip it when nothing qualifies. The dev-note row stays, and its Notes say "Tracked in [[<KEY> - Known issues]]". A follow-up that's an action someone owns (tell Tech Pubs, raise a ticket) stays only in the dev note. Each open assumption becomes Decided or Closed, or names who still has to align.
 4. **Prose and tables.** Apply Prose everywhere. Every table has a blank line before it (inside a callout, a line holding only `>`), the header's column count on every row, and the ordering from Logging.
-5. **References.** Ticket keys and PRs linked (with the base branch if stacked). Code paths exist on `main`, lines and the version note refreshed. API curls re-run and the note fixed if a response changed. `repos` matches what was touched. Diagrams match what shipped. Every `resources` and `specs` item resolves, and `specs` lists every API flow call that has a spec, and every doc the body cites is in `resources`. Don't invent a link; leave it plain and say so.
+5. **References.** Ticket keys and PRs linked (with the base branch if stacked). Code paths exist on `main`, lines and the version note refreshed. API curls re-run and the note fixed if a response changed. `repos` matches what was touched. Diagrams match what shipped, shared ones included; offer to settle diagrams-note entries this ticket built. Every `resources` and `specs` item resolves, and `specs` lists every API flow call that has a spec, and every doc the body cites is in `resources`. Don't invent a link; leave it plain and say so.
 6. **Screenshots.** Delete any in the dev note that nothing cites. The run note keeps its own as the test record.
 7. **Promote.** Suggest answers for the vault-wide `General Q&A Log.md` and facts for `30 - Knowledge` that aren't there yet. Offer Glossary terms that hold across the company (not just this ticket) for the root `Glossary.md`, one line each, company terms only. Keep the root row deliberately generic: what the term means at a high level, with no field names, API versions, product-specific rules or ticket context. Code names and generic terms stay out. Once promoted, the note's row keeps only the ticket-specific part and links [[Glossary]].
 8. Set `updated` and report what changed in a short list, with the `obsidian://` link.
 
 ## List (`--list`)
 
-Read-only, and skips "Every invocation". Find every dev note: `grep -rlE '^ticket: ' "{DEV}"` (skip `Manual testing` and `Known issues` notes). From each note's frontmatter read `ticket`, `epic`, `status`, `pr`, `branch` and `updated`. Show in-flight notes (`status` not `done`) as a table sorted by `updated`, newest first, with the columns Ticket (key and short title), Status, Epic, PR, Updated, plus the number of open Issues rows and Assumed rows when it's cheap to count. `--all` includes `done`. Put `🚩 blocked` first. Flag a note with no recent update (over 14 days) as stale, and one whose PR is merged or closed but whose status isn't `done` (`gh pr view <n> --json state`) as ready for `--after`. End with the counts per status.
+Read-only, and skips "Every invocation". Find every dev note: `grep -rlE '^ticket: ' "{DEV}"` (skip `Manual testing` and `Known issues` notes). From each note's frontmatter read `ticket`, `epic`, `status`, `pr`, `branch` and `updated`. Show in-flight notes (`status` not `done`) as a table sorted by `updated`, newest first, grouped by feature folder where there is one, with the columns Ticket (key and short title), Status, Epic, PR, Updated, plus the number of open Issues rows and Assumed rows when it's cheap to count. `--all` includes `done`. Put `🚩 blocked` first. Flag a note with no recent update (over 14 days) as stale, and one whose PR is merged or closed but whose status isn't `done` (`gh pr view <n> --json state`) as ready for `--after`. End with the counts per status.
 
 ## Rules
 
