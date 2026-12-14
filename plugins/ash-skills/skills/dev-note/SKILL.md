@@ -14,14 +14,14 @@ Vault root: `vault_path`, resolved as `${CLAUDE_PLUGIN_ROOT}/reference/config.md
 
 | What | Path |
 | --- | --- |
-| Ticket folder (from the vault root) | `{DEV}/<KEY>/`, or inside its feature folder when it belongs to one (`Dev/<Area>/<Feature>/<KEY>/`, see Feature folders). Always create it, even before there's a run note: it's the ticket's entry point |
+| Ticket folder (from the vault root) | `{DEV}/<KEY>/`, or inside its feature folder when it belongs to one (`{DEV}/<Area>/<Feature>/<KEY>/`, see Feature folders). Always create it, even before there's a run note: it's the ticket's entry point |
 | Dev note (in the ticket folder) | `<KEY> - <Jira summary without FE:/BE:>.md`. No area, no date |
 | Test run (in the ticket folder) | `<KEY> - Manual testing.md` |
 | Known issues (in the ticket folder) | `<KEY> - Known issues.md`, optional: `--after` offers it only when a follow-up has no home |
 | Ticket index (from the vault root) | `{DEV}/../Dev Tickets.base`, a Bases table of every dev note, read from its frontmatter. Every note links it from its intro line |
 | Feature index and diagrams (in the feature folder) | `<Feature> Index.md`; `Diagrams/<Feature> Diagrams.md`, with its mock-ups and screenshots beside it |
 | Templates (from the vault root) | `00 - System/Templates/Development Template.md`, `00 - System/Templates/Manual Testing Template.md`, `00 - System/Templates/Known Issues Template.md`, `00 - System/Templates/Feature Diagrams Template.md` |
-| Screenshots and diagrams (from the vault root) | `00 - System/Attachments`, named `<KEY>-…` so a ticket's files can be found and pruned together. SVG diagrams shared by a feature are `<area>-<topic>.svg` there too; its mock-ups and screenshots live in its `Diagrams/` folder |
+| Screenshots and diagrams (from the vault root) | `00 - System/Attachments`, named `<KEY>-…` so a ticket's files can be found and pruned together. SVG diagrams shared by a feature are `<area>-<feature prefix>-<topic>.svg` there too (`nni-hp-checkout-split.svg`), so two features' diagrams never share a name; its mock-ups and screenshots live in its `Diagrams/` folder |
 
 **The templates own the structure**: sections, columns, legends, frontmatter keys and formatting rules are in their `%%` comments, which I edit in Obsidian. This skill owns the process. If the two disagree, follow the template. Strip every `%%` comment and `{…}` placeholder from what you write.
 
@@ -31,7 +31,7 @@ Vault style is in `~/.claude/AGENTS.md`. Tags: `dev`, the app or lib (never in t
 
 Several tickets about one feature share a **feature folder** (not "project", which means a Jira project or initiative here): a folder under `{DEV}` holding `<Feature> Index.md`, one folder per ticket, and `Diagrams/<Feature> Diagrams.md`. A ticket folder whose parent holds an Index is in a feature folder.
 
-- **Create one** when a second ticket joins a topic that already has a ticket folder, or when I ask. On confirmation, move the ticket folders in, write the Index and an empty diagrams note from the Feature Diagrams Template, and update links.
+- **Create one** when a second ticket joins a topic that already has a ticket folder, or when I ask. On confirmation, move the ticket folders in, write the Index and the diagrams note from the Feature Diagrams Template, move in any diagram or mock-up the tickets already share, and update links. If the vault has no Feature Diagrams Template, stop and say so rather than inventing a layout.
 - **The diagrams note** holds the diagrams, mental models and mock-ups the tickets share, each once. Its template owns the layout (index, status callouts, captions); this skill owns when entries are added, refreshed and settled (`--diagrams`).
 - **Ticket notes link to an entry** (`[[<Feature> Diagrams#<Entry>]]`) and never copy or redraw it. Folding one in means embedding the same file, so an edit still reaches every note. Every ticket note in the folder has `[[<Feature> Diagrams]]` in `resources`.
 - **Settled entries are context**, like a Decided assumption: read the Index and diagrams note before planning a ticket in the folder.
@@ -43,7 +43,7 @@ Several tickets about one feature share a **feature folder** (not "project", whi
 3. **Merged check.** If `pr` is set, run `gh pr view <n> --json state`. If it's merged or closed and `status` isn't `done`, say so in one line and offer `--after`.
 4. **Re-read before each edit.** Another session may have changed the note since you last read it.
 5. **Fresh BE dependencies.** If the note has a BE dependencies table, re-check each row's Jira state and whether it's on our test env, update its checked date, and drop or replace rows whose ticket was closed as won't do or superseded.
-6. **Fresh diagrams.** If the ticket is in a feature folder, check each Settled entry built on a PR: if that PR has merged, closed or changed since, say so in one line and offer `--diagrams refresh`.
+6. **Fresh diagrams.** If the ticket is in a feature folder, check each Settled entry built on a PR: if that PR has closed unmerged or changed what the entry shows, say so in one line and offer to move it back to In flight, or `--diagrams refresh` if only the picture needs updating.
 
 ## New note
 
@@ -107,10 +107,10 @@ The first regression pass once dev is complete and the decisions have settled, s
 
 Works on the diagrams note of the current ticket's feature folder. Follow the Feature Diagrams Template's `%%` rules for layout, statuses and captions.
 
-- **`add <topic>`**: draw the diagram with `svg-diagram`, or the mock-up from a real Portal screenshot (mock-up HTML plus a PNG shot from it with headless Chrome at 2x, both in `Diagrams/`). Add an index row and an In flight entry, and link it from the ticket notes it serves. Show it and wait before writing.
+- **`add <topic>`**: draw the diagram with `svg-diagram`, or the mock-up from a real Portal screenshot (mock-up HTML plus a PNG shot from it with headless Chrome at 2x, both in `Diagrams/`). Add an index row and an In flight entry (or update the entry if one for the topic exists), and link it from the ticket notes it serves. Show it and wait before writing.
 - **`refresh`**, after I edit a definition or a mock-up's HTML:
   1. Rebuild the changed SVGs with `svg-diagram`'s `build.py` and run its render check. Re-shoot only the PNGs whose HTML is newer than the PNG.
-  2. List everywhere each changed file shows: vault notes (`grep -rl` for `![[<name>` and `[[<Feature> Diagrams#`) and HTML artefacts that inline it. Re-inline those artefacts with `doc-artefact`'s `inline_svgs.py`; an inlined copy doesn't update by itself.
+  2. List everywhere each changed file shows: vault notes (`grep -rlF` for `![[<name>` and `[[<Feature> Diagrams#`) and HTML artefacts that inline it. Re-inline those artefacts with `doc-artefact`'s `inline_svgs.py`; an inlined copy doesn't update by itself. If `doc-artefact` isn't installed, list them as not refreshed.
   3. Re-read the caption and any ticket-note prose next to each embed, and offer edits where they now disagree with the picture. Don't write them unasked.
 - **`settle <entry>`**: move it to Settled once it matches built code or the team agreed it, and set its status (Built with the PR links, or Agreed). The reverse when code or a decision moves away from it. Who agreed and where goes in the ticket's Assumptions row, not the diagrams note.
 
