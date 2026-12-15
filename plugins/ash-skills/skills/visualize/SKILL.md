@@ -1,6 +1,6 @@
 ---
 name: visualize
-description: Turn the discussion so far into one inline visual in the thread, on any topic, from what the conversation has already established. Covers before/after changes (ticket scope, requirements, behaviour), technical requirements or architecture, a product or domain concept, and comparing options. Use when the user says "/visualize", "visualize this", "visualise this", "explain this visually", "show me before vs after", "draw this out", or asks to see the impact of something just discussed.
+description: Turn the discussion so far into one inline visual in the thread, on any topic, from what the conversation has already established. Covers before/after changes (ticket scope, requirements, behaviour), technical requirements or architecture, a product or domain concept, a process or workflow, and comparing options. Use when the user says "/visualize", "visualize this", "visualise this", "explain this visually", "show me before vs after", "draw this out", or asks to see the impact of something just discussed.
 argument-hint: "[what to show, e.g. 'scope before vs after the review comment']"
 ---
 
@@ -8,12 +8,14 @@ argument-hint: "[what to show, e.g. 'scope before vs after the review comment']"
 
 One picture of something the conversation has just worked through, shown inline above the reply. The discussion is the research; this skill turns its *findings* into a page the user can take in at a glance. Pictures and tables carry the content, and prose is only captions.
 
-Two finished pages to reuse, CSS and block patterns included:
+Finished pages to reuse, CSS and block patterns included:
 
 | Example | Shape |
 | --- | --- |
 | `examples/before-after-scope.html` | Table- and card-led. How a reviewer's comment changed a ticket's scope: lifecycle ownership strip, side-by-side criteria cards, a count bar, a "what else changes" table |
 | `examples/concept-port.html` | Diagram-led. What a Megaport Port (a network product) is: an HTML/CSS anatomy diagram, a lifecycle strip redrawn from a vault SVG, a term table |
+| `examples/process-stores.html` | Stage-led. One ticket through a workflow of steps: a vertical stage strip (stage · steps in order · what each writes), a store table, finding cards |
+| `examples/motion-flow.html`, `examples/motion-route.html` | The two motion techniques from Motion below, one page each |
 
 Other skills cover nearby work: a diagram for a vault note is `svg-diagram`, and a durable or shareable document is a documentation skill's job (such as `doc-artefact` or `change-explainer`, where installed). When the user wants this visual kept or shared, offer the matching one in a line.
 
@@ -51,7 +53,7 @@ Other skills cover nearby work: a diagram for a vault note is `svg-diagram`, and
 | Technical requirements or architecture | Box-and-arrow flow (HTML/CSS by default; see Diagram rules) · a requirement × component matrix with ✓ / partial / gap cells · a dependency list with state chips | Mark what exists, what's new and what's blocked, with one consistent colour each |
 | Product or domain concept | Anatomy diagram (parts and how they connect) · lifecycle strip · a term table, one line per term | Use the terms from the vault's glossary, defined once |
 | Options or a decision | Options × criteria table with the deciding cells highlighted · the recommendation called out | The recommendation must follow from the highlighted cells |
-| Timeline or sequence | Horizontal steps with who acts at each · the step that changed highlighted | Same steps in every row being compared |
+| Process, workflow or sequence | **Vertical stage strip**: one bordered row per stage, numbered, read top to bottom, with the same three columns in every row: stage · steps in order as mono chips joined by `→` · what the stage touches as coloured chips with a few words each. Then a table of the things touched, and a card per finding | Anything that happens at every stage is one dashed band under the strip. Colour the chips by the question being asked (opens or doesn't, exists or new, mine or theirs). Comparing two runs: the same stages in each, with the stage that changed highlighted. Steps of a word or two each can stay one horizontal strip |
 
 ## Diagram rules
 
@@ -59,7 +61,7 @@ A guide, not a hard rule; pick what serves the outcome.
 
 | Where it will end up | Default |
 | --- | --- |
-| Here in T3 (the usual case) | **An HTML/CSS diagram**: boxes as `div`s laid out with grid or flex, connectors as solid or dashed borders, with cards or a table beside it explaining each part. Simple topics need only cards and tables |
+| Here in T3 (the usual case) | **An HTML/CSS diagram**: boxes as `div`s laid out with grid or flex, connectors as solid or dashed borders, with cards or a table beside it explaining each part. Simple topics need only cards and tables. **Stack stages top to bottom**: the frame is 728px wide and scrolls, so more than four stages that each carry detail become rows (the stage strip in Frames). A lifecycle or state strip whose boxes hold a word or two stays horizontal (`examples/concept-port.html`) |
 | Geometry HTML can't draw cleanly (diagonals, curves, many crossings) | An inline `<svg>` in the page, theme variables through `fill`/`stroke` |
 | An Obsidian note, where HTML doesn't render | An SVG file built with the `svg-diagram` skill's pipeline |
 
@@ -69,12 +71,28 @@ For any diagram:
 - **One idea per diagram.** For a product, that's what it is physically and what attaches to it, with the parts labelled exactly: the real names, type codes, speeds and limits from step 2.
 - **Colour by meaning** (the product being explained, related services, the customer or third parties, physical vs virtual), with a legend whenever colour carries meaning.
 - **Text fits its box at 728px.** Keep short labels on one line with `white-space: nowrap`, and check the preview for wrapped or squeezed labels.
-- **Accessible:** `role="img"` and an `aria-label` saying what connects to what, on the diagram's wrapper.
+- **Accessible:** `role="img"` and an `aria-label` saying what connects to what, on the wrapper of a drawn diagram (an SVG, or boxes and connectors). A strip or table whose rows are text gets neither: the role would hide the rows from a screen reader.
 - **Phone width:** a `@media (max-width: 560px)` rule stacks the columns.
+
+## Motion
+
+Add motion when the picture's point is movement and a still frame makes the reader work it out: which way something flows, or something travelling a route. One moving idea per page; everything else stays still. Numbers carry the order of steps.
+
+| Shows | Technique |
+| --- | --- |
+| Direction of flow along a connector | CSS `stroke-dashoffset` animation on a dashed SVG `path`, or an animated `background-position` on an HTML connector drawn with `repeating-linear-gradient` |
+| Something travelling a route | SVG `<animateMotion>` with an `<mpath>`, on one small dot. It keeps running under the reduced-motion setting, so hide the dot there |
+
+Both run in `html_preview` and in the thread with no script (checked 12-16-2026); patterns are in `examples/motion-flow.html` and `examples/motion-route.html`.
+
+- **Motion rides the connectors.** Rows, cards and chips that hold text stay still, so the eye stays on the content: in a stage strip the motion is the dashes flowing down the spine (`examples/process-stores.html`).
+- **Frame 0 is the whole picture.** The preview screenshot is taken within about 100ms, and that still is what you check. Every label, arrowhead and colour is already in place, and the motion repeats what a static arrow or number says.
+- **Slow and looping**: 1–2s a loop, `infinite`.
+- **Reduced motion**: wrap CSS animation in `@media (prefers-reduced-motion: no-preference)`, and hide an `<animateMotion>` dot in `@media (prefers-reduced-motion: reduce)`. The arrowhead still shows the direction.
 
 ## Render rules (T3 `html_render`)
 
-- Set no background, outer card, border or side padding on `html`, `body` or the outer element. Use the theme variables on `:root` (`--foreground`, `--muted-foreground`, `--card`, `--border`, `--secondary`, `--warning`, `--chart-1`…`--chart-6`, `--code-background`, `--radius`, `--font-sans`, `--font-mono`) so the page reads in light and dark.
+- Set no background, outer card, border or side padding on `html`, `body` or the outer element. Use the theme variables on `:root` (`--foreground`, `--muted-foreground`, `--card`, `--border`, `--secondary`, `--warning`, `--success`, `--chart-1`…`--chart-6`, `--code-background`, `--radius`, `--font-sans`, `--font-mono`) so the page reads in light and dark.
 - Use fluid widths and fixed pixel heights for bars and charts. Never use `vh` or `height:100%`.
 - A box with its own background gets 16px padding and `var(--radius)` corners.
 - Pass the HTML inline to `html_preview` and `html_render`: they refuse a file `path` outside full-access threads.

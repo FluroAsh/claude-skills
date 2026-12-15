@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><style>
+/* Something travelling a route: one dot along a path. Frame 0 is a complete picture: the arrowhead already shows the direction. SMIL keeps running under reduced motion, so the dot is hidden there. */
+body{margin:0;font-family:var(--font-sans);color:var(--foreground);font-size:13px;line-height:1.45}
+h2{font-size:14px;margin:0 0 8px;font-weight:600}
+.sub{color:var(--muted-foreground);font-size:12px;margin:-4px 0 12px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--radius);padding:14px;font-size:12px}
+.card p{margin:8px 0 0}
+code{font-family:var(--font-mono);font-size:11px;background:var(--code-background);padding:0 3px;border-radius:3px}
+svg{display:block;width:100%;height:60px}
+.box{fill:var(--secondary);stroke:var(--border)}
+.route{stroke:var(--muted-foreground);stroke-width:1.5;fill:none}
+.route-head{fill:var(--muted-foreground)}
+.dot{fill:var(--warning)}
+@media (prefers-reduced-motion:reduce){.dot{display:none}}
+</style></head><body>
+<h2>Travelling a route</h2>
+<div class="sub">The one moving thing on the page. No script.</div>
+<div class="card"><svg viewBox="0 0 200 60" role="img" aria-label="A dot travelling a curved arrow from the left box to the right box"><defs><marker id="route-head" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="5" markerHeight="5" orient="auto"><path class="route-head" d="M0 0L8 4L0 8z"/></marker></defs><rect class="box" x="2" y="18" width="50" height="24" rx="4"/><rect class="box" x="148" y="18" width="50" height="24" rx="4"/><path id="route" class="route" d="M52 30C85 2 115 58 146 30" marker-end="url(#route-head)"/><circle class="dot" r="4"><animateMotion dur="2.4s" repeatCount="indefinite"><mpath href="#route"/></animateMotion></circle></svg><p>SVG <code>animateMotion</code> along an <code>mpath</code>.</p></div>
+</body></html>
