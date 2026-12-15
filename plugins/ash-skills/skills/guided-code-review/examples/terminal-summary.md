@@ -38,27 +38,21 @@ _Not checked: tests not run locally, CI logs opened only for the failing transla
 
 ---
 
-## A small UI fix with a process finding (#4138)
+## A small UI fix with nothing to raise (#4138)
 
-# 🧭 PR #4138: approve, ask about the QA label
+# 🧭 PR #4138: approve
 
 | | |
 |---|---|
-| **Verdict** | 🟠 Approve with changes (to the ticket's QA label, not the code) |
-| **Findings** | 🔴 0 · 🟠 1 · 🟡 0 · 🔵 2 |
+| **Verdict** | ✅ Approve |
+| **Findings** | 🔴 0 · 🟠 0 · 🟡 0 · 🔵 2 |
 | **PR** | [#4138](https://github.com/megaport/web-monorepo/pull/4138) by `mateo2708` · 1 file +38/−36 · [ENG-39816](https://megaportcloud.atlassian.net/browse/ENG-39816) |
 | **CI** | ✅ 35 passing · ❌ 0 · ⏳ 0 |
 | **Live when** | The next Portal release after merge · preview: [portal-qa3/?pr=4138](https://portal-qa3.megaport.com/?pr=4138) |
 
 **In one line:** Puts back the 8px gap between the Diversity Zone label and its "All" button, which [#3935](https://github.com/megaport/web-monorepo/pull/3935) dropped. It shows on Move connections and five create pages.
 
-**To raise**
-
-| | Where | Ask |
-|---|---|---|
-| 🟠 | [ENG-39816](https://megaportcloud.atlassian.net/browse/ENG-39816) labels | `dev-verified` skips QA, but this change is customer-visible in six flows. Swap it to `no-additional-qa`, or say who agreed to it |
-
-Plus 2 notes on the page.
+**To raise:** nothing. 2 notes on the page.
 
 **Approval comment**
 
