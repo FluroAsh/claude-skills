@@ -25,7 +25,7 @@ Vault root: `vault_path`, resolved as `${CLAUDE_PLUGIN_ROOT}/reference/config.md
 
 **The templates own the structure**: sections, columns, legends, frontmatter keys and formatting rules are in their `%%` comments, which I edit in Obsidian. This skill owns the process. If the two disagree, follow the template. Strip every `%%` comment and `{…}` placeholder from what you write.
 
-Vault style is in `~/.claude/AGENTS.md`. Tags: `dev`, the app or lib (never in the title) and 2–4 topic tags, as on sibling notes. Before moving or renaming a note, `grep -rlF` the vault for its file name, plain and `%20`-encoded, so you know which notes link to it; afterwards run the link script over those folders (Links, below).
+Vault style is in `~/.claude/AGENTS.md`. Tags: `dev`, the app or lib (never in the title) and 2–4 topic tags, as on sibling notes. Before moving or renaming a note, `grep -rlF` the vault for its file name, plain and `%20`-encoded, so you know which notes link to it. After a move, run the link script on the moved notes and on those notes (Links, below). After a rename, edit the file name in each of those links yourself, then run the script: it follows a file that moved, not one that changed name, and lists that link as broken.
 
 ## Links
 
@@ -40,13 +40,13 @@ Vault style is in `~/.claude/AGENTS.md`. Tags: `dev`, the app or lib (never in t
 
 A width goes after the name, `![name|560](…)`, with the pipe escaped inside a table: `![name\|560](…)`.
 
-After every write, edit, move or rename, run the link script on what changed (the note, or `{DEV}` after a move):
+After every write, edit, move or rename, run the link script on what changed: the note, or after a move the moved notes and the notes that linked to them. Leave out a note I wrote by hand: its wikilinks survive a move, and the script would convert them. Single-quote each path, with any `'` in it written `'\''`, since a ticket title can carry `$(…)`:
 
 ```bash
-python3 "${CLAUDE_PLUGIN_ROOT}/skills/dev-note/scripts/note_links.py" --write "<note or folder>"
+python3 "${CLAUDE_PLUGIN_ROOT}/skills/dev-note/scripts/note_links.py" --write '<note or folder>'
 ```
 
-It converts any `[[wikilink]]` or `![[embed]]` still in the body (the templates' placeholders included), re-points links a move broke, and lists what it left: unresolved names, broken links and non-image embeds. Done when everything it lists is something you meant to leave.
+It converts any `[[wikilink]]` or `![[embed]]` still in the body (the templates' placeholders included), re-points links a move broke, and lists what it left: unresolved names, broken links, non-image embeds, names more than one file shares (it never picks one: write that link's path yourself) and notes edited while it ran. Done when everything it lists is something you meant to leave.
 
 ## Feature folders
 
@@ -54,7 +54,7 @@ Several tickets about one feature share a **feature folder** (not "project", whi
 
 - **Create one** when a second ticket joins a topic that already has a ticket folder, or when I ask. On confirmation, move the ticket folders in, write the Index and the diagrams note from the Feature Diagrams Template, move in any diagram or mock-up the tickets already share, and update links. If the vault has no Feature Diagrams Template, stop and say so rather than inventing a layout.
 - **The diagrams note** holds the diagrams, mental models and mock-ups the tickets share, each once. Its template owns the layout (index, status callouts, captions); this skill owns when entries are added, refreshed and settled (`--diagrams`).
-- **Ticket notes link to an entry** (`[<Entry>](../Diagrams/<Feature>%20Diagrams.md#<Entry>)`) and never copy or redraw it. Folding one in means embedding the same file, so an edit still reaches every note. Every ticket note in the folder has `[[<Feature> Diagrams]]` in `resources`.
+- **Ticket notes link to an entry** (`[<Entry>](../Diagrams/<Feature>%20Diagrams.md#<Entry>)`, every space in `<Feature>` and `<Entry>` as `%20`) and never copy or redraw it. Folding one in means embedding the same file, so an edit still reaches every note. Every ticket note in the folder has `[[<Feature> Diagrams]]` in `resources`.
 - **Settled entries are context**, like a Decided assumption: read the Index and diagrams note before planning a ticket in the folder.
 
 ## Every invocation
