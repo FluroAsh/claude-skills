@@ -1,0 +1,110 @@
+<!doctype html>
+<!--
+  Standup page template. Copy it, replace the sample content, pass the result inline to the page tools.
+  The content is a made-up example: every key, name, sentence and number is replaced from that day's lookups.
+  Keep the <style> and the <svg> icon block as they are. Delete any section, row, fact, card or board column
+  that has nothing true to hold. {JIRA_SERVER} and {PR_URL} are placeholders: put real URLs in every href.
+-->
+<html><head><meta charset="utf-8"><style>
+a{color:inherit;text-decoration:none}
+/* --kw is the ticket chip column. 72px fits a bare number; use 104px when chips show full keys. */
+.s{--kw:72px;font-size:14.5px;line-height:1.5;display:flex;flex-direction:column;gap:20px}
+.date{font-size:13px;color:var(--muted-foreground)}
+.i{width:12px;height:12px;flex:none;fill:none;stroke:currentColor;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.h{display:flex;align-items:center;gap:7px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--muted-foreground);margin-bottom:4px}
+.h .c,.h .pp{margin-left:3px}
+.h.stop{color:var(--destructive)}.h.ask{color:var(--primary)}
+.big{font-size:22px;font-weight:700;line-height:1.25;letter-spacing:-.01em;margin:2px 0 4px}
+.r{display:grid;grid-template-columns:var(--kw) 1fr auto;gap:14px;align-items:start;padding:11px 0;border-top:1px solid var(--border)}
+.rows>.r:first-child{border-top:0}
+.t{font-weight:600;line-height:1.4}
+.f{display:grid;grid-template-columns:92px 1fr;gap:3px 10px;margin:5px 0 0;font-size:13.5px}
+.f dt{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);padding-top:3px}
+.f dd{margin:0;color:var(--muted-foreground)}
+.f dd a{font-family:var(--font-mono);font-size:.92em;color:var(--success)}
+/* Ticket chip: square, with a status dot. rv = in review, ip = in progress, dn = done, bl = blocked, no class = not started. */
+.c{font-family:var(--font-mono);font-size:12.5px;font-weight:600;letter-spacing:0;color:var(--foreground);border:1px solid var(--border);border-radius:5px;padding:1px 7px;display:inline-flex;align-items:center;gap:6px;white-space:nowrap;justify-self:start}
+.c::before,.lg i::before{content:"";width:7px;height:7px;border-radius:50%;background:var(--muted-foreground);display:inline-block}
+.rv::before{background:var(--info)!important}.ip::before{background:var(--success)!important}.bl::before{background:var(--destructive)!important}
+.dn::before{content:"✓"!important;background:none!important;width:auto!important;height:auto!important;color:var(--success);font-size:11px;line-height:1}
+.c.sm{font-size:11.5px;padding:0 6px;color:var(--muted-foreground)}.c.sm::before{display:none}
+.who{color:var(--primary);border-color:var(--primary)}.who::before{display:none}
+a.c:hover,a.pp:hover{border-color:var(--ring);filter:brightness(1.25)}
+/* PR pill: rounded, with an icon. Plain = open, w = waiting on a first review, d = a review the user gave. */
+.pp{display:inline-flex;align-items:center;gap:4px;font-family:var(--font-mono);font-size:12px;font-weight:600;letter-spacing:0;white-space:nowrap;color:var(--success);background:color-mix(in srgb,var(--success) 13%,transparent);border-radius:999px;padding:1px 9px 1px 7px}
+.pp.w{color:var(--warning);background:color-mix(in srgb,var(--warning) 14%,transparent)}
+.pp.d{color:var(--muted-foreground);background:color-mix(in srgb,var(--muted-foreground) 14%,transparent)}
+.kb{display:grid;grid-template-columns:2fr 1fr;gap:10px}
+.kb.one{grid-template-columns:1fr}
+.col{background:var(--secondary);border-radius:8px;padding:10px;display:flex;flex-direction:column;gap:7px}
+.ch{font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted-foreground);display:flex;justify-content:space-between}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.card{background:var(--card);border:1px solid var(--border);border-radius:6px;padding:8px 9px;font-size:12.5px;line-height:1.35;display:flex;flex-direction:column;gap:5px}
+.card:hover{border-color:var(--ring)}
+.card.s{border-color:color-mix(in srgb,var(--warning) 55%,transparent)}
+.ct{display:flex;align-items:center;gap:6px}
+.card small{font-size:11.5px;color:var(--muted-foreground);display:flex;align-items:center;gap:5px;margin-top:auto}
+.av{width:15px;height:15px;border-radius:50%;background:var(--primary);color:var(--primary-foreground);font-size:9px;font-weight:700;display:inline-flex;align-items:center;justify-content:center}
+.warn{color:var(--warning)!important}
+.lg{font-size:12px;color:var(--muted-foreground);display:flex;gap:12px;justify-content:flex-end;margin-top:-8px}.lg i{font-style:normal;display:inline-flex;align-items:center;gap:5px}
+@media(max-width:520px){.kb,.two{grid-template-columns:1fr}.r{grid-template-columns:1fr}}
+</style></head><body>
+<svg width="0" height="0" style="position:absolute">
+<symbol id="pr" viewBox="0 0 16 16"><circle cx="4" cy="3.5" r="1.7"/><circle cx="4" cy="12.5" r="1.7"/><circle cx="12" cy="12.5" r="1.7"/><path d="M4 5.2v5.6M12 10.8V6.5a2 2 0 0 0-2-2H8M9.6 2.6 7.7 4.5l1.9 1.9"/></symbol>
+<symbol id="ok" viewBox="0 0 16 16"><path d="M3 8.5l3.2 3.2L13 4.8"/></symbol>
+<symbol id="found" viewBox="0 0 16 16"><circle cx="7" cy="7" r="4.2"/><path d="M10.2 10.2 14 14"/></symbol>
+<symbol id="agreed" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M5.3 8.3l1.9 1.9 3.6-3.9"/></symbol>
+<symbol id="shipped" viewBox="0 0 16 16"><path d="M8 13V3M3.8 7.2 8 3l4.2 4.2"/></symbol>
+<symbol id="building" viewBox="0 0 16 16"><path d="M5.5 4.5 2 8l3.5 3.5M10.5 4.5 14 8l-3.5 3.5"/></symbol>
+<symbol id="blocked" viewBox="0 0 16 16"><circle cx="8" cy="8" r="6"/><path d="M3.8 3.8l8.4 8.4"/></symbol>
+<symbol id="followup" viewBox="0 0 16 16"><path d="M2.5 3h11v7.5H8L4.8 13v-2.5H2.5z"/></symbol>
+</svg>
+<div class="s">
+<div class="date">Standup · Mon 7 Dec</div>
+
+<!-- HEADLINE: the one item the room should hear first, under its own section label. Its ticket chip and PR pill
+     sit on the label line. On a day with no headline, delete this block; that item is then an ordinary row. -->
+<section>
+<div class="h"><svg class="i"><use href="#found"/></svg>Found<a class="c rv" target="_blank" title="PROJ-140" href="{JIRA_SERVER}/browse/PROJ-140">140</a><a class="pp" target="_blank" href="{PR_URL}"><svg class="i"><use href="#pr"/></svg>212</a></div>
+<div class="big">Checkout was charging the old shipping rate after an address change.</div>
+<dl class="f"><dt>What</dt><dd>Changing the address kept the first quote, so a customer moving to a remote postcode paid $9 where the rate is $24.</dd><dt>Why</dt><dd>We absorb the difference on every one of those orders.</dd><dt>Fix</dt><dd>I raised it on Friday. The fix re-quotes when the address changes and is in review.</dd></dl>
+</section>
+
+<!-- SECTION: a label line, then rows. A row is a ticket chip, a title sentence, up to three facts, and an optional PR pill. -->
+<section><div class="h"><svg class="i"><use href="#agreed"/></svg>Agreed</div><div class="rows">
+<div class="r"><a class="c" target="_blank" title="PROJ-131" href="{JIRA_SERVER}/browse/PROJ-131">131</a><div><div class="t">Sam and I have split up the saved cards work.</div><dl class="f"><dt>Sam</dt><dd>She builds the card list and the delete dialog.</dd><dt>Me</dt><dd>I build adding and editing a card on top of it.</dd></dl></div><span></span></div>
+<div class="r"><a class="c rv" target="_blank" title="PROJ-135" href="{JIRA_SERVER}/browse/PROJ-135">135</a><div><div class="t">The receipt email shows the refund reason, or "Not given" when it's empty.</div><dl class="f"><dt>Agreed with</dt><dd>Alex and Jordan agreed to this in Slack on Friday.</dd></dl></div><a class="pp" target="_blank" href="{PR_URL}"><svg class="i"><use href="#pr"/></svg>208</a></div>
+</div></section>
+
+<section><div class="h"><svg class="i"><use href="#shipped"/></svg>Shipped</div><div class="rows">
+<div class="r"><a class="c dn" target="_blank" title="PROJ-120" href="{JIRA_SERVER}/browse/PROJ-120">120</a><div><div class="t">Provider details on the order confirmation are ready to go out with the next release.</div></div><span></span></div>
+</div></section>
+
+<section><div class="h"><svg class="i"><use href="#building"/></svg>Building</div><div class="rows">
+<div class="r"><a class="c ip" target="_blank" title="PROJ-133" href="{JIRA_SERVER}/browse/PROJ-133">133</a><div><div class="t">Order history gets a filter for cancelled orders.</div><dl class="f"><dt>Today</dt><dd>Cancelled orders are missing from the list entirely. I confirmed that on staging.</dd><dt>Decided</dt><dd>The filter sits beside the date range and is off by default.</dd><dt>Open</dt><dd>The export button has no ticket for including cancelled orders yet.</dd></dl></div><span></span></div>
+</div></section>
+
+<section><div class="h stop"><svg class="i"><use href="#blocked"/></svg>Blocked</div><div class="rows">
+<div class="r"><a class="c bl" target="_blank" title="PROJ-104" href="{JIRA_SERVER}/browse/PROJ-104">104</a><div><div class="t">Cancelling a subscription is planned but can't be built yet.</div><dl class="f"><dt>Waiting on</dt><dd>Priya's backend PR for the charges preview, and a QA environment to test against.</dd></dl></div><span></span></div>
+</div></section>
+
+<!-- FOLLOW-UP: a question or alignment point for a named person. The chip is their first name. Always the last section. -->
+<section><div class="h ask"><svg class="i"><use href="#followup"/></svg>Follow-up</div><div class="rows">
+<div class="r"><span class="c who">Priya</span><div><div class="t">Does the orders endpoint already return cancelled orders, or does it need a new filter?</div><dl class="f"><dt>Why</dt><dd>It's the last thing the order history filter (<a target="_blank" href="{JIRA_SERVER}/browse/PROJ-133" style="color:inherit;text-decoration:underline dotted">133</a>) is waiting on.</dd></dl></div><span></span></div>
+</div></section>
+
+<!-- BOARD: the user's open PRs, waiting ones first, and the reviews they gave. With one column, add class "one" to
+     .kb and delete the other .col. With neither, delete the board. -->
+<div class="kb">
+<div class="col"><div class="ch">In review<span>3</span></div><div class="two">
+<div class="card s"><div class="ct"><a class="pp w" target="_blank" href="{PR_URL}"><svg class="i"><use href="#pr"/></svg>190</a><a class="c sm" target="_blank" title="PROJ-118" href="{JIRA_SERVER}/browse/PROJ-118">118</a></div>Count gift cards in the order total<small class="warn">No review since 1 Dec, 4 days</small></div>
+<div class="card"><div class="ct"><a class="pp" target="_blank" href="{PR_URL}"><svg class="i"><use href="#pr"/></svg>212</a><a class="c sm" target="_blank" title="PROJ-140" href="{JIRA_SERVER}/browse/PROJ-140">140</a></div>Re-quote shipping when the address changes<small>Opened today</small></div>
+<div class="card"><div class="ct"><a class="pp" target="_blank" href="{PR_URL}"><svg class="i"><use href="#pr"/></svg>208</a><a class="c sm" target="_blank" title="PROJ-135" href="{JIRA_SERVER}/browse/PROJ-135">135</a></div>Show the refund reason in the receipt email<small>Opened Friday · approved by Alex</small></div>
+</div></div>
+<div class="col"><div class="ch">Reviewed by me<span>1</span></div>
+<div class="card"><div class="ct"><a class="pp d" target="_blank" href="{PR_URL}"><svg class="i"><use href="#ok"/></svg>205</a><a class="c sm" target="_blank" title="PROJ-210" href="{JIRA_SERVER}/browse/PROJ-210">210</a></div>Wrap long product names in the cart<small><span class="av">S</span>Sam · approved, merged</small></div>
+</div>
+</div>
+<!-- LEGEND: only the statuses the page uses. -->
+<div class="lg"><i class="rv">in review</i><i class="ip">in progress</i><i class="bl">blocked</i><i>not started</i></div>
+</div></body></html>
