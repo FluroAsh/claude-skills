@@ -56,18 +56,18 @@ Name the raw files `before-<slug>.png` / `after-<slug>.png`. A black image means
 
 **Crop every image to the part that proves the change.** A reviewer reads a component, a modal or a section, not the whole window: cut away the sidebar, header, details panel and empty page below. Keep enough surrounding UI (the section heading, the field label) to say where it sits, and never scale down, so the text stays readable at its original size.
 
-**The smaller the change, the tighter the crop.** GitHub shows an image at most about 900 px wide, so a 3,000 px capture shrinks to a third and a changed icon, colour, badge or accent bar becomes a few unreadable pixels. Size the crop to the change, not the page:
+**The smaller the change, the tighter the crop.** GitHub shows an image at most about 900 px wide, and about 440 px in each cell of a two-column Before | After table. A 3,000 px capture shrinks to a third of that, and a changed icon, colour, badge or accent bar becomes a few unreadable pixels. Size the crop to the change, not the page. Widths here are page (CSS) pixels: on a Retina capture, double them for the crop.
 
 | The change is | Crop to | Width |
 | --- | --- | --- |
 | An icon, colour, badge, accent bar or one label | That element plus its row's name or label, so it's clear which row it is | Under 600 px |
-| One row, field or table cell | That row plus its column headings | Under 1,000 px |
-| A component, modal or form section | The component plus its heading | Under 1,000 px |
-| A layout or a whole page | The content area, without browser chrome | 1,440 px |
+| One row, field or table cell | That row plus its column headings | Under 900 px |
+| A component, modal or form section | The component plus its heading | Under 900 px |
+| A layout or a whole page | The content area, without browser chrome | Up to 1,440 px |
 
-Test each crop before uploading: at 900 px wide, would the change still be the first thing a reader sees? If not, crop tighter. Set the `<img>` `width` to the image's own width (never wider), so GitHub doesn't scale a small crop up.
+Test each crop at the width it will actually show at (900 px alone, 440 px in a two-column table): would the change still be the first thing a reader sees? If not, crop tighter, or stack the pair (Before above After) so each image gets the full 900 px. Set the `<img>` `width` to the crop's page width (half its pixel width on Retina), never wider, so GitHub doesn't scale a small crop up.
 
-Crop with `scripts/crop.swift` (CoreGraphics; there's no PIL or ImageMagick on this Mac). Don't use `sips --cropOffset`: it ignores the offset and crops from the centre. Then Read the result and adjust:
+Crop with `scripts/crop.swift` (CoreGraphics; there's no PIL or ImageMagick on this Mac). Don't use `sips --cropOffset`: it ignores the offset and crops from the centre. The script exits non-zero with a message when an argument is wrong, the rectangle falls outside the image, or the file can't be read or written. Then Read the result and adjust:
 
 ```bash
 swift ${CLAUDE_PLUGIN_ROOT}/skills/pr-screenshots/scripts/crop.swift raw.png crop.png <x> <y> <w> <h>
@@ -95,7 +95,7 @@ python3 ${CLAUDE_PLUGIN_ROOT}/skills/pr-screenshots/scripts/render.py "$SHOTS/sp
 | `contentTop` | where the page starts in the raw capture, skipping the bookmarks bar and the "controlled by automated test software" banner. `178` here |
 | `boxes`, `labels` | `{x, y, w, h}` and `{x, y, text}`, in output-image pixels; either may override `kind` |
 
-**Place boxes from the page, not by eye.** For an element, `evaluate_script` returns `getBoundingClientRect()`. In the output image, `x = rect.left` and `y = rect.top + stripHeight`. Confirm `contentTop` once per session as `outerHeight - innerHeight`. Browser chrome has no DOM: in a single-tab window the tab sits at about `x 124, y 4, w 240, h 34` and the address bar at about `x 122, y 44, w 400, h 36`. Check these against the capture.
+**Place boxes from the page, not by eye.** For an element, `evaluate_script` returns `getBoundingClientRect()`. In the output image, `x = rect.left` and `y = rect.top + stripHeight`. When `img` is a crop, subtract the crop's offset (in page pixels) from every box and label: `x = rect.left - cropX`, `y = rect.top + stripHeight - cropY`, so highlights and redactions still land on their targets. Confirm `contentTop` once per session as `outerHeight - innerHeight`. Browser chrome has no DOM: in a single-tab window the tab sits at about `x 124, y 4, w 240, h 34` and the address bar at about `x 122, y 44, w 400, h 36`. Check these against the capture.
 
 Style rules:
 
@@ -138,7 +138,7 @@ Pricebook → MCR tab → Exchange Rates. Whole-window captures, so the browser 
 - The alt text says what the image shows, never the file name.
 - Add one sentence under the table only for what the images can't say (for example, why `main`'s wrong title differs from the ticket's).
 - **Keep it minimal and readable top-down.** Cropped images (§4) do most of this; a table of full-window shots is too tall to review. Choose the layout to suit the content:
-  - Use a table when images compare (Before | After, Port | Interconnect Port), so they sit side by side instead of stacked.
+  - Use a table when images compare (Before | After, Port | Interconnect Port), so they sit side by side instead of stacked, unless a crop can't stay readable at 440 px; then stack them (section 4).
   - When a change touches one of two scenarios (Port vs Interconnect Port, partner vs direct, flag on vs off), shoot both and show them side by side, with the untouched one labelled "(unchanged)" in its column header. The pair shows the change and proves the other scenario hasn't regressed.
   - Use a subheading, one line of context and the image only for a single shot with no second scenario to compare.
   - Keep the context under a heading to one line at most.
