@@ -8,7 +8,7 @@ argument-hint: "[what to show, e.g. 'scope before vs after the review comment']"
 
 One picture of something the conversation has just worked through, shown inline above the reply. The discussion is the research; this skill turns its *findings* into a page the user can take in at a glance. Pictures and tables carry the content, and prose is only captions.
 
-Finished pages to reuse, CSS and block patterns included:
+Example pages, one per pattern. Reuse their CSS and block techniques, but shape each new page around its own findings (step 3). A page on another subject that could pass for one of these has copied too much.
 
 | Example | Shape |
 | --- | --- |
@@ -33,13 +33,13 @@ Other skills cover nearby work: a diagram for a vault note is `svg-diagram`, and
    | Lower | The vault at `${user_config.vault_path}` (its glossary and knowledge notes) and the user's dev notes | Written once and updated by hand, so they drift. Check their `updated` date |
    | Lowest | Claims in this conversation that nothing above confirms | Mark them "unverified" on the page, or leave them off |
 
-   When sources disagree, show the higher-trust one and name the conflict on the page in a line, rather than silently picking one. Re-check anything that can have moved since it was established (ticket status, PR state, comments newer than a note's `updated` date): in the before/after example, the comment that changed the scope was newer than the dev note. Done when every planned cell traces to a source, and every conflict is either resolved or shown.
+   When sources disagree, show the higher-trust one and name the conflict on the page in a line, rather than silently picking one. Re-check anything that can have moved since it was established (ticket status, PR state, comments newer than a note's `updated` date): in the before/after example, the comment that changed the scope was newer than the dev note. Note the full URL and a short description of every ticket, PR, Slack thread and doc the page will name. Each becomes an inline link when you build (Render rules). Done when every planned cell traces to a source, and every conflict is either resolved or shown.
 
-3. **Pick the frame.** Choose 2–4 blocks from the table below that answer the question, in the order: picture → detail → consequences. One block per idea; drop any block that repeats another.
+3. **Pick the frame.** Choose 2–4 blocks from the table below that answer the question, in the order: picture → detail → consequences. One block per idea; drop any block that repeats another. The table suggests blocks; it doesn't fix a layout. Before building, write one line saying why your layout suits these findings better than the closest example's. If you can't write it, choose again: change the blocks, their order or the diagram form until the line holds. Every page still follows the Render rules (theme variables, legend, links, phone width); the layout is yours to choose.
 
 4. **Build** one self-contained HTML page (inline `<style>`, no external assets), following the diagram and render rules below. Keep the source in the session scratchpad.
 
-5. **Preview and check.** Run `html_preview` with the HTML inline, then read the screenshot. Check every label and cell against its source from step 2 (this is where the example caught a PR marked merged that was still open). Check that text fits its boxes, that the legend matches the colours, and that nothing is cut off. Fix and preview again. Done when every cell is sourced and nothing clips.
+5. **Preview and check.** Run `html_preview` with the HTML inline, then read the screenshot. Check every label and cell against its source from step 2 (this is where the example caught a PR marked merged that was still open). Check that text fits its boxes, that the legend matches the colours, that every ticket, PR, thread and doc is a link with its description, and that nothing is cut off. Fix and preview again. Done when every cell is sourced and nothing clips.
 
 6. **Render** with `html_render` at the preview's `contentHeight`, with a title naming the subject.
 
@@ -96,5 +96,6 @@ Both run in `html_preview` and in the thread with no script (checked 12-16-2026)
 - Use fluid widths and fixed pixel heights for bars and charts. Never use `vh` or `height:100%`.
 - A box with its own background gets 16px padding and `var(--radius)` corners.
 - Pass the HTML inline to `html_preview` and `html_render`: they refuse a file `path` outside full-access threads.
+- Link every ticket key, PR number, Slack thread and doc each time it appears, in captions and card headers too, with `<a href="<full URL>" target="_blank" rel="noopener">`. Put a short description next to it, such as "ENG-33065 (bought Hosted Port row)" or "#4281 (checkout from its own cart)". A bare key or number in a chip fails step 5.
 - Colour carries meaning: one hue for the original or unchanged, one for added or changed, a muted or dashed style for other owners, and `--warning` text only for the cells that changed. Always include a legend.
 - Outside T3 (no `html_render`), give the same frame as markdown tables and a Mermaid block in the reply.
