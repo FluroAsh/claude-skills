@@ -54,11 +54,26 @@ sleep 1 && screencapture -x -R0,30,1440,900 "$SHOTS/before-<slug>.png"
 
 Name the raw files `before-<slug>.png` / `after-<slug>.png`. A black image means the terminal lacks Screen Recording permission; tell the user where to grant it. If `sips -g pixelWidth` reports 2880, the display is Retina and every coordinate below doubles.
 
-**Crop every image to the part that proves the change.** A reviewer reads a component, a modal or a section, not the whole window: cut away the sidebar, header, details panel and empty page below. Keep enough surrounding UI (the section heading, the field label) to say where it sits, and never scale down, so the text stays readable at its original size. Crop with `sips` (no PIL or ImageMagick on this Mac), then Read the result and adjust:
+**Crop every image to the part that proves the change.** A reviewer reads a component, a modal or a section, not the whole window: cut away the sidebar, header, details panel and empty page below. Keep enough surrounding UI (the section heading, the field label) to say where it sits, and never scale down, so the text stays readable at its original size.
+
+**The smaller the change, the tighter the crop.** GitHub shows an image at most about 900 px wide, so a 3,000 px capture shrinks to a third and a changed icon, colour, badge or accent bar becomes a few unreadable pixels. Size the crop to the change, not the page:
+
+| The change is | Crop to | Width |
+| --- | --- | --- |
+| An icon, colour, badge, accent bar or one label | That element plus its row's name or label, so it's clear which row it is | Under 600 px |
+| One row, field or table cell | That row plus its column headings | Under 1,000 px |
+| A component, modal or form section | The component plus its heading | Under 1,000 px |
+| A layout or a whole page | The content area, without browser chrome | 1,440 px |
+
+Test each crop before uploading: at 900 px wide, would the change still be the first thing a reader sees? If not, crop tighter. Set the `<img>` `width` to the image's own width (never wider), so GitHub doesn't scale a small crop up.
+
+Crop with `scripts/crop.swift` (CoreGraphics; there's no PIL or ImageMagick on this Mac). Don't use `sips --cropOffset`: it ignores the offset and crops from the centre. Then Read the result and adjust:
 
 ```bash
-sips --cropToHeightWidth <h> <w> --cropOffset <y> <x> raw.png --out crop.png
+swift ${CLAUDE_PLUGIN_ROOT}/skills/pr-screenshots/scripts/crop.swift raw.png crop.png <x> <y> <w> <h>
 ```
+
+**Reused captures follow the same rule.** A screenshot from manual testing (a `dev-note --test` run note, say) was taken for a different reader and may come from a wider window. Crop it as if you'd just taken it. When it came from a wider window and the change needs context from across the row (its other columns), re-shoot in a 1,440 px window: a wide viewport stretches rows and tables, so no crop can bring the change and that context close together.
 
 A whole-window capture is the exception, kept only when the tab title or URL is part of the change, and even then it loses the empty page below the content.
 
