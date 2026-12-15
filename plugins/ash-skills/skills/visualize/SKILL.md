@@ -14,8 +14,8 @@ Finished pages to reuse, CSS and block patterns included:
 | --- | --- |
 | `examples/before-after-scope.html` | Table- and card-led. How a reviewer's comment changed a ticket's scope: lifecycle ownership strip, side-by-side criteria cards, a count bar, a "what else changes" table |
 | `examples/concept-port.html` | Diagram-led. What a Megaport Port (a network product) is: an HTML/CSS anatomy diagram, a lifecycle strip redrawn from a vault SVG, a term table |
-| `examples/process-stores.html` | Stage-led. One ticket through a workflow of skills: a vertical stage strip (stage · steps in order · what each writes), a store table, finding cards |
-| `examples/motion-patterns.html` | The two motion techniques from Motion below, one card each |
+| `examples/process-stores.html` | Stage-led. One ticket through a workflow of steps: a vertical stage strip (stage · steps in order · what each writes), a store table, finding cards |
+| `examples/motion-flow.html`, `examples/motion-route.html` | The two motion techniques from Motion below, one page each |
 
 Other skills cover nearby work: a diagram for a vault note is `svg-diagram`, and a durable or shareable document is a documentation skill's job (such as `doc-artefact` or `change-explainer`, where installed). When the user wants this visual kept or shared, offer the matching one in a line.
 
@@ -71,7 +71,7 @@ For any diagram:
 - **One idea per diagram.** For a product, that's what it is physically and what attaches to it, with the parts labelled exactly: the real names, type codes, speeds and limits from step 2.
 - **Colour by meaning** (the product being explained, related services, the customer or third parties, physical vs virtual), with a legend whenever colour carries meaning.
 - **Text fits its box at 728px.** Keep short labels on one line with `white-space: nowrap`, and check the preview for wrapped or squeezed labels.
-- **Accessible:** `role="img"` and an `aria-label` saying what connects to what, on the diagram's wrapper.
+- **Accessible:** `role="img"` and an `aria-label` saying what connects to what, on the wrapper of a drawn diagram (an SVG, or boxes and connectors). A strip or table whose rows are text gets neither: the role would hide the rows from a screen reader.
 - **Phone width:** a `@media (max-width: 560px)` rule stacks the columns.
 
 ## Motion
@@ -81,14 +81,14 @@ Add motion when the picture's point is movement and a still frame makes the read
 | Shows | Technique |
 | --- | --- |
 | Direction of flow along a connector | CSS `stroke-dashoffset` animation on a dashed SVG `path`, or an animated `background-position` on an HTML connector drawn with `repeating-linear-gradient` |
-| Something travelling a route | SVG `<animateMotion>` with an `<mpath>`. It ignores the reduced-motion setting, so keep it to one small dot |
+| Something travelling a route | SVG `<animateMotion>` with an `<mpath>`, on one small dot. It keeps running under the reduced-motion setting, so hide the dot there |
 
-Both run in `html_preview` and in the thread with no script (checked 12-16-2026); patterns are in `examples/motion-patterns.html`.
+Both run in `html_preview` and in the thread with no script (checked 12-16-2026); patterns are in `examples/motion-flow.html` and `examples/motion-route.html`.
 
 - **Motion rides the connectors.** Rows, cards and chips that hold text stay still, so the eye stays on the content: in a stage strip the motion is the dashes flowing down the spine (`examples/process-stores.html`).
 - **Frame 0 is the whole picture.** The preview screenshot is taken within about 100ms, and that still is what you check. Every label, arrowhead and colour is already in place, and the motion repeats what a static arrow or number says.
 - **Slow and looping**: 1–2s a loop, `infinite`.
-- **Reduced motion**: wrap CSS animation in `@media (prefers-reduced-motion: no-preference)`.
+- **Reduced motion**: wrap CSS animation in `@media (prefers-reduced-motion: no-preference)`, and hide an `<animateMotion>` dot in `@media (prefers-reduced-motion: reduce)`. The arrowhead still shows the direction.
 
 ## Render rules (T3 `html_render`)
 

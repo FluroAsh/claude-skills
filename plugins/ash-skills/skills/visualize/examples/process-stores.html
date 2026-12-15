@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html><head><meta charset="utf-8"><style>
-/* A real workflow review: one ticket through a set of skills, where each stage writes, and which of those stores opens from the thread. Reuse the layout; the facts are a snapshot. */
+/* A workflow review: one ticket through a set of steps, where each stage writes, and which of those stores opens from the thread. The scenario is made up; reuse the layout. The rows are text, so the strip has no role="img". */
 body{margin:0;font-family:var(--font-sans);color:var(--foreground);font-size:13px;line-height:1.45}
 h2{font-size:14px;margin:22px 0 8px;font-weight:600}
 h2:first-child{margin-top:0}
@@ -41,87 +41,85 @@ td:last-child{white-space:nowrap}
 </style></head><body>
 
 <h2>One ticket, from idea to merged</h2>
-<div class="sub">Which skill runs at each stage, where it writes, and whether the link it gives opens from a T3 thread.</div>
+<div class="sub">Which step runs at each stage, where it writes, and whether the link it gives opens from the chat thread.</div>
 
-<div role="img" aria-label="Five stages in order: before a ticket, start and plan, build, wrap, after merge. Each lists its skills and the stores they write to. Vault writes are marked as not opening from T3; Jira, GitHub and the .ai folder are marked as opening.">
-<div class="head"><div>Stage</div><div>Skills, in order</div><div>Writes to</div></div>
+<div class="head"><div>Stage</div><div>Steps, in order</div><div>Writes to</div></div>
 
 <div class="stage">
   <div class="name"><span class="n">1</span>Before a ticket</div>
-  <div class="skills"><span class="sk">unallocated-note</span><span class="ar">→</span><span class="sk">jira-ticket</span></div>
+  <div class="skills"><span class="sk">capture note</span><span class="ar">→</span><span class="sk">draft ticket</span></div>
   <div>
-    <div class="w"><span class="st no">Vault</span><span>Unallocated note</span></div>
-    <div class="w"><span class="st ok">Jira</span><span>New ticket</span></div>
+    <div class="w"><span class="st no">Notes</span><span>Raw note</span></div>
+    <div class="w"><span class="st ok">Tracker</span><span>New ticket</span></div>
   </div>
 </div>
 <div class="join"></div>
 
 <div class="stage">
   <div class="name"><span class="n">2</span>Start and plan</div>
-  <div class="skills"><span class="sk">trial-build-ticket start</span><span class="ar">→</span><span class="sk">dev-note</span><span class="ar">→</span><span class="sk">trial-build-ticket plan</span></div>
+  <div class="skills"><span class="sk">start ticket</span><span class="ar">→</span><span class="sk">work note</span><span class="ar">→</span><span class="sk">plan</span></div>
   <div>
-    <div class="w"><span class="st no">Vault</span><span>Dev note in the ticket folder</span></div>
-    <div class="w"><span class="st ok">.ai</span><span>README, progress log, plan</span></div>
+    <div class="w"><span class="st no">Notes</span><span>Work note in the ticket folder</span></div>
+    <div class="w"><span class="st ok">Scratch</span><span>Plan, progress log</span></div>
   </div>
 </div>
 <div class="join"></div>
 
 <div class="stage">
   <div class="name"><span class="n">3</span>Build</div>
-  <div class="skills"><span class="sk">trial-build-ticket phase</span><span class="ar">→</span><span class="sk">code-review</span><span class="ar">→</span><span class="sk">humanizer</span><span class="ar">→</span><span class="sk">group-commits</span></div>
+  <div class="skills"><span class="sk">build phase</span><span class="ar">→</span><span class="sk">review</span><span class="ar">→</span><span class="sk">commit</span></div>
   <div>
-    <div class="w"><span class="st ok">.ai</span><span>Progress log lines</span></div>
-    <div class="w"><span class="st no">Vault</span><span>Assumption and issue rows</span></div>
-    <div class="w"><span class="st ok">GitHub</span><span>Commits, draft PR with the ACs</span></div>
+    <div class="w"><span class="st ok">Scratch</span><span>Progress log lines</span></div>
+    <div class="w"><span class="st no">Notes</span><span>Assumption and issue rows</span></div>
+    <div class="w"><span class="st ok">Git host</span><span>Commits, draft pull request</span></div>
   </div>
 </div>
 <div class="join"></div>
 
 <div class="stage">
   <div class="name"><span class="n">4</span>Wrap</div>
-  <div class="skills"><span class="sk">dev-note --test</span><span class="ar">→</span><span class="sk">pr-screenshots</span><span class="ar">→</span><span class="sk">create-pr</span><span class="ar">→</span><span class="sk">update-ticket</span></div>
+  <div class="skills"><span class="sk">test run</span><span class="ar">→</span><span class="sk">screenshots</span><span class="ar">→</span><span class="sk">open pull request</span><span class="ar">→</span><span class="sk">update ticket</span></div>
   <div>
-    <div class="w"><span class="st no">Vault</span><span>Test run note, screenshots</span></div>
-    <div class="w"><span class="st ok">GitHub</span><span>PR description, screenshots</span></div>
-    <div class="w"><span class="st ok">Jira</span><span>ACs brought up to date</span></div>
+    <div class="w"><span class="st no">Notes</span><span>Test run note, screenshots</span></div>
+    <div class="w"><span class="st ok">Git host</span><span>Description, screenshots</span></div>
+    <div class="w"><span class="st ok">Tracker</span><span>Acceptance criteria brought up to date</span></div>
   </div>
 </div>
 <div class="join"></div>
 
 <div class="stage">
   <div class="name"><span class="n">5</span>After merge</div>
-  <div class="skills"><span class="sk">dev-note --after</span><span class="ar">→</span><span class="sk">api-notes</span></div>
+  <div class="skills"><span class="sk">tidy note</span><span class="ar">→</span><span class="sk">reference notes</span></div>
   <div>
-    <div class="w"><span class="st no">Vault</span><span>Note cleaned up, facts moved to Knowledge</span></div>
+    <div class="w"><span class="st no">Notes</span><span>Note cleaned up, facts moved to reference notes</span></div>
   </div>
 </div>
 
-<div class="band"><b>Every session</b><span class="sk">journal hook</span><span class="ar">→</span><span class="st ag" style="flex-basis:64px">Journal</span><span>Goal, decisions and state for the next session</span></div>
-</div>
+<div class="band"><b>Every session</b><span class="sk">session hook</span><span class="ar">→</span><span class="st ag" style="flex-basis:64px">Journal</span><span>Goal, decisions and state for the next session</span></div>
 
 <div class="legend">
   <span><i class="sw ok"></i>Link opens from the thread</span>
   <span><i class="sw no"></i>Link doesn't open from the thread</span>
   <span><i class="sw ag"></i>Written for agents</span>
 </div>
-<div class="sub" style="margin-top:8px"><code>update-ticket</code> runs whenever the ACs move; it's shown once. Sunsama and the standup and weekly-log skills are left off.</div>
+<div class="sub" style="margin-top:8px"><code>update ticket</code> runs whenever the acceptance criteria move; it's shown once. Planning and reporting steps are left off.</div>
 
 <h2>The six stores behind one ticket</h2>
 <table>
-  <tr><th>Store</th><th>Holds</th><th>Link the skill gives</th><th>From a T3 thread</th></tr>
-  <tr><td>Jira</td><td>Description, ACs</td><td>Web URL</td><td>Opens</td></tr>
-  <tr><td>GitHub PR</td><td>AC block, description, screenshots</td><td>Web URL</td><td>Opens</td></tr>
-  <tr><td><code>.ai/&lt;ticket&gt;/</code></td><td>Plan, progress log, README. Exists only in the checkout that made it</td><td>File path</td><td>Opens</td></tr>
-  <tr><td>Vault ticket folder</td><td>Approach, assumptions, issues, code table, API flow, test run</td><td><code>obsidian://</code></td><td class="bad">Doesn't open*</td></tr>
-  <tr><td>Vault feature folder</td><td>Feature index, diagrams, API reference, flags</td><td><code>obsidian://</code> or none</td><td class="bad">Doesn't open*</td></tr>
+  <tr><th>Store</th><th>Holds</th><th>Link the step gives</th><th>From the thread</th></tr>
+  <tr><td>Tracker</td><td>Description, acceptance criteria</td><td>Web URL</td><td>Opens</td></tr>
+  <tr><td>Pull request</td><td>Acceptance criteria, description, screenshots</td><td>Web URL</td><td>Opens</td></tr>
+  <tr><td>Scratch folder</td><td>Plan, progress log. Exists only in the checkout that made it</td><td>File path</td><td>Opens</td></tr>
+  <tr><td>Notes, ticket folder</td><td>Approach, assumptions, issues, test run</td><td><code>notes://</code></td><td class="bad">Doesn't open*</td></tr>
+  <tr><td>Notes, feature folder</td><td>Feature index, diagrams, API reference</td><td><code>notes://</code> or none</td><td class="bad">Doesn't open*</td></tr>
   <tr><td>Session journal</td><td>Goal, decisions, state for the next session</td><td>None</td><td class="dim">Agents read it</td></tr>
 </table>
-<div class="sub" style="margin-top:8px">* T3 0.1.14 blocks the <code>obsidian://</code> scheme in the chat renderer and in the desktop shell (read from its code, not click-tested).</div>
+<div class="sub" style="margin-top:8px">* The chat client opens web and file links only; it blocks the <code>notes://</code> scheme.</div>
 
 <h2>What the map shows</h2>
 <div class="cols">
-  <div class="card"><h3>The dev note is the store you can't reach</h3>It holds the most about a ticket, and it's written at every stage. Six skills report vault notes as <code>obsidian://</code> links.</div>
-  <div class="card"><h3>The progress log has no reader</h3><code>progress.md</code> is written during the build. No other skill reads it, <code>standup</code> included.</div>
-  <div class="card"><h3>One decision, up to three copies</h3>A vault Assumptions row, a line in <code>progress.md</code>, and the journal's Decisions section.</div>
+  <div class="card"><h3>The work note is the store you can't reach</h3>It holds the most about a ticket, and every stage from 2 to 5 writes to it. Each of those steps reports it as a <code>notes://</code> link.</div>
+  <div class="card"><h3>The progress log has no reader</h3>It is written during the build. No other step reads it.</div>
+  <div class="card"><h3>One decision is recorded three times</h3>The same decision lands in an assumptions row, a progress log line and the journal, and nothing keeps the three in step.</div>
 </div>
 </body></html>
