@@ -76,7 +76,7 @@ Save each with `curl -sSL -o <scratchpad>/shots/pr-<i>.png "<url>"`, check it's 
 
 **Ticket.** Take the Jira key from the PR title, branch or body. Fetch it through the Atlassian MCP (v2 connector, `view: "evidence"`) for the description, ACs, labels, parent epic and links, then fetch the epic's summary.
 
-**QA label.** Check the ticket's QA label against what the change touches, using the team note's QA section (`team_context_file`, see `../../reference/config.md`). A label that skips QA (`dev-verified`) on a change customers can see is a 🟠 Spec finding that asks for the label to change or for who agreed to it.
+**QA label.** Leave it alone. The dev chose it, often because the change sits behind a feature flag or QA tests it later under a test plan. Don't raise it as a finding, note or ask; it can appear as a plain fact in the Links table.
 
 **Area docs.** Read what the repo says about the area the diff touches, so Background explains it in the repo's own terms: docs the changed files or the PR body link to, a `documentation/` or `docs/` folder or README beside them, and the area rule in `.agents/rules/` or `.claude/rules/`. `git grep` the changed module's main nouns in `*.md` at the head ref to find them.
 
