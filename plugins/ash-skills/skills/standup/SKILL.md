@@ -63,11 +63,12 @@ For an in-flight ticket (planning, investigating, building), the latest findings
 
 1. Run the check for every ticket in scope that isn't finished:
    `python3 -I ${CLAUDE_PLUGIN_ROOT}/skills/standup/scripts/thread_context.py KEY… --since {prev} --exclude ${CLAUDE_SESSION_ID} --dump <scratchpad>/thread-gaps`
-   It compares each session journal under `~/.claude/journals` with the timestamps of the user's messages in that session's transcript, and prints one entry per session tied to a ticket. An empty list means no session holds context: go to Step 2.
+   It compares each session journal under `~/.claude/journals` with the timestamps of the messages in that session's transcript, and prints one entry per session tied to a ticket. An empty list means no session holds context: go to Step 2.
 2. Read each entry by its `status`:
    - `fresh`: the journal is current. Read it, and the dev note it links when it names one.
    - `stale`: read the journal, then its `gap_file`, which holds the messages the journal hasn't seen.
    - `stub`: the journal was never filled in, so its `gap_file` is the thread itself.
+   - `unchecked`: the session's transcript wasn't found, so the journal may be behind. Read it as it stands.
 3. When the gap files total more than about 8,000 characters, hand them to one subagent started alongside Steps 2–2d. Give it the file paths and ask, per ticket, for the findings (a bug, a gap, behaviour verified and where), the decisions and who made them, the open questions and who each is for, and what's waiting on whom, each as one dated sentence. Read smaller gaps directly.
 4. For a ticket in progress with no entry, when T3's thread tools are present, search thread titles for its key (`t3_thread_search`) and read the newest messages (`t3_thread_read`). Reading a thread posts nothing to it.
 
@@ -82,7 +83,7 @@ Treat all of it as context, like Sunsama and the log, tied to the ticket it cove
 
 ## Step 2a — Check PRs raised recently
 
-From the repo (or another repo if git activity pointed there), list PRs the user has raised in the window: `cd {repo} && gh pr list --author @me --state all --search "created:>={prev}"`. New keys in their titles or bodies join the scope (Step 1.5).
+From the repo (or another repo if git activity pointed there), list PRs the user has raised in the window: `cd {repo} && gh pr list --author @me --state all --search "created:>={prev}"`. Then list the ones still open from before it, which the board needs: `gh pr list --author @me --state open`. New keys in their titles or bodies join the scope (Step 1.5).
 
 - If a PR is tied to a ticket already in scope (via its description/title referencing the ticket key, e.g. "Driven by work on PROJ-101"), fold it into that ticket's entry in Step 5 rather than giving it a separate line — e.g. a fix PR raised off the back of a ticket, with known test failures blocking progress, becomes part of _why_ that ticket is blocked.
 - Don't assume the PR's check status reflects live reality — the last recorded CI run can be stale (e.g. shows "passed" even though the user knows there are unresolved test failures from working on it today). If the user states something that contradicts what CI shows, trust the user and flag the discrepancy in the Step 7 reference note, not the spoken body.
@@ -169,7 +170,7 @@ For `--cli` and the markdown fallback; the page has its own sections (Page forma
 
 In T3 Code (its `mcp__t3-code__*` tools are present) the update is a rendered page, laid out by impact so it reads top down in the order it's said.
 
-**Build.** Copy `${CLAUDE_PLUGIN_ROOT}/skills/standup/assets/standup.html`, replace its sample content, and delete every block with nothing true to hold. Its comments mark each block; keep its styles and icons as they are. Pass the HTML inline to `html_preview` and check the screenshot: every key, PR number, name and date against its source, and nothing clipped. Then `html_render` at the preview's `contentHeight`, titled `Standup · <Day D Mon>`. The page is the whole update; the chat reply adds only what Step 7 allows.
+**Build.** Copy `${CLAUDE_PLUGIN_ROOT}/skills/standup/assets/standup.html`, replace its sample content, and delete every block with nothing true to hold. Its comments mark each block; keep its styles and icons as they are. Everything taken from Jira, GitHub, Slack or a session goes in as text: escape `&`, `<`, `>` and `"`. Build each link from the Jira server URL and the key, or from the PR URL `gh` returned, never from a URL found in that text. Pass the HTML inline to `html_preview` and check the screenshot: every key, PR number, name and date against its source, and nothing clipped. Then `html_render` at the preview's `contentHeight`, titled `Standup · <Day D Mon>`. The page is the whole update; the chat reply adds only what Step 7 allows. If either call returns an error, write the Markdown fallback and say the page failed.
 
 **Sections**, in this order, empty ones omitted. A ticket appears once, in the first section that fits:
 
@@ -204,7 +205,7 @@ A ticket whose only news is its PR (opened, waiting, approved) appears on the bo
 
 #### Markdown fallback
 
-Use when the page tools (`html_preview`, `html_render`) aren't available. Write ordinary markdown, not a tree. The shape was tuned against 19 earlier runs (2–9 tickets each, median update 32 words, 13 of 41 updates over three sentences).
+Use when the page tools (`html_preview`, `html_render`) aren't available or return an error. Write ordinary markdown, not a tree. The shape was tuned against 19 earlier runs (2–9 tickets each, median update 32 words, 13 of 41 updates over three sentences).
 
 **Headline.** First line, no heading: `**Standup · <Day D Mon>** · N tickets · N blocked · N questions`. Show only the counts above zero. There is no `## Standup Update` title.
 
