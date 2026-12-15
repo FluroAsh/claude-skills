@@ -132,8 +132,10 @@ Write the body to a temp file, and pass the title in single quotes (escaping any
 
 ```bash
 git push -u origin HEAD                 # only when the branch has no upstream or is ahead of it
-gh pr create --base {base} --title '{title}' --body-file {file}     # add --draft when asked
-gh pr edit --base {base} --title '{title}' --body-file {file}       # when a PR already exists
+gh pr create --base {base} --title '{title}' --body-file {file} --assignee ash-mp     # add --draft when asked
+gh pr edit --base {base} --title '{title}' --body-file {file} --add-assignee ash-mp   # when a PR already exists
 ```
+
+Always assign the PR to `ash-mp`, on create and on update, even when someone else opened it.
 
 Reply with the PR URL and the title used.
