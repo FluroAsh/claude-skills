@@ -61,7 +61,7 @@ Convention path missing: search the vault for a folder with the same final name 
 
 ## Testing notes
 
-A file I own, outside the plugin, so updates never overwrite it. It holds facts about my test setup, never procedures: those live in the skills. Template: `${CLAUDE_PLUGIN_ROOT}/reference/testing-template.md`, sections Environment, Role, Browser, Screenshots, Test data, API testing, Evidence.
+A file I own, outside the plugin, so updates never overwrite it. It holds facts about my test setup; the steps for testing live in the skills. The template's Browser, Screenshots and Evidence sections ship with defaults (Chrome DevTools CLI, my signed-in Chrome); the rest start empty. Template: `${CLAUDE_PLUGIN_ROOT}/reference/testing-template.md`, sections Environment, Role, Browser, Screenshots, Test data, API testing, Evidence.
 
 - **Read it** before any browser check, screenshot, test run or API call, and follow it over the skill's defaults where they differ.
 - **Fill it as you go.** When a run teaches a fact the next one needs (a host that works, the account and role to test as, how the browser attaches, a test record, what resets), ask once at the end of the step: "Save this to your testing notes for next time?", naming the section. On a yes, add it there as one dated line. Batch several facts into one question.
