@@ -76,16 +76,16 @@ For any skill that calls an API or writes one down: dev-note's API flow, `--test
 
 ### Running calls
 
-Run calls when a check needs the backend's answer rather than what the app shows: an endpoint the UI never calls, or a write the UI blocks. Environment facts (hosts that work, test data, what resets) live in `~/.claude/TESTING.md`; read it first.
+Run calls when a check needs the backend's answer rather than what the app shows: an endpoint the UI never calls, or a write the UI blocks. Environment facts (hosts that work, accounts, test data, what resets) live in the testing notes (`testing_notes`, see `${CLAUDE_PLUGIN_ROOT}/reference/config.md`); read them first, and offer to save new ones there as config.md says.
 
 1. **Credentials only through `request_secret` file delivery**, never in chat. Read them only inside the command that uses them (`curl -K -` from stdin), never print, store or log them, and delete the files when the run ends.
    - **API key** (client ID and secret) for a company I can make one in: Portal → Integrations → API Key Generator. It needs Company Admin and refuses an assumed role, and works only in the environment it was made in. Get a token with `POST https://api-<env>.megaport.com/oauth2/token`, Basic auth, body `grant_type=client_credentials`; it lasts up to 24 hours.
    - **Portal session token** for a company I can only reach by assuming a role: ask me for the `authorization` value of a GET to `api-<env>` in that tab. It lasts about 8 hours.
    - Before the first call, decode the token's claims (never print the token) and check `company_uid` and `assumed_role` match the company you mean to act as.
 2. **Read-only calls** are fine anywhere, production included for public or read-only ones. Show only status codes and the fields that matter; save bodies to the scratchpad.
-3. **Plan writes first.** List each write, its body, what you expect and what happens if it succeeds, and get my OK unless the environment's rules in `TESTING.md` already allow it. Writes run outside production only, never when they can't be undone. Prefer a body that repeats the current value, so a surprise success changes nothing.
+3. **Plan writes first.** List each write, its body, what you expect and what happens if it succeeds, and get my OK unless the testing notes already allow it. Writes run outside production only, never when they can't be undone. Prefer a body that repeats the current value, so a surprise success changes nothing.
 4. **Put back what you changed** (VLAN, tags, locks) before you finish. If a run stops first, say what is still changed, and restore it first on the next run.
-5. **Never send a key to a host you guessed.** Use the hosts `TESTING.md` lists.
+5. **Never send a key to a host you guessed.** Use the hosts the testing notes list; when they list none, ask, and offer to save the answer.
 
 ## Note template
 
