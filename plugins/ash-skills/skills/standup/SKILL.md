@@ -42,6 +42,7 @@ Resolved at runtime, not plugin config:
 - Jira: the Atlassian MCP (see config.md), for get issue (e.g. `getJiraIssue`) and JQL search. `{JIRA_SERVER}` is `https://` plus `${user_config.jira_site}` and `{PROJECT_KEY}` is `${user_config.jira_project}`; if unset, take them from the MCP. If the MCP isn't connected, say so in Step 7 and skip the Jira steps
 - Ticket status: read from Jira at runtime (get issue, `fields.status.statusCategory.key`: `new`, `indeterminate` or `done`). A ticket is *finished* when its category is `done`, or its status says only release/deploy remains (e.g. "Pending Deploy", "Ready for Release")
 - Repos: the repo in the current directory; for another repo, look beside it or ask where it lives
+- Backlog: a ticket Jira shows outside the active sprint, so `key in ({keys}) AND sprint in openSprints()` leaves it out. On a board with no sprints, a ticket whose status is named Backlog. The status alone doesn't settle it: an Open ticket in the sprint is not in the backlog
 - GitHub: `gh`, signed in; skip PR and review lookups if it isn't available. The login is `gh api user --jq .login`
 - Slack: used only if its MCP tools are available (`slack_search_public_and_private`); the user's own ID comes from that tool's description
 - Timezone: the user's local timezone (`date +%Z`). GitHub and Slack return UTC, so convert every timestamp before deciding which day it falls on
@@ -57,6 +58,7 @@ Resolved at runtime, not plugin config:
 5. Keys found later (commit messages, branch names, PR titles and bodies, ticket comments or issue links in Steps 2–2d) join the scope and go through Steps 2–2c.
 6. **Findings and follow-ups.** Run `reporter = currentUser() AND created >= "{prev}"` once. A ticket the user raised in the window is often a finding (a bug or gap they caught): read its summary and description for what was wrong, who it affects and what fixes it. Decisions agreed with someone (Step 1a, Step 2c) are impact too. Unchecked Sunsama subtasks that start with Ask, Chase, Confirm or Clarify and name a person are candidate follow-ups.
 7. **Items to raise.** Read the Questions / Updates list (`## Items to raise`) in the standup note for the day this run is for (Step A1's rule), and the unticked items in the lists of the ten standup notes before it. An item carries over on every run until it is ticked, with its nested lines as context. Each item's ticket key joins the scope (Step 1.5), even when nothing else moved it, and goes through Steps 2–2c like any other. The item says what to raise; Jira and GitHub still settle the ticket's status. An item whose question a source now answers is still shown, with the answer, and noted in Step 7 as ready to tick. No note, or only placeholder lines, means no items.
+8. **Leave the backlog out.** Once the scope is built, and again for keys that join later, run the Backlog check (Environment) over it in one query. A backlog ticket gets no row and no board card for its PR, draft or not, whatever moved on it. An item to raise (Step 1.7) is still shown, because the user put it in the note.
 
 ## Step 1a — Context held in Claude sessions
 
@@ -94,7 +96,7 @@ From the repo (or another repo if git activity pointed there), list PRs the user
 1. **Reviews of other people's PRs** (no commits or authored PRs, so otherwise missed):
    `gh api graphql -f query='query{search(query:"is:pr reviewed-by:{login} -author:{login} updated:>={prev-1}",type:ISSUE,first:30){nodes{... on PullRequest{number title url state author{login} reviews(first:50,author:"{login}"){nodes{state submittedAt}}}}}}'`
    Keep reviews whose `submittedAt`, in local time, falls in the window. Use `APPROVED`, `CHANGES_REQUESTED` and `COMMENTED`; never use `DISMISSED` (note it in Step 7). The search is org-wide, so no per-repo loop.
-2. **The user's own open PRs** (from Step 2a, plus any still open from earlier): `gh pr view {n} --json reviewDecision,reviews` — an approval, requested changes or a PR still waiting on review is news the team needs ("approved by X", "waiting on a reviewer"). Take merge and approval times from `gh pr view {n} --json state,mergedAt,reviews`, never `updatedAt`, which any push or comment moves. No such field: give no time. Also take `title,createdAt,latestReviews` for the page's board. A PR is **waiting** when it has been open two working days or more with no review from a person; bot reviews don't count.
+2. **The user's own open PRs** (from Step 2a, plus any still open from earlier): `gh pr view {n} --json reviewDecision,reviews` — an approval, requested changes or a PR still waiting on review is news the team needs ("approved by X", "waiting on a reviewer"). Take merge and approval times from `gh pr view {n} --json state,mergedAt,reviews`, never `updatedAt`, which any push or comment moves. No such field: give no time. Also take `title,createdAt,latestReviews` for the page's board. A PR is **waiting** when it has been open two working days or more with no review from a person; bot reviews don't count. A draft is never waiting.
 
 ## Step 2c — Slack
 
@@ -201,7 +203,7 @@ A ticket whose only news is its PR (opened, waiting, approved) appears on the bo
 
 **Board.** Below the sections, two columns. Drop an empty column (class `one` on the board), and drop the board when both are empty.
 
-- **In review:** the user's open PRs. A card holds the PR pill, the ticket chip, the PR title with its `type(scope):` and ticket-key prefix removed and its first letter capitalised, and one line saying when it opened ("Opened today", "Opened Friday") and any review from a person ("approved by Alex"). Waiting PRs (Step 2b) come first as amber cards (`card s`, `pp w`) reading "No review since D Mon, N days".
+- **In review:** the user's open PRs for tickets in scope (Step 1.8 leaves the backlog's out). A card holds the PR pill, the ticket chip, the PR title with its `type(scope):` and ticket-key prefix removed and its first letter capitalised, and one line saying when it opened ("Opened today", "Opened Friday") and any review from a person ("approved by Alex"). A draft's line starts "Draft · ". Waiting PRs (Step 2b) come first as amber cards (`card s`, `pp w`) reading "No review since D Mon, N days".
 - **Reviewed by me:** the reviews from Step 2b.1. A card holds the grey tick pill (`pp d`), the ticket chip, the PR title, then the author's first name and the outcome ("approved", "changes requested", "commented"), with ", merged" once it has merged.
 
 **Links and legend.** Every ticket chip opens its Jira ticket and every PR pill opens its PR. The legend lists only the dot statuses the page uses.
