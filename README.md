@@ -36,6 +36,7 @@ If these skills already exist as loose files in `~/.claude/skills` or `~/.claude
 | `orchestrate` | Runs a large task with the main agent delegating to subagents. Invoke it yourself; it never triggers on its own |
 | `api-notes` | Writes and refreshes the vault's API reference notes from megalith's OpenAPI specs, shows the notes that answer a question as an inline page, and owns how APIs are called and tested. `--test` runs the calls for a question and records them in the feature's API Testing Evidence note |
 | `dev-note` | Drafts and maintains a ticket's dev note in the vault as a tracker (approach, assumptions, code, API flow, manual testing, issues). `--test` runs the manual testing scenarios into a run note with screenshots; `--after` cleans the finished note into a reference |
+| `sunsama` | Adds and tidies Sunsama tasks in one format (`KEY \| short summary`, a Plan · Dev · Code Review · Merged ladder, one shared `Code Reviews` task). `--day` rebuilds a day's calendar from what you actually did |
 | `improvement` | Manages the vault's Improvements Backlog: checks the idea isn't already a row, ticket or TIP, then adds, ranks, writes up (RFC, TIP), takes forward or drops rows |
 | `group-commits` | Splits a large change on a draft PR into logical commits by concern, proposes the grouping first, and proves the commits add up to the original change. Never pushes |
 | `trial-build-ticket` | Runs a Jira ticket from pickup to PR, sized to the work, keeping the dev note, working docs, progress log and journal in step. Invoke it yourself; it never triggers on its own |
@@ -59,7 +60,7 @@ Invoke skills namespaced, eg: `/ash-skills:standup`.
 | Atlassian MCP server (Jira, Confluence) | Required for Jira steps | Work-log skills, `standup`, `trace`, `setup`, `guided-code-review`; optional in `create-pr` | A skill that needs ticket status says so and skips that step. No CLI or API token is used |
 | [GitHub CLI](https://cli.github.com) (`gh`), signed in | Optional | Work-log skills, `standup`, `progress`, `trace`, `create-pr`, `guided-code-review` | PR and review lookups are skipped; `create-pr` and `guided-code-review` can't run |
 | Slack MCP server | Optional | `daily-work-wrap`, `weekly-work-wrap`, `standup`, `progress`, `trace` | Slack signal is skipped |
-| [Sunsama](https://www.sunsama.com) MCP server | Optional | Work-log skills, `standup`, `progress`, `setup` | Skills work from git and your own input. It needs to expose `sunsama://tasks/{date}` and `sunsama://calendar/events/{date}` |
+| [Sunsama](https://www.sunsama.com) MCP server | Optional | Work-log skills, `standup`, `progress`, `setup`, `sunsama` (required) | Skills work from git and your own input. It needs to expose `sunsama://tasks/{date}` and `sunsama://calendar/events/{date}` |
 | [mattpocock-skills](https://github.com/mattpocock/skills) `code-review` | Required for `guided-code-review` | `guided-code-review` | The page and summary still publish; the code review step can't run |
 
 ## Configuration
