@@ -26,7 +26,7 @@ If these skills already exist as loose files in `~/.claude/skills` or `~/.claude
 | `weekly-work-log` | Audits last week's log, then sets up this week's |
 | `weekly-work-wrap` | End-of-week wrap-up of the current log, with an optional Tech Lead Review |
 | `daily-work-wrap` | Single-day catch-up for days you forgot to log |
-| `standup` | Standup prep that leads with impact: a rendered page in T3 Code, a terminal tree with `--cli`. Read-only, and it reads other Claude sessions' context from disk without messaging them. `--after` compacts pasted meeting notes into the day's standup note |
+| `standup` | Standup prep that leads with impact: a rendered page in T3 Code, a terminal tree with `--cli`. Read-only, and it reads other Claude sessions' context from disk without messaging them. `--question` adds a question (or a finding or note) from any thread to the day's standup note with its context, and every run shows it until it is ticked. `--after` compacts pasted meeting notes into that note and records what came back on each item: ticked with the answer, or left open with what was agreed |
 | `progress` | A mentor-style review of your day, or the last seven days with `--week`: replays wins, good calls and missed chances against your calendar and growth framework, tracks the promises you made, and names the next move. Writes a self-cleaning HTML report; the mentor file only on confirmation |
 | `compact-notes` | Condenses a note, one section of it, or pasted text, keeping decisions, owners and open questions. Works on its own or loaded by other skills |
 | `create-pr` | Opens or updates a GitHub PR with a concise, reviewer-first description, shaped to the PR's type, with examples for common types, then humanized |
