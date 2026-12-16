@@ -43,7 +43,7 @@ Resolved at runtime, not plugin config:
 - Ticket status: read from Jira at runtime (get issue, `fields.status.statusCategory.key`: `new`, `indeterminate` or `done`). A ticket is *finished* when its category is `done`, or its status says only release/deploy remains (e.g. "Pending Deploy", "Ready for Release")
 - Repos: the repo in the current directory; for another repo, look beside it or ask where it lives
 - Backlog: a ticket outside every open sprint, so `key in ({keys}) AND sprint in openSprints()` leaves it out. An open sprint on any board counts. The status alone doesn't settle it: an Open ticket in the sprint is not in the backlog
-  - Only a search that succeeded decides it. If Jira isn't connected or the search errors, leave nothing out and say in Step 7 that the backlog check didn't run
+  - Only a search that succeeded and returned every result decides it: set `maxResults` to at least the number of keys, and read every page. If Jira isn't connected, the search errors or a page is missing, leave nothing out and say in Step 7 that the backlog check didn't run
   - If the search returns none of the keys, check that a sprint is open at all: `project = {PROJECT_KEY} AND sprint in openSprints()`, one result. With none open, the team is between sprints or the board has no sprints, and the backlog is then the tickets whose status is named Backlog
 - GitHub: `gh`, signed in; skip PR and review lookups if it isn't available. The login is `gh api user --jq .login`
 - Slack: used only if its MCP tools are available (`slack_search_public_and_private`); the user's own ID comes from that tool's description
