@@ -1,12 +1,12 @@
 ---
 name: standup
-description: Quick standup prep — starts from today's Sunsama tasks and weekly log, adds what actually moved (commits, PRs, reviews, Slack outcomes, ticket status, context from other Claude sessions), and drafts a short spoken update that leads with impact. Signal over coverage. Renders a page in T3; `--cli` prints the terminal tree instead. With `--after`, compacts pasted meeting notes into that day's standup note.
-argument-hint: "[--cli] [--after [date] [--keep-transcript] [--transcript <file or paste>]]"
+description: Quick standup prep — starts from today's Sunsama tasks and weekly log, adds what actually moved (commits, PRs, reviews, Slack outcomes, ticket status, context from other Claude sessions), and drafts a short spoken update that leads with impact. Signal over coverage. Renders a page in T3; `--cli` prints the terminal tree instead. With `--question`, adds a question (or a finding or note) from any thread to the day's standup note. With `--after`, compacts pasted meeting notes into that day's standup note. Use when the user says "/standup", "prep my standup", "add this to standup", "raise this at standup", "standup question for <name>" or "/standup --question".
+argument-hint: "[--cli] [--question [text]] [--after [date] [--keep-transcript] [--transcript <file or paste>]]"
 ---
 
-Pre-standup summary. Read-only unless `--after` — it reports what's already there. `--after` writes only the day's standup note and never writes to Jira or git.
+Pre-standup summary. Read-only unless `--question` or `--after` — it reports what's already there. Both write only the day's standup note: `--question` adds an item to its Questions / Updates list, `--after` writes the meeting sections. Neither writes to Jira or git.
 
-With no flag, run Steps 1–7 and render the update as a page (Step 5, Page format); where the page tools are missing, write it as markdown (Step 5, Markdown fallback). `--cli` runs the same steps and formats the update as the terminal tree instead (Step 5, Terminal tree format). With `--after`, skip the steps and follow `## --after` at the end; `--cli` has no effect there.
+With no flag, run Steps 1–7 and render the update as a page (Step 5, Page format); where the page tools are missing, write it as markdown (Step 5, Markdown fallback). `--cli` runs the same steps and formats the update as the terminal tree instead (Step 5, Terminal tree format). With `--question`, skip the steps and follow `## --question`. With `--after`, skip the steps and follow `## --after` at the end; `--cli` has no effect there.
 
 ## Stance
 
@@ -27,11 +27,11 @@ Read `${CLAUDE_PLUGIN_ROOT}/reference/config.md` once at the start of the run: i
 - Vault: `${user_config.vault_path}` (`vault_path`; else Obsidian's vault registry). `{VAULT_NAME}` is its last path segment
 - Weekly logs: `${user_config.weekly_log_folder}/` (`weekly_log_folder`; else `10 - Meetings/Weekly Work Logs/{YEAR}/`, `{YEAR}` = four-digit year)
 - File naming: `${user_config.log_filename_format}` (`log_filename_format`; else inferred from existing logs, `MM-DD-YY.md` if none), dated by the week's Monday
+- Standups: `${user_config.standup_folder}/` (`standup_folder`; else `10 - Meetings/<anything> Standup/` or `10 - Meetings/Standup/`), files `YYYY/MM - Month/MM-DD-YY.md` inside it (e.g. `2026/11 - November/11-25-26.md`; create the year and month folders if missing)
+- Standup template: `${user_config.standup_template}` (`standup_template`; else `Standup Template` in the templates folder)
 
 **Used only by `--after`:**
 
-- Standups: `${user_config.standup_folder}/` (`standup_folder`; else `10 - Meetings/<anything> Standup/` or `10 - Meetings/Standup/`), files `YYYY/MM - Month/MM-DD-YY.md` inside it (e.g. `2026/11 - November/11-25-26.md`; create the year and month folders if missing)
-- Standup template: `${user_config.standup_template}` (`standup_template`; else `Standup Template` in the templates folder)
 - Team context: `${user_config.team_context_file}` (`team_context_file`; else a vault-root note ending in `Team` or `Squad`, else the Jira roster per config.md)
 
 ## Environment
@@ -56,6 +56,7 @@ Resolved at runtime, not plugin config:
 4. Run the Jira cross-check once: `assignee = currentUser() AND updated >= "{prev}"`, minimal `fields`. A key not yet in scope joins only if something shows the user moved it in the window (their commit, PR, comment or transition, or a mention in a source above), since `updated` also moves when others edit a ticket. List the rest by key in Step 7, one line; never drop them unmentioned.
 5. Keys found later (commit messages, branch names, PR titles and bodies, ticket comments or issue links in Steps 2–2d) join the scope and go through Steps 2–2c.
 6. **Findings and follow-ups.** Run `reporter = currentUser() AND created >= "{prev}"` once. A ticket the user raised in the window is often a finding (a bug or gap they caught): read its summary and description for what was wrong, who it affects and what fixes it. Decisions agreed with someone (Step 1a, Step 2c) are impact too. Unchecked Sunsama subtasks that start with Ask, Chase, Confirm or Clarify and name a person are candidate follow-ups.
+7. **Items to raise.** Read the Questions / Updates list (`## Items to raise`) in the standup note for the day this run is for (Step A1's rule), and the unticked items in the lists of the ten standup notes before it. An item carries over on every run until it is ticked, with its nested lines as context. Each item's ticket key joins the scope (Step 1.5), even when nothing else moved it, and goes through Steps 2–2c like any other. The item says what to raise; Jira and GitHub still settle the ticket's status. An item whose question a source now answers is still shown, with the answer, and noted in Step 7 as ready to tick. No note, or only placeholder lines, means no items.
 
 ## Step 1a — Context held in Claude sessions
 
@@ -194,7 +195,9 @@ A ticket whose only news is its PR (opened, waiting, approved) appears on the bo
 - **Facts:** up to three label and sentence pairs holding the remaining detail, most useful first. Each value is a full first-person sentence, two at most. Labels come from a closed set: `What`, `Why`, `Fix`, `Today` (how it behaves now), `Decided`, `Agreed with`, `Dropped`, `Now`, `For now`, `Next`, `Open`, `Waiting on`, or a first name (and `Me`) for who does which part. Every fact has a source; a row with none is a title alone.
 - **PR pill:** on the right when the ticket has an open PR, linked to it.
 
-**Follow-up.** One row per question, each for one named person and taken from a source: a candidate follow-up (Step 1.6), or an open question from Step 1a or Step 2d. The chip is their first name. The title is the question as the user would ask it, answerable as asked. A `Why` fact says what it decides or holds up. It comes last so the discussion it starts follows the rest of the update.
+**Items to raise** (Step 1.7) map by kind: `Ask` is a Follow-up row, `Found` is a Found row for its ticket (it can be the headline), and `Note` is a fact on its ticket's row (label `Open` for an unsettled point, `Now` for a settled one), adding the row to the section its ticket's status gives it. Each keeps its own text, lightly reworded to fit the row; its `Why` becomes the row's `Why` fact, and its `Context` and `Raised` lines supply the other facts.
+
+**Follow-up.** One row per question, each for one named person and taken from a source: a candidate follow-up (Step 1.6), an `Ask` item (Step 1.7), or an open question from Step 1a or Step 2d. The chip is their first name. The title is the question as the user would ask it, answerable as asked. A `Why` fact says what it decides or holds up. It comes last so the discussion it starts follows the rest of the update.
 
 **Board.** Below the sections, two columns. Drop an empty column (class `one` on the board), and drop the board when both are empty.
 
@@ -235,6 +238,7 @@ Use when the page tools (`html_preview`, `html_render`) aren't available or retu
   - `**Waiting on:** **Name** for <thing>`: required on every Blocked ticket, allowed elsewhere.
   - `**Question:**` an open question for someone else, name in bold when known.
 - A fact lives in the quote or in a label, never both. On a Blocked ticket the quote says where the work stands and the label says who and what.
+- **Items to raise** (Step 1.7): an `Ask` is a `**Question:**` label on its ticket, a `Found` or `Note` goes in the ticket's quote. An `Ask` with no ticket is a bullet under `### 📌 Other`.
 - A ticket with nothing true to say gets the heading and one plain line ("Nothing moved on this one."), no label.
 - **Stacked and split tickets are never nested.** The ticket sits in its own status group and its quote starts "Stacked on #PR." or "Split from KEY.". When it shares a group with its base, it goes directly after it.
 - **Order within a group:** tickets with a `Waiting on` or `Question` first, then most movement, a stacked child after its base.
@@ -378,12 +382,44 @@ If nothing was inferred, omit this section entirely — including the `---` sepa
 ## Guidelines
 
 - **Humanize prose** — run drafted prose through `ash-skills:humanizer` (embedded mode) before showing or writing it. Keep names, numbers, links and this skill's format.
-- **Chat output only** (with or without `--cli`) — never write to the Obsidian vault, never update Jira, never touch git or GitHub (read-only `gh`/`git log`/Slack search only). This is strictly a read/report skill.
+- **Chat output only** (with or without `--cli`) — never write to the Obsidian vault, never update Jira, never touch git or GitHub (read-only `gh`/`git log`/Slack search only). This is strictly a read/report skill. The only vault writes are `--question`'s item and `--after`'s sections and ticks, both in the day's standup note.
 - **Natural first, links second** — the spoken update should read like a person talking; a markdown link on first mention of a ticket is fine, but don't let formatting override the natural flow of the sentence.
+
+## Items to raise
+
+The standup template opens with a `**Questions / Updates**` list, above the paste hint and the meeting notes' H1. That list holds what to raise at that standup: items added from any thread with `--question`, or typed by hand. Every fresh run reads it (Step 1.7), and `--after` ticks what was raised.
+
+```markdown
+**Questions / Updates**
+- [ ] Ask **Priya** · [PROJ-140]({JIRA_SERVER}/browse/PROJ-140): Should an address change after payment re-quote shipping, or keep the rate the customer paid? Why: decides whether the fix needs a refund path.
+  - Context: Checkout re-quotes on every address change today, paid or not. Two orders last week were charged a second time. Keeping the paid rate is the smaller change.
+- [ ] Found · [PROJ-152]({JIRA_SERVER}/browse/PROJ-152): Saved carts keep the tax rate from the day they were saved. Why: the checkout fix assumes the rate is recalculated.
+- [x] Ask **Sam** · [PROJ-131]({JIRA_SERVER}/browse/PROJ-131): Does the export timeout happen on staging too? Why: decides whether it blocks QA.
+  - Answer (Sam): Yes, on staging as well. Sam is raising a backend ticket.
+```
+
+| Kind | Use for | Needs |
+|---|---|---|
+| `Ask` | A question for one named person, written as asked and answerable as asked | A person, in bold after `Ask` |
+| `Found` | A problem or gap the user caught | A ticket |
+| `Note` | Anything else worth saying on a ticket | A ticket |
+
+The ticket link and `Why:` are optional (`Ask` without a ticket is fine). The template's placeholder lines (`- {question}`, `- {update}`) aren't items.
+
+Nested lines hold what the one sentence can't. `--question` writes `Context:`, up to three sentences from the thread the item came from: what was found, what has been ruled out and what the answer changes. `--after` writes `Answer` or `Raised` with what came back (Step A4). Ticked items are done; unticked ones carry over (Step 1.7). The skill never deletes an item.
+
+## --question
+
+Adds one item from the current thread to a standup note. Writes only that note.
+
+1. **Pick the note.** The day's note (Step A1's path): today's, unless today's already has `compacted` in its frontmatter (the standup has happened), then the next working day's (Monday after a Friday). If it doesn't exist, create it from the standup template as Step A1 does.
+2. **Draft the item** from the text given, else from the conversation so far: what the user wants raised, the ticket it belongs to, and who a question is for. The kind is `Ask` unless what's being raised is a finding or a note (the table above). Take the key and name from the conversation; never invent either. The text is one sentence that makes sense outside this thread. Under it goes a `Context:` line (`## Items to raise`) with what the room needs to answer or act on it, taken from this conversation while it is in view. A one-line item given with no conversation behind it has no `Context` line. Run both through `ash-skills:humanizer` (embedded mode).
+3. **Insert it**, with its nested line, at the end of the `**Questions / Updates**` list, replacing the template's placeholder lines on the first add. Other threads add to the same note, so make one exact-match edit around the list's last line, never rewrite the file. If the note has no such list, add `**Questions / Updates**` and the item straight after the frontmatter, followed by a blank line.
+4. **Report** the item as written and the note's path, in two lines at most. Several items in one request go in one edit.
 
 ## --after
 
-Compacts pasted meeting notes into the day's standup note. Writes only that note; never Jira or git.
+Compacts pasted meeting notes into the day's standup note. Writes only that note; never Jira or git. The `**Questions / Updates**` list above the H1 isn't part of the source; it gets only the outcomes from Step A4.
 
 - `[date]`: `MM-DD-YY` (e.g. `11-12-26`); default today. `{date}` below means this date
 - `--keep-transcript`: keep the paste under `## Original notes` at the bottom (compact-notes' `--keep-original`)
@@ -409,7 +445,17 @@ With `--transcript`, check the draft against it: a person's update or a decision
 
 ### Step A4 — Confirm and write
 
-Show the draft in the terminal with line counts before and after. Ask once to write, saying the paste will be removed (or kept under `## Original notes` with `--keep-transcript`). Write only on a yes, then apply compact-notes' write rules (frontmatter `updated` and `compacted`, paste hint removed). This is the only confirmation the user sees.
+Show the draft in the terminal with line counts before and after. Also draft an outcome for each unticked item in the note's `**Questions / Updates**` list (`## Items to raise`), from the notes and, with `--transcript`, the transcript:
+
+| What came back | Item becomes |
+|---|---|
+| Answered or settled | Ticked (`- [x]`), with a nested `  - Answer (Name): …` line giving the answer and who gave it |
+| Raised, still open (someone to check, a follow-up agreed) | Left unticked, with a nested `  - Raised MM-DD-YY: …` line saying what was agreed and who owns it. It carries over to the next run |
+| Not mentioned | Unchanged |
+
+Write each answer as one or two plain sentences, in the speaker's terms, attributed only when the notes or the transcript make the speaker clear (else `(?)`). Never infer an answer the meeting didn't give.
+
+Ask once to write, saying the paste will be removed (or kept under `## Original notes` with `--keep-transcript`) and listing each item's outcome. Write only on a yes, then apply compact-notes' write rules (frontmatter `updated` and `compacted`, paste hint removed), and apply the outcomes with exact-match edits on each item's line. Placeholder lines left in the list are removed. This is the only confirmation the user sees.
 
 ### Step A5 — Verify and report
 
