@@ -36,6 +36,8 @@ For a missing folder or template, offer to leave it blank (the skills then ask w
 
 **Mentor file (optional).** If `review_context_files` is set but none of its notes is a mentor file (frontmatter `type: mentor`, or an H1 starting `# Mentor`), offer to create one from `${CLAUDE_PLUGIN_ROOT}/skills/progress/mentor-template.md`, following the `progress` skill's "Mentor file" steps 1–2. If the user says yes, add its path to `review_context_files` in Step 5's **Will save** list. A skip leaves the list as it is. `progress` makes the same offer on its first run, so this question is optional.
 
+**Testing notes (optional).** If no file exists at `testing_notes` (default `~/.claude/TESTING.md`), offer to create it from `${CLAUDE_PLUGIN_ROOT}/reference/testing-template.md`. On a yes, copy the template there and offer to fill it section by section (Environment, Role, Browser, and so on); any section can be skipped, and the skills fill the rest as they work. A skip leaves it to the first skill that needs it.
+
 ## Step 5 — Confirm
 
 Store every resolved value, including layout paths that match the convention and the Jira values. Show two lists, **Will save** (key: new value, with the old value if it changes) and **Will clear** (keys the user asked to blank), and ask to confirm. Skip keys whose stored value already matches. If nothing changes, say so and stop.
@@ -67,6 +69,7 @@ Read-only: never save, never ask to fix. After Steps 1–3, list each problem wi
 | A template that can't be found | Rerun `/ash-skills:setup` |
 | A key in `schema` with no stored value (in `unconfigured`) | Rerun `/ash-skills:setup` to store it |
 | A stored key the plugin no longer defines (in `inputs`, not in `schema`, e.g. `vault_name`) | Harmless to the skills. The CLI can't clear it; remove it from the plugin's options in Claude Code's settings if it causes a warning |
+| No file at `testing_notes` | Optional. Rerun `/ash-skills:setup` to create it from the template, or let a skill offer when it first needs it |
 | Atlassian MCP not connected | Connect it, then rerun `/ash-skills:setup` for the Jira values |
 
 If Step 1 failed, say stored values couldn't be read and report only discovery problems. If nothing is wrong, say so in one line.

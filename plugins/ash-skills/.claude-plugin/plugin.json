@@ -3,7 +3,7 @@
   "author": {
     "name": "Ashley Thompson"
   },
-  "version": "0.11.0",
+  "version": "0.12.0",
   "description": "Shared skills & commands used across my day-to-day workflows",
   "userConfig": {
     "review_context_files": {
@@ -67,6 +67,11 @@
       "type": "string",
       "title": "Team note",
       "description": "Note listing your teammates' names, roles and who goes first in standup, relative to the vault root, eg: <team> Team.md. Leave empty to use a vault-root note whose name ends in Team or Squad, else a list of names built from Jira"
+    },
+    "testing_notes": {
+      "type": "string",
+      "title": "Testing notes",
+      "description": "Absolute path to a Markdown file of facts about your test environments (site, accounts, browser setup, test data, API hosts). Skills read it before testing and offer to save what they learn there. Leave empty for ~/.claude/TESTING.md; /ash-skills:setup offers to create it from a template"
     },
     "jira_site": {
       "type": "string",

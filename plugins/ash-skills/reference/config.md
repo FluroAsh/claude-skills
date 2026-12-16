@@ -56,7 +56,19 @@ Convention path missing: search the vault for a folder with the same final name 
 | Sunsama channel | `sunsama_channel` | Channels listed by the Sunsama MCP, if connected. Else create without a channel |
 | GitHub org | none | `gh repo view --json owner` in the current repo |
 | Code root | none | `git rev-parse --show-toplevel` in the current repo. Never a fixed path |
+| Testing notes | `testing_notes` | `~/.claude/TESTING.md` if it exists. Missing: carry on, and offer to create it from the template the first time a fact is worth saving (Testing notes, below) |
 | Ticket-summary prefix | none | Strip a leading short uppercase tag and colon (e.g. `FE: `) |
+
+## Testing notes
+
+A file I own, outside the plugin, so updates never overwrite it. It holds facts about my test setup; the steps for testing live in the skills. The template's Browser, Screenshots and Evidence sections ship with defaults (Chrome DevTools CLI, my signed-in Chrome); the rest start empty. Template: `${CLAUDE_PLUGIN_ROOT}/reference/testing-template.md`, sections Environment, Role, Browser, Screenshots, Test data, API testing, Evidence.
+
+- **Read it** before any browser check, screenshot, test run or API call, and follow it over the skill's defaults where they differ.
+- **Fill it as you go.** When a run teaches a fact the next one needs (a host that works, the account and role to test as, how the browser attaches, a test record, what resets), ask once at the end of the step: "Save this to your testing notes for next time?", naming the section. On a yes, add it there as one dated line. Batch several facts into one question.
+- **Missing section:** when a skill needs a fact from an empty section, ask for that section only, then offer to save the answer.
+- **No file yet:** on the first fact worth saving, offer to create it at `testing_notes` (default `~/.claude/TESTING.md`) from the template, then save the fact.
+- **Keep it current:** when I correct something it says, fix that line, and delete lines that turn out wrong.
+- Never save credentials, tokens or customer data in it.
 
 ## Team context
 
