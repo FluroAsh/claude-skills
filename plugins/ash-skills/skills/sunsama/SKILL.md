@@ -13,7 +13,7 @@ Three modes share one format. `add` creates a task, `tidy` rewrites existing tas
 Read `${CLAUDE_PLUGIN_ROOT}/reference/config.md` once at the start of the run for the resolution order.
 
 - Sunsama channel for work tasks: `${user_config.sunsama_channel}` (`sunsama_channel`; else the channels the Sunsama MCP lists, else none)
-- Jira: the Atlassian MCP. `{JIRA_SERVER}` is `https://` plus `${user_config.jira_site}`; if unset, take it from the MCP
+- Jira: the Atlassian MCP. `{JIRA_SERVER}` is `https://` plus `${user_config.jira_site}` and `{PROJECT_KEY}` is `${user_config.jira_project}`; if unset, take them from the MCP
 - PRs: `gh search prs "<KEY> in:title" --json number,state,url,repository` finds a ticket's PRs in any repo the user can see
 
 Load the Sunsama tools with one ToolSearch (`+Sunsama`, max 40). Day data comes from the resources `sunsama://tasks/{date}` and `sunsama://calendar/events/{date}` via `read_resource`. Use the user's local time throughout; convert UTC timestamps before comparing.
@@ -36,7 +36,7 @@ This section is the single source of truth for task shape. Other skills that cre
 
 - Plan: the approach is settled in the dev note, or Dev has started.
 - Dev: the PR is out of draft, or Jira is in Code Review.
-- Code Review: the PR is approved and its review threads are resolved. Count unresolved threads with `gh api graphql` (`pullRequest.reviewThreads`, `isResolved`). If it's approved but threads are still open, leave Code Review unticked and add `Check: resolve <who>'s threads on #<n>`.
+- Code Review: the PR is approved and its review threads are resolved. Count unresolved threads with `gh api graphql` (`pullRequest.reviewThreads`, `isResolved`), reading every page. If it's approved but threads are still open, leave Code Review unticked and add `Check: resolve <who>'s threads on #<n>`.
 - Merged: the PR is merged. Complete the task too.
 
 **Follow-ups.** After the ladder, add a subtask only for something the user has to chase. Write it short: `Ask <who>: <what>`, `Blocked: <what>`, `Check: <what>`. Before you name someone in an `Ask`, check they aren't away (the team note, or what the user has said). If they are, ask the user whether to ask the team or someone else. Put the reason and the links in the notes. A dependency on someone else's ticket is a line in the notes, since there is nothing to chase. When a follow-up needs real detail (the question, the options, the thread link), make it a standalone follow-up task; that is where long notes belong.
@@ -68,7 +68,7 @@ A review goes onto the open `Code Reviews` task (see Format), not into a task of
 
 ## tidy
 
-1. Collect open work tasks: today's list (`sunsama://tasks/{today}`) and the backlog (`get_backlog_tasks`), keeping work tasks only (`isWork`). Also list the user's tickets in open sprints (`assignee = currentUser() AND sprint in openSprints()`) that have no task, and offer to add them in the table, asking which day.
+1. Collect open work tasks: today's list (`sunsama://tasks/{today}`) and the backlog (`get_backlog_tasks`), keeping work tasks only (`isWork`). Also list the user's unfinished tickets in open sprints (`project = {PROJECT_KEY} AND assignee = currentUser() AND sprint in openSprints() AND statusCategory != Done`, every page). Run `search_tasks` on each key, since a task can sit on a later day. Offer to add the ones with no task in the table, asking which day.
 2. For every ticket key, read the Jira status and PR state: one JQL call for all keys, one `gh search prs` per key. Note tasks whose stage is stale (a "Start:" task with an open PR, a task whose ticket is Done).
 3. Show a before/after table (ticket, new title, new subtasks with ticks, priority, notes change) and wait for the go-ahead.
 4. Apply. Turn bare URLs and unlinked keys in the notes into links (Format, Notes). Sunsama appends new subtasks to the end, so keep the ladder first: rename an existing subtask to `Plan` where one fits, delete the detailed subtasks, then add the remaining ladder steps followed by the follow-ups. Complete a task whose ticket is Done.
