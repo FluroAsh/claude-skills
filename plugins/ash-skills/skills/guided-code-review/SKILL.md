@@ -52,6 +52,8 @@ AC and check status use ✅ met or passing · ⚠️ partly, or unproven until l
 
 **PR.** `gh pr view <url> --json title,body,headRefName,headRefOid,baseRefName,commits,files,additions,deletions,author,reviews`. Save `gh pr diff <url>` to the scratchpad and read it in parts. `headRefOid` is the SHA that file links pin to.
 
+**T3 thread.** In T3 Code (its `mcp__t3-code__*` tools are present), link the PR to this thread with `link_pull_request`, and once the ticket is known rename the thread to `Code review | <ticket key> | <short title>` with `t3_thread_update`. A review-only thread needs the link too: it's how I comment on the PR from T3, and it's thread metadata, so the PR itself stays untouched.
+
 **Git refs.** Fetch into a bare repo under a private namespace, so no working tree or branch is touched. Use an existing bare mirror if there is one (eg `~/workspaces/.mirrors/<repo>.git`). Otherwise make a blobless bare clone in the scratchpad (`git clone --bare --filter=blob:none`).
 
 ```bash
