@@ -1,7 +1,7 @@
 ---
 name: dev-note
-description: Draft and maintain a dev note for a Jira ticket in the Obsidian vault (one folder per ticket under the dev notes folder), in the tracker shape set by the Development Template (Ticket · Approach · Assumptions · Code · API flow · Manual testing · Issues). Records decisions, assumptions and issues as single rows that move or change status as the work goes through planning, build and review. --test runs the manual testing scenarios into a run note with steps and screenshots. --after cleans the finished note into a reference. Tickets that share a feature are grouped in a feature folder with one shared diagrams note; --diagrams adds to it, refreshes it after an edit, and settles entries. Use when the user says "dev note", "new dev note", "tracker", "draft a note for ENG-12345", "/dev-note", "/dev-note --after", "/dev-note --test", "/dev-note --list", "what tickets am I in the middle of", "list my dev notes", "log this decision", "add an issue", "manual testing scenarios", "run the manual tests", "test our assumptions", "feature folder", "diagrams note", "add a diagram", "refresh the diagrams", "/dev-note --diagrams", or when the conversation makes a call, states an assumption, raises or resolves an issue or question, or takes review feedback that changes the approach on a ticket that has a dev note, including "update the note", "update the tracker", "we decided", "that's answered", "this is unblocked" or "keep the note in sync".
-argument-hint: "[ENG-12345 | note name] [--log] [--test] [--after] [--list [--all]] [--diagrams add <topic> | refresh | settle <entry>]"
+description: Draft and maintain a dev note for a Jira ticket in the Obsidian vault (one folder per ticket under the dev notes folder), in the tracker shape set by the Development Template (Ticket · Approach · Assumptions · Code · API flow · Manual testing · Issues). Records decisions, assumptions and issues as single rows that move or change status as the work goes through planning, build and review. --test runs the manual testing scenarios into a run note with steps and screenshots. --open prints what is still open on a ticket (open issues and assumptions, manual checks not run, follow-ups), taking the key from the branch when none is given; with --all it lists settled rows too. --after cleans the finished note into a reference. Tickets that share a feature are grouped in a feature folder with one shared diagrams note; --diagrams adds to it, refreshes it after an edit, and settles entries. Use when the user says "dev note", "new dev note", "tracker", "draft a note for ENG-12345", "/dev-note", "/dev-note --after", "/dev-note --test", "/dev-note --list", "/dev-note --open", "what's still open", "open issues", "outstanding questions", "what tickets am I in the middle of", "list my dev notes", "log this decision", "add an issue", "manual testing scenarios", "run the manual tests", "test our assumptions", "feature folder", "diagrams note", "add a diagram", "refresh the diagrams", "/dev-note --diagrams", or when the conversation makes a call, states an assumption, raises or resolves an issue or question, or takes review feedback that changes the approach on a ticket that has a dev note, including "update the note", "update the tracker", "we decided", "that's answered", "this is unblocked" or "keep the note in sync".
+argument-hint: "[ENG-12345 | note name] [--log] [--test] [--after] [--list [--all]] [--open [--all]] [--diagrams add <topic> | refresh | settle <entry>]"
 ---
 
 # Dev note
@@ -60,7 +60,7 @@ Several tickets about one feature share a **feature folder** (not "project", whi
 
 ## Every invocation
 
-1. **Find the note** by its ticket line: `grep -rlE '^ticket: "\[<KEY>\]' "20 - Projects"` (a bare key search also hits indexes, sibling notes and run notes). If it isn't in a ticket folder, move it into one without asking, and update links to it. If it's in an older shape, or was promoted from Unallocated with other frontmatter keys (`related-tickets`, `prs`, `code`, `environments`), offer to restructure it.
+1. **Find the note** by its ticket line: `grep -rlE '^ticket: "\[<KEY>\]' "20 - Projects"`, skipping the `Manual testing` and `Known issues` notes, which carry the same line (a bare key search also hits indexes and sibling notes). If it isn't in a ticket folder, move it into one without asking, and update links to it. If it's in an older shape, or was promoted from Unallocated with other frontmatter keys (`related-tickets`, `prs`, `code`, `environments`), offer to restructure it.
 2. **Fresh epic.** `epic` is labelled `"[<EPIC> <Jira summary>](…)"`, since Dev Tickets groups by that label. If it's a bare key or the summary has changed in Jira, fix it.
 3. **Merged check.** If `pr` is set, run `gh pr view <n> --json state`. If it's merged or closed and `status` isn't `done`, say so in one line and offer `--after`.
 4. **Re-read before each edit.** Another session may have changed the note since you last read it.
@@ -153,9 +153,39 @@ When the ticket is merged (the merged check offers it) or in final review. Draft
 
 Read-only, and skips "Every invocation". Find every dev note: `grep -rlE '^ticket: ' "{DEV}"` (skip `Manual testing` and `Known issues` notes). From each note's frontmatter read `ticket`, `epic`, `status`, `pr`, `branch` and `updated`. Show in-flight notes (`status` not `done`) as a table sorted by `updated`, newest first, grouped by feature folder where there is one, with the columns Ticket (key and short title), Status, Epic, PR, Updated, plus the number of open Issues rows and Assumed rows when it's cheap to count. `--all` includes `done`. Put `🚩 blocked` first. Flag a note with no recent update (over 14 days) as stale, and one whose PR is merged or closed but whose status isn't `done` (`gh pr view <n> --json state`) as ready for `--after`. End with the counts per status.
 
+## Open items (`--open`)
+
+Read-only. Prints what's still outstanding on one ticket, so nobody has to scroll the note's tables to find it. Of "Every invocation" it runs only step 1, to find the note.
+
+1. **Pick the ticket.** Use the key if one is given. Otherwise take it from the current work: the branch name (`git rev-parse --abbrev-ref HEAD`, the first `[A-Z]+-[0-9]+` in it), then the ticket the conversation is about. If the two disagree, or neither gives a key, ask.
+2. **Read the note fresh**, since another session may have changed it, plus its run note if there is one.
+3. **Print these groups in order**, leaving out any that's empty:
+
+   | Group | Rows | Columns |
+   | --- | --- | --- |
+   | Open issues | Issues rows that are ⚪ Open, by priority | # · Issue · Priority · What's left (the next action and its owner, from Notes, in one line) |
+   | Open assumptions | Assumptions rows that are Assumed or Open | # · Assumption · Who has to agree |
+   | Manual checks not run | Manual testing rows that are ⏳ or ❌ | # · Scenario · Waiting on |
+   | Follow-ups | Issues rows that are ↪️ Follow-up | # · Issue · Belongs to (a ticket or an owner) |
+
+   Take each Issue or Assumption from the row's bold lead, cut to its point. Give every ticket key a short plain-English description beside it, and name the endpoint beside every API field, as the note does. Keys, PRs and SHAs are links, as Rules says.
+4. **End** with one line of counts (`3 open · 1 assumed · 1 check waiting · 4 follow-ups`) and the note as a path link. If nothing is outstanding, say that in one line instead.
+
+`--open --all` lists everything on the ticket, settled rows included. After the four groups above it adds:
+
+| Group | Rows | Columns |
+| --- | --- | --- |
+| Resolved issues | Issues rows that are ✅ Resolved | # · Issue · How (from Notes, in one line) |
+| Settled assumptions | Assumptions rows that are Decided or Closed, one row each | # · Assumption · Status · Settled by (a Decided row's Align: who and when; a Closed row's Basis: the check, ticket or doc that confirmed it, with its date) |
+| Manual checks passed | Manual testing rows that are ✅ or 🧪 QA | # · Scenario · Result |
+
+Its count line covers every group.
+
+Don't edit the note. If a row looks stale (its next action has already happened, or a PR it waits on has merged), say so under its table and offer `--log`.
+
 ## Rules
 
-- **Every ticket key and PR number is a link**, every time it appears in the body, tables and callouts included: `[ENG-12345](https://<jira-site>/browse/ENG-12345)`, `[#3950](https://github.com/<org>/<main-repo>/pull/3950)` (name the repo for any other, `[backend #3774](…)`). Never a bare key, which has to be copied into a browser. A PR whose repo or number isn't known stays plain and gets said so.
+- **Every ticket key, PR number and commit SHA is a link**, every time it appears: in the note's body, tables and callouts, and in anything this skill prints in chat (`--open`, `--list`, drafts, summaries). `[ENG-12345](https://<jira-site>/browse/ENG-12345)`, `[#3950](https://github.com/<org>/<main-repo>/pull/3950)` (name the repo for any other, `[backend #3774](…)`), ``[`ba1aaf7`](https://github.com/<org>/<repo>/commit/<full sha>)`` (the full SHA from `git rev-parse`, shown as 7 characters). Never a bare key or SHA, which has to be copied into a browser to trace. A PR or SHA whose repo isn't known stays plain and gets said so. In chat, these are always `https://` links, since the chat opens only `http(s)` URLs and file paths; code links there go to GitHub or a file path, not `zed://`.
 - **Code links** open in Zed: [`File.ts:143`](zed://file/<absolute path>/File.ts:143), always the full absolute path, checked with `ls` and `grep -n` first. No line when there isn't a specific one. A repo with no local checkout stays plain text. A link in a message to someone else uses GitHub, since `zed://` only opens on this Mac.
 - **API calls**, for the API flow table and its callout:
   - **Mark new vs existing** in the BE and FE columns (🆕 new for this feature · 🔀 existing, gains support for this product · ♻️ existing, unchanged), and the same in the Code table's last column. Check BE against the PR's file list (`gh api repos/<org>/<repo>/pulls/<n>/files`: added vs modified) and FE with a grep for callers. Call out legacy endpoints the feature stops using, so incoming APIs stand apart from existing ones.
