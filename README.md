@@ -44,7 +44,7 @@ If these skills already exist as loose files in `~/.claude/skills` or `~/.claude
 | `visualize` | Turns the discussion so far into one inline visual in T3 Code: before/after scope, requirements, architecture, a product concept, a process or workflow, or options. HTML/CSS diagrams with cards and tables, built from sources weighed by trust (official docs and code over the issue tracker over vault notes) |
 | `pr-screenshots` | Captures annotated Before (`main`) / After screenshots of a web app change in your real Chrome profile and writes them into the PR's Screenshots section |
 
-`orchestrate` ships two agents in `plugins/ash-skills/agents/`: `worker` (Opus) and `light` (Haiku).
+`orchestrate` ships two agents in `plugins/ash-skills/agents/`: `worker`, which runs on your subagent default model and takes Opus per call when the piece needs it, and `light` (Haiku).
 
 An optional example for creating the day's standup note on a schedule is in [`plugins/ash-skills/examples/`](plugins/ash-skills/examples/).
 

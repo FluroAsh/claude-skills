@@ -19,16 +19,17 @@ If the whole task fits these, say so and just do it.
 
 ## Models
 
-You run on whatever model the session is using; this skill never changes it. Subagents are chosen by how much reasoning the piece needs:
+You run on whatever model the session is using; this skill never changes it. Pick each subagent by how much reasoning its piece needs:
 
-- `ash-skills:worker` (Opus) — the default. Investigation, implementation, debugging, anything where a wrong call costs a rework.
+- `ash-skills:worker` — the default. Scoped investigation, implementation, and prose that needs judgement, such as bringing notes in line with the code. It sets no model, so it runs on the subagent default (`CLAUDE_CODE_SUBAGENT_MODEL`, else the session model).
+- `ash-skills:worker` with `model: "opus"` on the Agent call — debugging, investigation across many files or services, and anything else where a wrong call costs a rework.
 - `ash-skills:light` (Haiku) — only work that is fully specified and needs no judgement: rewording prose, descriptions, comments, tags and frontmatter, mechanical renames, locating a named file or symbol.
 
 When unsure which fits, use `worker`. If an agent fails to start because its model isn't available on the account, rerun that brief on a general-purpose subagent with the session model, and say so in the report. Review of the finished work is yours: read the diff, not the files.
 
 ## Step 1 — Plan
 
-Split the task into the fewest pieces that can each be described without the others. State the plan to the user in a few lines: the pieces, which agent takes each, and what you keep. Order pieces that depend on each other; only independent ones run in parallel, three at most, and never two that edit the same file.
+Split the task into the fewest pieces that can each be described without the others. State the plan to the user in a few lines: the pieces, which agent takes each (and which run on Opus), and what you keep. Order pieces that depend on each other; only independent ones run in parallel, three at most, and never two that edit the same file.
 
 The plan's agent count is a budget. If the work turns out to need more, say so and why before spawning them.
 
