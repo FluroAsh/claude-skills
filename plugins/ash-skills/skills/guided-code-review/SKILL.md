@@ -137,9 +137,19 @@ Page rules:
 
 Start from [`examples/chat-page.html`](examples/chat-page.html): its CSS uses the theme variables `html_render` asks for and holds every pattern above. Check the page with `html_preview`, then show it with `html_render`.
 
-- **Screenshots.** Both tools take the page inline, and a local image only loads in a full-access thread. Find out with a one-image test page in `html_preview` before sending the whole page. If it loads, put the screenshots inside the page by absolute path. If it's refused, tile them into one or two PNGs with headless Chrome, put those in the reply as markdown images with absolute paths, and say on the page that the captures are under it.
+First find out whether the thread is full-access: send a one-image test page to `html_preview`, inline, with an `<img>` that points at one of the downloaded screenshots by absolute path. If the image loads, the thread is full-access. If the tool refuses ("only full-access threads may pass a local image path"), it isn't. The answer decides how the page and its screenshots travel:
+
+| | Full-access thread | Any other thread |
+|---|---|---|
+| The page | Write it to a file in the scratchpad and pass `path` to both tools, so you never retype it and the 512,000-character inline limit doesn't apply | Pass it inline as `html`: `path` is refused too |
+| Screenshots | Crop each to the part that changed, save it as its own file at full resolution, and put it in the page by absolute path, as in the example | Tile them into one or two PNGs with headless Chrome and put those in the reply as markdown images with absolute paths. Say on the page that the captures are under it |
+| The reply | The file links below, and nothing the page already says | Those images and the file links below |
+
+Don't embed screenshots as base64 in an inline page. A size that's safe to type comes out blurry, and one mistyped character breaks the image. When the thread isn't full-access, say so once in the reply: switching it to full access gives a sharper page.
+
 - **Comments to post.** Each block is a `<pre>` with `user-select: all`, so one click selects the whole comment. Don't rely on a script for copying.
-- **The reply** under the page holds only what the page couldn't: those images. No summary, and nothing the page already says.
+- **File links.** A link clicked on the page opens in the system browser, and T3's file viewer can't be reached from it, so keep the page's `file:line` links on GitHub at the head SHA. In the reply, give the file and line behind each 🔴 and 🟠 finding, and any line a nit points at, as a markdown link to the absolute path in the local checkout, with the line after a colon: `[useDiagramHostedPorts.ts:90](/Users/me/repo/apps/portal/src/composables/useDiagramHostedPorts.ts:90)`. T3 opens those in its file viewer. The checkout stays where it is (never check out the PR branch), so when it isn't at the head SHA, say which commit it's at and that the line numbers may be off.
+- **The reply** under the page holds only what the page couldn't, as in the table above. No summary.
 
 ### Anywhere else: publish an Artifact
 
