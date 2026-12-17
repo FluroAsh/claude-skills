@@ -1,7 +1,7 @@
 ---
 name: api-notes
-description: Write and maintain the API reference notes in the Megaport Obsidian vault (endpoints, DTOs and who calls them, grouped by megalith service). Adds notes, refreshes them when megalith or the callers move, lists what's stale, or pulls the notes that answer the question in hand and renders them in the chat. Use when the user asks to update, add to, check or see the API documentation in the vault, such as "/api-notes", "pull the relevant API notes", "show me the API for <X>", "update the API docs in my vault", "document the <X> API", "add the DTOs for <endpoint>", "refresh the API notes"; or after a ticket changed or newly used an endpoint a note covers. Also owns how I call and test an API, and --test runs the calls for a question I ask (who may edit what, what an endpoint returns in a state) and records them in the feature's API Testing Evidence note. Use for "test the API", "run the API tests", "can X edit Y via the API", "curl it", "log the API test", "API testing evidence", "add this to the evidence", "/api-notes --test". Other skills that call or document an API (dev-note's API flow) follow its API conventions.
-argument-hint: "[--show|--add|--refresh|--list|--test] [service/resource | endpoint | question]"
+description: Write and maintain the API reference notes in the Megaport Obsidian vault (endpoints, DTOs and who calls them, grouped by megalith service). Adds notes, refreshes them when megalith or the callers move, lists what's stale, pulls the notes that bear on the work in hand into the conversation as a brief, or renders the notes that answer a question in the chat. Before a note's first use in a conversation it checks the note against megalith `main`, and has a subagent refresh it when it's out of date. Use when the user asks to update, add to, check, pull or see the API documentation in the vault, such as "/api-notes", "pull the relevant API notes", "load the API notes for this ticket", "what do the API notes say about <X>", "show me the API for <X>", "update the API docs in my vault", "document the <X> API", "add the DTOs for <endpoint>", "refresh the API notes"; or after a ticket changed or newly used an endpoint a note covers. Also owns how I call and test an API, and --test runs the calls for a question I ask (who may edit what, what an endpoint returns in a state) and records them in the feature's API Testing Evidence note. Use for "test the API", "run the API tests", "can X edit Y via the API", "curl it", "log the API test", "API testing evidence", "add this to the evidence", "/api-notes --test". Other skills that call or document an API (dev-note's API flow) follow its API conventions.
+argument-hint: "[--context|--show|--add|--refresh|--list|--test] [service/resource | endpoint | question]"
 ---
 
 # API notes
@@ -126,15 +126,42 @@ Three bullets at most.
 - Shared envelopes and enums live in the hub only.
 
 ## Modes
-With no flag, infer the mode from the request. A bare `/api-notes`, or a request to pull or show the notes, is `--show` on the subject the conversation is about.
+With no flag, infer the mode from the request. A bare `/api-notes` part way through a conversation, or a request to pull or load the notes, is `--context` on the work the conversation is about. A direct question about an API ("what does `GET /v2/products` return for a Hosted Port", "who can edit the VLAN") is `--show`.
 
 **Missing notes get backfilled, with the user's say-so.** When any mode needs a resource that has no note, ask the user once whether to backfill each missing note from megalith with `--add`, listing them by the name they'd get: `<service> - <Resource>` for a specced path, `<area> (Undocumented)` for one in no spec (see Layout; an undocumented path off the critical path gets an inventory row, not a note). On a yes, run `--add` for each, then carry on with the original request.
+
+**Refresh a note before its first use in a conversation.** `--context` and `--show` run this on each note they're about to use, before they show anything, so the user only ever sees current notes. Skip a note already checked earlier in the same conversation.
+
+1. **Check, in the main agent.** Fetch megalith once per call (`command git -C "$M" fetch -q origin main`, see Sources), then test each note. Age alone never counts.
+   - **Spec:** take the note's commit (its `source`, else the hub's) and run `command git -C "$M" diff --stat <commit> origin/main -- <the note's spec folders>`. Any changed file means it needs a refresh.
+   - **Pending PRs:** run `gh pr view <n> -R megaport/megalith --json state` for each PR in its `pending`. A merged or closed PR means it needs a refresh.
+   - **Undocumented notes** have no spec, so compare the note's `updated` date with the last commit on web-monorepo `origin/main` to the SDK schema and files its Zed links name (`command git log -1 --format=%cs origin/main -- <file>`). A later commit means it needs a refresh.
+2. **Refresh in a subagent.** When any note needs it, start one subagent with the Agent tool: `model: "sonnet"`, `effort: "medium"`, `run_in_background: false`. Brief it with the vault path, the notes to refresh (or the whole service, when two or more of its notes need it), what changed for each (the spec files or the PR), and the instruction to invoke `ash-skills:api-notes` with `--refresh <scope>` and follow its steps. Wait for it, re-read the refreshed notes, then carry on with the request.
+3. **Don't report the check.** Say nothing about which notes were stale or refreshed. Only a failure gets a line: when the fetch, a check or the refresh fails, name the note and what failed, carry on, and mark each fact from that note *(not re-checked)*.
+
+### `--context [subject]`
+Pulls what the notes say about the work in hand into the conversation as a brief, so planning, building or another skill can work from it. With no subject, take it from the conversation: the ticket, feature, endpoints or fields being worked on. It never writes to the vault itself: refreshes go through the subagent (see Modes) and backfills through `--add`.
+
+1. **Name the scope** in one line: the endpoints, resources and fields the work touches.
+2. **Find the notes** the way `--show` step 2 does: the hub, a `grep -ril` of the notes folder, [[Portal API Inventory]] rows, and the hub's Portal flows.
+3. **Refresh each note** that needs it before using it (see Modes).
+4. **Write the brief** in the chat as markdown, not a rendered page. Give each note one block, holding only what bears on the work:
+   - The note's name and its `updated` date.
+   - The endpoints in play, each by full method and path.
+   - The fields that matter, each named with its endpoint and DTO, e.g. "`diversityZone` on `GET /v2/products` (`ProductResponse`) is null for a Hosted Port", plus what the work should expect of it.
+   - The gotchas and `pending` callouts that apply.
+   - For FE work, the callers as Zed links, with the symbol in the link text.
+5. **List the gaps:** whatever the work needs that no note covers, where it's mentioned, then the backfill question (see Modes).
+
+Every fact in the brief names its note or is marked *inferred*. Once the brief is in the conversation, any later reply that cites a backend field from it names the field's endpoint too.
+
+Done when every note used is current, and every endpoint and field in scope is in the brief or listed as a gap.
 
 ### `--show [subject]`
 Answers the question in hand from the notes and renders the answer in the chat. Show only the cards that help answer it. With no subject, take the question from the conversation: the resource, field, rule or FE behaviour being asked about. It never writes to the vault itself; a backfill goes through `--add`.
 
 1. **Name the question** in one sentence, and whether it's about the API (what megalith accepts, returns or refuses), the FE (which component, composable or SDK call reads or sends what), or both.
-2. **Find the evidence.** Read the hub and search the notes folder (`grep -ril` for the resource, field and endpoint names) for every note that bears on it, including a row in [[Portal API Inventory]] when no note exists. A flow traced in the hub (Portal flows) counts as evidence, not a gap. For an FE question, follow the note's Used in and Zed links, or the hub flow's callers, to the code on web-monorepo `origin/main` and read the lines that matter. Notes drift, so re-check every symbol name and constant you show against `origin/main`, and flag drift in one line on the answer card, with the detail in a Drift card under the evidence.
+2. **Find the evidence.** Read the hub and search the notes folder (`grep -ril` for the resource, field and endpoint names) for every note that bears on it, including a row in [[Portal API Inventory]] when no note exists. A flow traced in the hub (Portal flows) counts as evidence, not a gap. Refresh each note you'll use that needs it (see Modes) before reading it closely. For an FE question, follow the note's Used in and Zed links, or the hub flow's callers, to the code on web-monorepo `origin/main` and read the lines that matter. Notes drift, so re-check every symbol name and constant you show against `origin/main`, and flag drift in one line on the answer card, with the detail in a Drift card under the evidence.
 3. **Render with `ash-skills:visualize`.** Invoke it with the Skill tool and run its steps 3 to 6 (frame, build, preview and check, render), with the question from step 1 as its question and the evidence from step 2 as its findings. Don't build or render the page outside it, and don't skip it for a small answer. Its frames, render rules, theme variables and preview check all apply. On top of them, `--show` needs:
    - **Frame:** a call order or flow (checkout, ordering, provisioning) uses its vertical stage strip, with the calls as chips and the FE caller beside them. Join chips with `→` only for calls in sequence; calls made at once stack as separate chips under a line saying so. A "who can edit what" or "what changed" question uses its matrix or before/after frame.
    - **Answer card** at the top: the direct answer in one or two sentences, then the two or three facts that prove it, each naming its source (a note, a spec field, a file and symbol). One line flags any drift, and says so if the evidence contradicts something said earlier in the conversation.
@@ -158,8 +185,8 @@ Done when visualize rendered the page, the answer card answers the question, and
 
 Done when every endpoint, field and caller traces to the spec or the code, and the hub lists the note.
 
-### `--refresh [note | all]`
-Brings the notes in scope up to megalith `main` as it is now.
+### `--refresh [note | service | all]`
+Brings the notes in scope up to megalith `main` as it is now. A service means every note in its folder, its overview included.
 
 1. `command git -C "$M" fetch -q origin main`, then `command git -C "$M" diff --stat <each note's commit> origin/main -- <spec folders the notes cover>`.
 2. **Settle `pending`.** For each PR in a note's `pending`, run `gh pr view <n> -R megaport/megalith --json state,mergeCommit`. Merged: its change is on `main` now, so it's applied in step 3; drop it from `pending` and delete its callout. Closed unmerged: drop it and its callout. Still open: re-read its spec diff and rewrite the callout if the change moved.
