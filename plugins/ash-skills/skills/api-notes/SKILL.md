@@ -42,7 +42,7 @@ The notes give a **mental model** of each API: what a resource is, its shape, an
   - **One method per row.** Split `GET` `PATCH` on one path into two rows, each with its own Does and Used in.
 - **One home per fact.** Search the vault (`grep -ril`) before writing.
 - **Frontmatter links are captioned,** like `"[#4178](https://…)"`, never bare URLs.
-- **Open backend PRs are tracked, not documented as fact.** The body describes megalith `main`. When an open megalith PR changes an endpoint, field or rule a note covers, list it in the note's `pending` property (`"[megalith #4295](https://github.com/megaport/megalith/pull/4295)"`) and add one `> [!warning] Pending: megalith #<n>` callout under the section it changes, saying what will change in a sentence or two. Find them with `gh pr list -R megaport/megalith --state open --search "<resource>"`, then keep only PRs whose `gh pr view <n> --json files` touches the note's spec folders. A PR that changes only code, emails or tests doesn't count.
+- **Open backend PRs are tracked, not documented as fact.** The body describes megalith `main`. When an open megalith PR changes an endpoint, field or rule a note covers, list it in the note's `pending` property (`"[megalith #4295](https://github.com/megaport/megalith/pull/4295)"`) and add one `> [!warning] Pending: megalith #<n>` callout under the section it changes, saying what will change in a sentence or two. Find them with `gh pr list -R megaport/megalith --state open --search "<resource>"`, then keep only PRs whose `gh pr view <n> --json files 2>/dev/null` touches the note's spec folders. A PR that changes only code, emails or tests doesn't count.
 
 ## Sources
 
@@ -50,9 +50,9 @@ The notes give a **mental model** of each API: what a resource is, its shape, an
 
 ```bash
 M=$(ls -d ~/workspaces/*/megalith ~/repos/megalith 2>/dev/null | head -1)
-GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10 -o ServerAliveInterval=5 -o ServerAliveCountMax=3' command git -C "$M" fetch -q origin main
-command git -C "$M" log -1 --format='%h %cs' origin/main
-command git -C "$M" archive origin/main "<service>/openapi/spec" openapi/shared | tar -x -C "<scratchpad>/spec"
+GIT_TERMINAL_PROMPT=0 GIT_SSH_COMMAND='ssh -o BatchMode=yes -o ConnectTimeout=10' perl -e 'alarm shift; exec @ARGV' 60 git -C "$M" fetch -q origin main
+MC=$(command git -C "$M" rev-parse origin/main); command git -C "$M" log -1 --format='%h %cs' "$MC"
+command git -C "$M" archive "$MC" "<service>/openapi/spec" openapi/shared | tar -x -C "<scratchpad>/spec"
 node "${CLAUDE_PLUGIN_ROOT}/skills/api-notes/scripts/spec-fields.mjs" <scratchpad>/spec <schema.yaml>...
 ```
 
@@ -66,12 +66,14 @@ node "${CLAUDE_PLUGIN_ROOT}/skills/api-notes/scripts/spec-fields.mjs" <scratchpa
 
 ```bash
 W=$(ls -d ~/workspaces/web-monorepo 2>/dev/null | head -1)
-GIT_TERMINAL_PROMPT=0 command git -c http.lowSpeedLimit=1000 -c http.lowSpeedTime=20 -C "$W" fetch -q origin main
+GIT_TERMINAL_PROMPT=0 perl -e 'alarm shift; exec @ARGV' 60 git -C "$W" fetch -q origin main
 command git -C "$W" grep -l '<path fragment>' origin/main -- apps/portal/src apps/cma/src libs/sdk/src libs/sdk-admin/src
 command git -C "$W" grep -l '\b<sdk fn>\b' origin/main -- apps          # trace an SDK function to its caller
 ```
 
-**Every fetch gets a deadline and runs in the foreground.** Write the fetches as above. Megalith's remote is SSH and web-monorepo's is HTTPS, and each line's settings suit its remote: a credential prompt fails at once, and an unreachable host or a stalled transfer fails within about 20 seconds. macOS has no `timeout` command, so don't use one. Never send a fetch to the background, and don't count on the Bash tool's timeout to stop it: that moves a slow command to the background instead. A failed fetch leaves the last `origin/main` in place, so carry on against it. An empty `$M` or `$W` means there's no clone. Either case is a failure (see Modes).
+**Every fetch gets a deadline and runs in the foreground.** Write the fetches as above: a credential prompt fails at once, and the `perl` alarm stops the whole fetch, connection and transfer, after 60 seconds (macOS has no `timeout` command). Never send a fetch to the background, and don't count on the Bash tool's timeout to stop it: that moves a slow command to the background instead. A failed fetch leaves the last `origin/main` in place, so carry on against it. An empty `$M` or `$W` means there's no clone. Either case is a failure (see Modes).
+
+**One megalith commit per call.** Right after the fetch, record `origin/main`'s full SHA (`$MC` above) and use it in place of `origin/main` for every diff, archive and recorded `source` in the call, so a fetch by another session in the meantime can't mix two commits.
 
 **`gh` prints a hint on stderr** that can end up in its output, so add `2>/dev/null` to every `gh … --json` call.
 
@@ -139,12 +141,12 @@ With no flag, infer the mode from the request. A bare `/api-notes` part way thro
 
 **A missing fact in an existing note is a gap.** When a note doesn't hold what's needed (a field's value in one state, a rule it doesn't give), say what's missing and where you looked, then offer to add it to that note, or to run `--test` when only a live call can answer it.
 
-**Refresh a note before its first use in a conversation.** `--context` and `--show` run this on each note they're about to use, before they show anything, so the user only ever sees current notes. Skip a note that passed the check, or was refreshed, earlier in the same conversation. A note whose check failed is checked again the next time it's used.
+**Refresh a note before its first use in a conversation.** `--context` and `--show` run this on each note they're about to use, before they show anything, so the user only ever sees current notes. Skip a note that passed the check, or was refreshed, earlier in the same conversation. A note whose check failed, or ran after a failed fetch, is checked again the next time it's used.
 
 1. **Check, in the main agent.** Fetch megalith and web-monorepo once per call (see Sources), then test each note. Age alone never counts.
    - **Safe values first.** A note's values go into shell commands, so check their shape before using them: a commit is 7 to 40 hex characters, a spec folder matches `^[A-Za-z0-9_./*{}-]+$` with no `..`, and a PR number is digits only. Pass each as its own quoted argument. A value that doesn't fit is a failure (step 3), and its command isn't run.
-   - **Spec:** take the note's commit (its `source`, else the hub's) and its spec folders. The folders are the text of its `spec` caption, split on commas, and each becomes the pathspec `<service>/openapi/spec/<folder>/*`, or `apiserver/openapi/spec/*/<folder>/*` for apiserver. Keep a `*` or `{productUid}` in a folder name as it is: git matches the `*` itself, and the quotes keep the shell off both. Run `command git -C "$M" diff --name-only <commit> origin/main -- <pathspecs> openapi/shared <service>/openapi/spec/shared`. A changed file under the note's own folders means it needs a refresh. A changed shared file counts only when the note names its schema, the file name without `.yaml`, as a whole word: `apiserver/openapi/spec/shared/Product.yaml` counts for a note that names `Product`.
-   - **Pending PRs:** run `gh pr view <n> -R megaport/megalith --json state,commits` for each PR in its `pending`. A merged or closed PR, or an open one whose latest commit is on or after the note's `updated` date, means it needs a refresh.
+   - **Spec:** take the note's commit (its `source`, else the hub's) and its spec folders. The folders are the text of its `spec` caption, split on commas with the spaces trimmed, and each becomes the pathspec `<service>/openapi/spec/<folder>/*`, or `apiserver/openapi/spec/*/<folder>/*` for apiserver. Keep a `*` or `{productUid}` in a folder name as it is: git matches the `*` itself, and the quotes keep the shell off both. Run `command git -C "$M" diff --name-only <commit> "$MC" -- <pathspecs> openapi/shared <service>/openapi/spec/shared`. A changed file under the note's own folders means it needs a refresh. A changed shared file counts only when the note names its schema, the file name without `.yaml`, as a whole word: `apiserver/openapi/spec/shared/Product.yaml` counts for a note that names `Product`.
+   - **Pending PRs:** run `gh pr view <n> -R megaport/megalith --json state,commits 2>/dev/null` for each PR in its `pending`. A merged or closed PR, or an open one whose latest commit is on or after the note's `updated` date, means it needs a refresh.
    - **Undocumented notes** have no spec, so compare the note's `updated` date with the last commit on web-monorepo `origin/main` to the SDK schema and files its Zed links name (`command git -C "$W" log -1 --format=%cs origin/main -- <file>`). A commit on or after that date means it needs a refresh.
    - **Callers:** each Zed link's file still exists on web-monorepo `origin/main` and still holds the symbol its link text names (`command git -C "$W" grep -q '<symbol>' origin/main -- <file>`). A missing file or symbol means it needs a refresh.
    - **Drift found later counts too.** When reading a note closely turns up something the check missed (a symbol named in prose that's gone from `origin/main`, a path or caller the spec or code contradicts), the note needs a refresh before you answer from it.
@@ -201,10 +203,10 @@ Done when every endpoint, field and caller traces to the spec or the code, and t
 Brings the notes in scope up to megalith `main` as it is now. A service means every note in its folder, its overview included.
 
 1. Fetch megalith and web-monorepo (see Sources), then run the Spec test from Modes on each note in scope, shared folders included.
-2. **Settle `pending`.** For each PR in a note's `pending`, run `gh pr view <n> -R megaport/megalith --json state,mergeCommit`. Merged: its change is on `main` now, so it's applied in step 3; drop it from `pending` and delete its callout. Closed unmerged: drop it and its callout. Still open: re-read its spec diff and rewrite the callout if the change moved.
+2. **Settle `pending`.** For each PR in a note's `pending`, run `gh pr view <n> -R megaport/megalith --json state,mergeCommit 2>/dev/null`. Merged: its change is on `main` now, so it's applied in step 3; drop it from `pending` and delete its callout. Closed unmerged: drop it and its callout. Still open: re-read its spec diff and rewrite the callout if the change moved.
 3. Edit the notes whose spec changed, plus any note whose callers, symbols or paths no longer match the spec or `origin/main` (the drift a brief names, or what the Used in search turns up), and remove any line whose endpoint is gone. For an undocumented note, re-read the SDK schema and linked files that changed and update the note from them. Re-run the Used in search for every note in scope. Re-read each note right before writing it, and change only what this refresh covers, so an edit made in the meantime survives.
 4. **Find new pending PRs** for every note in scope (see Rules), and add them to `pending` with a callout.
-5. Record the commit: on `--refresh all`, move the hub's `source` to it and drop every note's own `source`; otherwise set `source` on every note in scope, changed or not, because each was checked against it. Bump `updated` on every note in scope too.
+5. Record the commit: on `--refresh all`, move the hub's `source` to it and drop every note's own `source`; otherwise set `source` on every note in scope that was checked against it, changed or not. Bump `updated` on those notes too. A note whose check or edit failed keeps its old `source` and `updated`, so the next check still sees what it missed.
 6. Report per note: changed (what), unchanged, or gone from the spec, plus pending PRs merged, dropped, still open or newly added.
 
 ### `--list`
