@@ -94,6 +94,7 @@ At every stage, record what a later reader would otherwise have to re-derive or 
 | An issue is answered or fixed | ✅ Resolved, with how in Notes (PR, `A` id, ticket, or won't fix and why). A call we made is also a Decided Assumptions row, which Notes cites |
 | A domain fact turns out to hold beyond this ticket | Offer a `30 - Knowledge` note for it, add it to `resources`, and keep only the ticket-specific part here |
 | A term comes up that I'd have to look up, or one word turns out to mean two things | A Glossary row. If a word was misused, fix it in every row that used it, and recheck any assumption built on the wrong meaning |
+| An API call is run to answer an issue, an assumption or a manual check | Record it in the feature's API testing evidence note the way `api-notes --test` says, even when nobody asked for `--test`. A re-run updates that section in place, with the date and time it ran. The row links the section and keeps only what the result means for the ticket, never the calls, statuses or trace IDs |
 | The UI itself is the evidence (a label, a layout, a state) | Save a screenshot to Attachments and embed it in the row or section it supports. When nothing cites it any more, delete the embed and the file |
 | A new doc or source is read | Add it to `resources` |
 | A call changes what a shared diagram or mock-up shows, or settles it | Offer `--diagrams refresh` or `--diagrams settle`. The Assumptions row holds the decision; the diagram only shows the result |
