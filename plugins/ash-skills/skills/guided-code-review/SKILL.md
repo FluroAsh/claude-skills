@@ -106,7 +106,7 @@ Base every statement on the diff, the PR body, the ticket, a run or a doc, and k
 
 ### The page
 
-A page can show what plain text can't, so use a picture wherever a reviewer would otherwise have to read a paragraph to work it out, and none for decoration. A PR that changes a flow always gets one: a function's or page's control flow, the order of requests, a user's path through pages, or a state and its guards. Draw how it ran before and how it runs now, and mark the steps the PR adds, changes or removes. Order the page by what I do with it: decide, ask, post, then check the working. A heading states its section's point ("The text now stops at 3,000 characters", not "Summary"). Leave out a section that doesn't apply.
+A page can show what plain text can't, so use a picture wherever a reviewer would otherwise have to read a paragraph to work it out, and none for decoration. A PR that changes a flow always gets one: a function's or page's control flow, the order of requests, a user's path through pages, or a state and its guards. Draw how it ran before and how it runs now, and mark the steps the PR adds, changes or removes. Draw each flow once: when The fix already shows the whole flow, How it works refers to that drawing instead of drawing it again. Order the page by what I do with it: decide, ask, post, then check the working. A heading states its section's point ("The text now stops at 3,000 characters", not "Summary"). Leave out a section that doesn't apply.
 
 | Section | Answers | What goes in it | Example |
 |---|---|---|---|
@@ -132,7 +132,7 @@ Page rules:
 - The tally matches the cards, nits and notes on the page, and the claims count matches its rows.
 - Each finding still says why it happens, with every number, link and caveat it had before trimming.
 - Each thing has one name, and no term appears before its few-word explanation.
-- Every flow the diff adds to, reorders or cuts short has a drawing, with the PR's steps marked. If a paragraph walks through steps in order, draw them instead.
+- Every flow the diff changes has a drawing, with the PR's steps marked: added, reordered or removed steps, and changed guards and branches. If a paragraph walks through steps in order, draw them instead.
 - Nothing is on the page only because it was gathered.
 
 ### In T3 Code: show it in the thread
@@ -143,7 +143,7 @@ First find out whether the thread is full-access: send a one-image test page to 
 
 | | Full-access thread | Any other thread |
 |---|---|---|
-| The page | Write it to a file in the scratchpad and pass `path` to both tools, so you never retype it and the 512,000-character inline limit doesn't apply | Pass it inline as `html`: `path` is refused too |
+| The page | Write it to a file in the scratchpad and pass `path` to both tools, so you never retype it and the 512,000-character inline limit doesn't apply | Pass it inline as `html`: `path` is refused too. If the page passes the 512,000-character limit, trim the How it works drawings to the steps the PR changes |
 | Screenshots | Crop each to the part that changed, save it as its own file at full resolution, and put it in the page by absolute path, as in the example | Tile them into one or two PNGs with headless Chrome and put those in the reply as markdown images with absolute paths. Say on the page that the captures are under it |
 | The reply | The file links below, and nothing the page already says | Those images and the file links below |
 

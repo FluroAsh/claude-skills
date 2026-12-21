@@ -19,7 +19,7 @@ The reviews:
 | [`page-base.html`](page-base.html) | Tokens, hero, tally, section pattern | Outside T3, as the starting point for the Artifact page |
 | [`header-pipeline.html`](header-pipeline.html) | Header with a runs timeline | The proof is failing runs or an incident over time |
 | [`header-ui.html`](header-ui.html) | Header with a before/after drawing | A visible UI change |
-| [`change-chart-flow-diff.html`](change-chart-flow-diff.html) | A chart, a flow and a short diff | Limits or sizes changed, or any change to a flow |
+| [`change-chart-flow-diff.html`](change-chart-flow-diff.html) | A chart, a flow and a short diff | Limits or sizes changed, or any change to a flow. Its flow shows only the new path, because that PR added it. For a flow that changed, put the old one beside it, as `chat-page.html` sets its before and after drawings side by side |
 | [`claims-checked.html`](claims-checked.html) | A condensed diff and the claims checked | The PR description states causes, sizes or "same as X" |
 | [`findings.html`](findings.html) | AC cards and finding cards | Always. Shows should-fix with an Ask:, notes, and runs folded away |
 | [`approval.html`](approval.html) | Approval comment with a Copy button | Nothing blocks |
