@@ -27,7 +27,8 @@ This is read-only. Leave the PR alone: no comments, reviews, labels or pushes. I
 | Reference | Link to |
 |---|---|
 | Ticket key, PR number, commit SHA | its Jira, PR or `…/commit/<sha>` URL, including ones mentioned in passing |
-| `file` or `file:line` | `…/blob/<head sha>/<path>#L<a>-L<b>`, pinned to the head SHA so lines don't drift |
+| `file:line` the diff shows | the PR's Files changed anchor: `…/pull/<N>/files#diff-<sha256 of the path>R<a>-R<b>` (`L` for a removed line). Compute the hash with `printf %s <path> \| shasum -a 256`. In T3 it opens the PR view at those lines |
+| Any other `file` or `file:line` | `…/blob/<head sha>/<path>#L<a>-L<b>`, pinned to the head SHA so lines don't drift. That includes a line in a changed file that sits outside the changed blocks |
 | Check, job or run | its URL from `gh pr checks` or `gh run list` |
 | Workflow | its file at the head SHA, and its runs page (`…/actions/workflows/<file>`) |
 | A count of runs ("six runs failed") | the runs themselves, plus the workflow's runs page filtered to them (`?query=is%3Afailure+event%3Apush`) |
@@ -150,7 +151,7 @@ First find out whether the thread is full-access: send a one-image test page to 
 Don't embed screenshots as base64 in an inline page. A size that's safe to type comes out blurry, and one mistyped character breaks the image. When the thread isn't full-access, say so once in the reply: switching it to full access gives a sharper page.
 
 - **Comments to post.** Each block is a `<pre>` with `user-select: all`, so one click selects the whole comment. Don't rely on a script for copying.
-- **File links.** A link clicked on the page opens in the system browser, and T3's file viewer can't be reached from it, so keep the page's `file:line` links on GitHub at the head SHA. In the reply, give the file and line behind each 🔴 and 🟠 finding, and any line a nit points at, as a markdown link to the absolute path in the local checkout, with the line after a colon: `[useDiagramHostedPorts.ts:90](/Users/me/repo/apps/portal/src/composables/useDiagramHostedPorts.ts:90)`. T3 opens those in its file viewer. The checkout stays where it is (never check out the PR branch), so when it isn't at the head SHA, say which commit it's at and that the line numbers may be off.
+- **File links.** T3 hands a link clicked on the page to its chat link handler. A PR Files changed anchor (see Link everything) opens T3's PR view at the file and lines, as long as Settings › Integrations › "Open pull requests in T3 Code" is on, which is the default. Any other link opens in a browser: the page passes only `http(s)` links to T3, and no link from it reaches the file viewer. So in the reply, give each line the page links outside the diff (a 🔴 or 🟠 finding, or a line a nit points at) as a markdown link to the absolute path in the local checkout, with the line after a colon: `[useDiagramHostedPorts.ts:90](/Users/me/repo/apps/portal/src/composables/useDiagramHostedPorts.ts:90)`. T3 opens those in its file viewer. The checkout stays where it is (never check out the PR branch), so when it isn't at the head SHA, say which commit it's at and that the line numbers may be off.
 - **The reply** under the page holds only what the page couldn't, as in the table above. No summary.
 
 ### Anywhere else: publish an Artifact
