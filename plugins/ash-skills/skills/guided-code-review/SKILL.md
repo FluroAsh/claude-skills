@@ -27,7 +27,7 @@ This is read-only. Leave the PR alone: no comments, reviews, labels or pushes. I
 | Reference | Link to |
 |---|---|
 | Ticket key, PR number, commit SHA | its Jira, PR or `…/commit/<sha>` URL, including ones mentioned in passing |
-| `file:line` the diff shows | the PR's Files changed anchor: `…/pull/<N>/files#diff-<sha256 of the path>R<a>-R<b>` (`L` for a removed line). Compute the hash with `printf %s <path> \| shasum -a 256`. In T3 it opens the PR view at those lines |
+| `file:line` the diff shows | the PR's Files changed anchor: `…/pull/<N>/files#diff-<sha256 of the path>R<a>-R<b>` (`L` for a removed line). Hash the path as data, quoted, never expanded by the shell: `printf '%s' "$path" \| shasum -a 256`. In T3 it opens the PR view at those lines |
 | Any other `file` or `file:line` | `…/blob/<head sha>/<path>#L<a>-L<b>`, pinned to the head SHA so lines don't drift. That includes a line in a changed file that sits outside the changed blocks |
 | Check, job or run | its URL from `gh pr checks` or `gh run list` |
 | Workflow | its file at the head SHA, and its runs page (`…/actions/workflows/<file>`) |
@@ -131,6 +131,7 @@ Page rules:
 ### Check before showing
 
 - The tally matches the cards, nits and notes on the page, and the claims count matches its rows.
+- The PR's `headRefOid` is still the head the page was built from. PR diff anchors open the PR's current diff, so if the author pushed since, gather again and rebuild the page.
 - Each finding still says why it happens, with every number, link and caveat it had before trimming.
 - Each thing has one name, and no term appears before its few-word explanation.
 - Every flow the diff changes has a drawing, with the PR's steps marked: added, reordered or removed steps, and changed guards and branches. If a paragraph walks through steps in order, draw them instead.
