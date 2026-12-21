@@ -106,15 +106,15 @@ Base every statement on the diff, the PR body, the ticket, a run or a doc, and k
 
 ### The page
 
-A page can show what plain text can't, so use a picture wherever a reviewer would otherwise have to read a paragraph to work it out, and none for decoration. Order the page by what I do with it: decide, ask, post, then check the working. A heading states its section's point ("The text now stops at 3,000 characters", not "Summary"). Leave out a section that doesn't apply.
+A page can show what plain text can't, so use a picture wherever a reviewer would otherwise have to read a paragraph to work it out, and none for decoration. A PR that changes a flow always gets one: a function's or page's control flow, the order of requests, a user's path through pages, or a state and its guards. Draw how it ran before and how it runs now, and mark the steps the PR adds, changes or removes. Order the page by what I do with it: decide, ask, post, then check the working. A heading states its section's point ("The text now stops at 3,000 characters", not "Summary"). Leave out a section that doesn't apply.
 
 | Section | Answers | What goes in it | Example |
 |---|---|---|---|
 | Header | Can I approve? | Verdict, a lede of two or three sentences, the severity tally, and a row of link chips: the PR and its author, the ticket with its title, the diff size, CI, the head commit | [pipeline](examples/header-pipeline.html) · [UI](examples/header-ui.html) |
-| The fix | What changed, at a glance? | One picture: for a UI change, the component before and after, drawn from the diff; for a pipeline fix, the runs as a timeline. Under it the PR's own screenshots, cropped to the part that changed, each with a caption, and a line on what no capture shows | [chat page](examples/chat-page.html) |
-| Findings | What do I ask for? | One line of the ticket's requirements or ACs with their status. Then a card per 🔴 and 🟠 finding: severity and axis, location, a heading that states the problem, its cause, a drawing when it saves a paragraph, how to reproduce it when it wasn't run, and an **Ask:** box. 🟡 nits share one card. 🔵 notes go in a collapsed `<details>`, and that is where how the change ships goes when it matters. A clean axis gets one line | [findings](examples/findings.html) |
+| The fix | What changed, at a glance? | One picture: for a UI change, the component before and after, drawn from the diff; for a change to a flow, the flow before and after; for a pipeline fix, the runs as a timeline. Under it the PR's own screenshots, cropped to the part that changed, each with a caption, and a line on what no capture shows | [chat page](examples/chat-page.html) |
+| Findings | What do I ask for? | One line of the ticket's requirements or ACs with their status. Then a card per 🔴 and 🟠 finding: severity and axis, location, a heading that states the problem, its cause, a drawing when it saves a paragraph (always for a finding about a path, such as a dead end or a skipped step), how to reproduce it when it wasn't run, and an **Ask:** box. 🟡 nits share one card. 🔵 notes go in a collapsed `<details>`, and that is where how the change ships goes when it matters. A clean axis gets one line | [findings](examples/findings.html) |
 | Comments to post | What do I post? | The approval comment when nothing is 🔴, then one optional comment per 🟠 finding, each in its own block as GitHub markdown, ready to paste | [approval](examples/approval.html) |
-| How it works | Is the change right? | Numbered steps, each a sentence or two and, where code says it best, a condensed diff under a file header that links to the lines. A chart for limits or sizes, a flow for new control flow. Then the Claims checked table, collapsed, with its count in the summary ("11 hold, 1 not checked") | [chart, flow, diff](examples/change-chart-flow-diff.html) · [claims](examples/claims-checked.html) |
+| How it works | Is the change right? | Numbered steps, each a sentence or two and, where code says it best, a condensed diff under a file header that links to the lines. A chart for limits or sizes. A flow for each step that changes control flow, a sequence when the order of requests matters, and a state drawing for a new state or guard, with what the PR adds marked. Then the Claims checked table, collapsed, with its count in the summary ("11 hold, 1 not checked") | [chart, flow, diff](examples/change-chart-flow-diff.html) · [claims](examples/claims-checked.html) |
 | Reference | Where next? | `Link \| What it is` for what isn't linked above (earlier PRs, the epic, linked tickets, bot reviews, Confluence pages), a collapsed Terms table of 3–6 rows for an unfamiliar area, and the not-checked line | [chat page](examples/chat-page.html) |
 
 Page rules:
@@ -123,6 +123,7 @@ Page rules:
 - Never put two wide tables side by side. Text columns must wrap.
 - A diff marks added and removed lines with `+` and `-` as well as colour, and wraps long lines.
 - Anything collapsed is a `<details>`, so it opens without a script.
+- Draw in HTML and CSS or inline SVG, so a drawing follows the theme and reads without a script. Not Mermaid or ASCII art.
 - Label every drawing or figure that isn't a capture or a measured run: "A drawing based on the diff", "Figures marked 'about' come from the ticket".
 - PR screenshots are evidence of what the author saw. Caption each with the page and the state it shows.
 
@@ -131,6 +132,7 @@ Page rules:
 - The tally matches the cards, nits and notes on the page, and the claims count matches its rows.
 - Each finding still says why it happens, with every number, link and caveat it had before trimming.
 - Each thing has one name, and no term appears before its few-word explanation.
+- Every flow the diff adds to, reorders or cuts short has a drawing, with the PR's steps marked. If a paragraph walks through steps in order, draw them instead.
 - Nothing is on the page only because it was gathered.
 
 ### In T3 Code: show it in the thread
