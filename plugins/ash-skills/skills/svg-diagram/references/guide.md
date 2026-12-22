@@ -17,10 +17,12 @@ Point a collection's `OUT_DIR` at the vault's attachments folder, so a note embe
 
 ## Add a diagram
 
-1. Copy the closest definition (yours, or one in `diagrams/examples/`) to `<diagrams>/<collection>/<name>.py` and set `NAME = "<name>.svg"`.
+1. Find the form with `style-guide.md`, then create `<diagrams>/<collection>/<name>.py` and set `NAME = "<name>.svg"`. The files in `diagrams/examples/` show the API.
 2. Write `LABEL`: the full text alternative, saying what connects to what. It becomes the
    `aria-label` and `<title>`.
-3. Place things with `box`, `edge`, `label`, `frame`, `text` and `legend`. Colour by meaning:
+3. Place things with `box`, `edge`, `label`, `frame`, `text` and `legend`, or pass any SVG markup to `d.add()` for shapes they don't cover. Use the palette variables in your own markup. Colour by meaning (table below).
+
+   `icon("<set>/<name>", x, y, size, colour)` inlines `<diagrams>/icons/<set>/<name>.svg`, so the finished SVG stays self-contained. `colour` is a palette name. Pass `weight` (line thickness in px) for a line icon drawn larger than about 32px, or its lines come out heavy. When to use one is in `style-guide.md`.
 
    | Class | Meaning |
    |---|---|
@@ -35,7 +37,7 @@ Point a collection's `OUT_DIR` at the vault's attachments folder, so a note embe
    Modifiers: `dashed`, `surface`, `strong`, `ghost` (a `<g>`), `solid` (frames). Don't name a
    class after a Tailwind utility (`outline`, `border`, `hidden`…): Tailwind's browser build styles
    any such class it finds in the page.
-4. Give the diagram its own legend when colour carries meaning.
+4. Label colours in place. Add a legend for a colour you can't label there.
 
 ## Small multiples
 

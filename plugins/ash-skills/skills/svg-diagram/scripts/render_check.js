@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 // Render SVG diagrams in headless Chromium (dark by default, light too with --light), screenshot each, and report problems:
-//   VIEWBOX   text that runs outside the viewBox
+//   VIEWBOX   text or an icon that runs outside the viewBox
 //   OVERFLOW  text that spills out of the smallest box, label pill or note that contains its centre
 //   OVERLAP   two text runs whose boxes intersect
 //   CONTRAST  text below 4.5:1 against the fill behind it (in each theme rendered)
@@ -86,12 +86,18 @@ function inspect(scheme) {
   const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p); return (x + 0.05) / (y + 0.05) }
   const pageBg = parse(getComputedStyle(document.body).backgroundColor)
   const filled = [...svg.querySelectorAll('rect, circle, ellipse, polygon')].filter(r => {
+    if (r.closest('svg') !== svg) return false // an icon's own shapes, in the icon's coordinates
     const f = getComputedStyle(r).fill
     return f && f !== 'none' && !f.startsWith('url') && parse(f).length >= 3 && r.getAttribute('class') !== 'chip'
   }).map(r => ({ el: r, b: r.getBBox(), cls: r.getAttribute('class') || '' }))
   const inside = (b, r) => b.x + b.width / 2 > r.x && b.x + b.width / 2 < r.x + r.width && b.y + b.height / 2 > r.y && b.y + b.height / 2 < r.y + r.height
   const texts = [...svg.querySelectorAll('text')]
   const boxes = texts.map(t => t.getBBox())
+  const icons = [...svg.querySelectorAll('svg.icon')].map(i => {
+    const [x, y, width, height] = ['x', 'y', 'width', 'height'].map(k => i[k].baseVal.value)
+    if (x < vb.x || y < vb.y || x + width > vb.x + vb.width || y + height > vb.y + vb.height) out.push(`VIEWBOX: icon at ${x},${y}`)
+    return { x, y, width, height }
+  })
   texts.forEach((t, i) => {
     const b = boxes[i]
     const name = `"${t.textContent.slice(0, 60)}"`
@@ -103,6 +109,11 @@ function inspect(scheme) {
       const r = tight.b
       if (b.x < r.x + 3 || b.x + b.width > r.x + r.width - 3 || b.y < r.y + 1 || b.y + b.height > r.y + r.height - 1)
         out.push(`OVERFLOW: ${name} text [${b.x.toFixed(0)}..${(b.x + b.width).toFixed(0)}] box [${r.x}..${r.x + r.width}]`)
+    }
+    for (const o of icons) {
+      const ix = Math.min(b.x + b.width, o.x + o.width) - Math.max(b.x, o.x)
+      const iy = Math.min(b.y + b.height, o.y + o.height) - Math.max(b.y, o.y)
+      if (ix > 1 && iy > 3) out.push(`OVERLAP: ${name} and the icon at ${o.x},${o.y}`)
     }
     // Contrast against the smallest filled shape behind the text (or the page).
     const behind = holders.length ? parse(getComputedStyle(holders[0].el).fill) : pageBg

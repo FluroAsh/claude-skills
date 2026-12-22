@@ -22,6 +22,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
+import svglib  # noqa: E402
 
 
 def load(path):
@@ -50,6 +51,7 @@ def main():
     root = Path(args.diagrams or os.environ.get("DIAGRAMS_DIR") or HERE / "diagrams").expanduser()
     if not root.is_dir():
         sys.exit(f"No diagrams folder at {root}")
+    svglib.ICONS = root / "icons"
     picked = [(c, f) for c, f in definitions(root)
               if not args.names or any(n == c.name or n in f.stem for n in args.names)]
     if not picked:

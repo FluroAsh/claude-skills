@@ -24,6 +24,7 @@ Class names must not match a Tailwind utility (outline, border, ring, shadow, hi
 HTML artefacts load Tailwind's browser build, which generates page-wide rules for any utility class
 it finds in the DOM, inline SVG included.
 """
+import re
 import sys
 import textwrap
 import xml.etree.ElementTree as ET
@@ -214,6 +215,37 @@ def edge(d, cls=""):
         d = path(d)
     c = ("edge " + _cls(cls)).strip()
     return f'<path class="{c}" d="{d}"/>'
+
+
+ICONS = None  # <diagrams>/icons, set by build.py
+
+
+def icon(name, x, y, size=24, colour="fg", weight=None):
+    """A real icon, inlined from <diagrams>/icons/<name>.svg with its top-left at x, y.
+
+    colour is a palette name (fg, muted, or a semantic class) and replaces the file's currentColor.
+    weight is the line thickness in px, for a line icon drawn large.
+    """
+    src = Path(ICONS or "icons") / f"{name}.svg"
+    if not src.is_file():
+        raise FileNotFoundError(f"No icon at {src}. List what there is with: find -L {src.parent} -name '*.svg'")
+    s = re.sub(r"<\?xml.*?\?>|<!DOCTYPE[^>]*>|<!--.*?-->|<title>.*?</title>", "", src.read_text(encoding="utf-8"), flags=re.S)
+    root, body = re.search(r"<svg\b([^>]*)>(.*)</svg>", s, re.S).groups()
+    attrs = dict(re.findall(r'([\w:-]+)="([^"]*)"', root))
+    attrs.setdefault("viewBox", f'0 0 {attrs.get("width", 24)} {attrs.get("height", 24)}')
+    keep = "".join(f' {k}="{v}"' for k, v in attrs.items()
+                   if k == "viewBox" or k == "fill" or k.startswith("stroke"))
+    if weight:
+        scale = float(attrs["viewBox"].split()[2]) / size
+        keep = re.sub(r' stroke-width="[^"]*"', "", keep) + f' stroke-width="{weight * scale:g}"'
+    # ids are page-wide, so the same icon twice (or two exports) would share a clip path or gradient.
+    ns = re.sub(r"\W", "-", f"{name}-{x:g}-{y:g}-")
+    body = re.sub(r'(\bid="|url\(#|href="#)', lambda m: m[1] + ns, body.replace("xlink:href", "href"))
+    if "<style" in body:  # its rules are page-wide too, so rename the classes they use
+        for c in {c for v in re.findall(r'\bclass="([^"]*)"', body) for c in v.split()}:
+            body = re.sub(rf"(?<![\w-]){re.escape(c)}(?![\w-])", ns + c, body)
+    return (f'<svg class="icon" x="{x:g}" y="{y:g}" width="{size:g}" height="{size:g}"{keep} '
+            f'style="color:var(--{ALIASES.get(colour, colour)})">{body.strip()}</svg>')
 
 
 def label(x, y, s, w=None, cls="t-sm"):
