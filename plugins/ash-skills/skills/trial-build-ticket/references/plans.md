@@ -5,13 +5,28 @@ There are two shapes. Use the headings exactly as written here, in this order. W
 | Section | Short plan (M) | Full plan (L) | What it holds |
 | --- | --- | --- | --- |
 | Outcome | ✅ | ✅ | What's true for the user once it ships, in 1–3 sentences. Never the implementation |
-| Today | | ✅ | Current behaviour, with sources. Add an SVG from `svg-diagram` when the flow has more than two branches |
+| Today | | ✅ | Current behaviour, with sources |
 | What's already true | | ✅ | A `Fact \| Source` table of what the plan relies on. Each row is checked, and environment facts are dated |
 | Build phases | | ✅ | A `Phase \| Contains \| Covers` table. Order: foundation first, then the core change, then entry points, then integration tests and linked tickets |
 | Commits | ✅ | ✅ | One `###` heading per commit, in the repo's commit format. Under each, the files, then bullets on what changes and why |
 | Tests | ✅ | ✅ | A `Spec \| Cases` table, one row per spec file |
 | Checking it by hand | ✅ | ✅ | A numbered list: where to go, what to do, what you should see. For anything a shared refactor touches, compare `main` and the branch |
 | For your review | | ✅ | Numbered open questions, each with a recommendation and its source. Write "None" if there are none |
+
+## Diagrams
+
+Both shapes use Mermaid code blocks, placed under the text they explain: the Outcome, Today or a commit. Don't add a heading for one.
+
+- **Draw one when** the reader would otherwise have to hold the flow in their head: a rule with more than two outcomes, data that passes through several places, calls between the user, the frontend and an API, or a status that changes over time.
+- **Skip it** for a straight line of steps, a single condition, or anything a table already shows. A plan with nothing like this has no diagram.
+- **Pick the type by the question:** `flowchart` for rules and data paths, `sequenceDiagram` for calls in order, `stateDiagram-v2` for statuses.
+- **Keep it small:** about ten nodes, labelled in the user's terms, with an endpoint or status where it matters. Split a bigger one, one diagram per question.
+- **Don't repeat it in prose.** Cut the sentences the diagram replaces, and keep sources in the text.
+- **Render it before the Implement gate** (`npx -y @mermaid-js/mermaid-cli@12.2.0 -i <file>.mmd -o <file>.png`) and look at the result. Keep the version pinned, so a new release never runs unreviewed. A syntax error shows up as an error box in the plan.
+
+This is for plans in `.ai/` only. Vault notes use SVGs from `svg-diagram`.
+
+## What to leave out
 
 Neither shape includes assumptions (link them by their vault id), history, a changelog, file lists for their own sake, or anything the ticket already says.
 
@@ -59,7 +74,7 @@ Neither shape includes assumptions (link them by their vault id), history, a cha
 
 <How it behaves now at each entry point, and where it falls short. Each claim has a source.>
 
-![<what the diagram shows>](<path to the SVG>)
+<A Mermaid diagram, when the flow branches. See Diagrams above.>
 
 ## What's already true
 
