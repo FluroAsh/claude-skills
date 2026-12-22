@@ -1,6 +1,6 @@
 # Examples
 
-Worked sections from two real reviews, and one whole page from a third, kept as references for shape, density and tone. They're guides, not templates: borrow how a section is built and how much it says, then write the picture, headings and words for the PR in front of you. Copying one wholesale gives the wrong picture for a different PR.
+Worked sections from two real reviews, one whole page from a third, and one invented flow, kept as references for shape, density and tone. They're guides, not templates: borrow how a section is built and how much it says, then write the picture, headings and words for the PR in front of you. Copying one wholesale gives the wrong picture for a different PR.
 
 The reviews:
 
@@ -19,7 +19,8 @@ The reviews:
 | [`page-base.html`](page-base.html) | Tokens, hero, tally, section pattern | Outside T3, as the starting point for the Artifact page |
 | [`header-pipeline.html`](header-pipeline.html) | Header with a runs timeline | The proof is failing runs or an incident over time |
 | [`header-ui.html`](header-ui.html) | Header with a before/after drawing | A visible UI change |
-| [`change-chart-flow-diff.html`](change-chart-flow-diff.html) | A chart, a flow and a short diff | Limits or sizes changed, or any change to a flow. Its flow shows only the new path, because that PR added it. For a flow that changed, put the old one beside it, as `chat-page.html` sets its before and after drawings side by side |
+| [`change-chart-flow-diff.html`](change-chart-flow-diff.html) | A chart, a flow and a short diff | Limits or sizes changed, or a flow that is new in the PR. For a flow that changed, use `flow-before-after.html` |
+| [`flow-before-after.html`](flow-before-after.html) | Before and after flows with branches, and a path that goes wrong | Any change to a flow, and a finding about a path |
 | [`claims-checked.html`](claims-checked.html) | A condensed diff and the claims checked | The PR description states causes, sizes or "same as X" |
 | [`findings.html`](findings.html) | AC cards and finding cards | Always. Shows should-fix with an Ask:, notes, and runs folded away |
 | [`approval.html`](approval.html) | Approval comment with a Copy button | Nothing blocks |

@@ -115,7 +115,7 @@ A page can show what plain text can't, so use a picture wherever a reviewer woul
 | The fix | What changed, at a glance? | One picture: for a UI change, the component before and after, drawn from the diff; for a change to a flow, the flow before and after; for a pipeline fix, the runs as a timeline. Under it the PR's own screenshots, cropped to the part that changed, each with a caption, and a line on what no capture shows | [chat page](examples/chat-page.html) |
 | Findings | What do I ask for? | One line of the ticket's requirements or ACs with their status. Then a card per 🔴 and 🟠 finding: severity and axis, location, a heading that states the problem, its cause, a drawing when it saves a paragraph (always for a finding about a path, such as a dead end or a skipped step), how to reproduce it when it wasn't run, and an **Ask:** box. 🟡 nits share one card. 🔵 notes go in a collapsed `<details>`, and that is where how the change ships goes when it matters. A clean axis gets one line | [findings](examples/findings.html) |
 | Comments to post | What do I post? | The approval comment when nothing is 🔴, then one optional comment per 🟠 finding, each in its own block as GitHub markdown, ready to paste | [approval](examples/approval.html) |
-| How it works | Is the change right? | Numbered steps, each a sentence or two and, where code says it best, a condensed diff under a file header that links to the lines. A chart for limits or sizes. A flow for each step that changes control flow, a sequence when the order of requests matters, and a state drawing for a new state or guard, with what the PR adds marked. Then the Claims checked table, collapsed, with its count in the summary ("11 hold, 1 not checked") | [chart, flow, diff](examples/change-chart-flow-diff.html) · [claims](examples/claims-checked.html) |
+| How it works | Is the change right? | Numbered steps, each a sentence or two and, where code says it best, a condensed diff under a file header that links to the lines. A chart for limits or sizes. A flow for each step that changes control flow, a sequence when the order of requests matters, and a state drawing for a new state or guard, with what the PR adds marked. Then the Claims checked table, collapsed, with its count in the summary ("11 hold, 1 not checked") | [before and after flow](examples/flow-before-after.html) · [chart, flow, diff](examples/change-chart-flow-diff.html) · [claims](examples/claims-checked.html) |
 | Reference | Where next? | `Link \| What it is` for what isn't linked above (earlier PRs, the epic, linked tickets, bot reviews, Confluence pages), a collapsed Terms table of 3–6 rows for an unfamiliar area, and the not-checked line | [chat page](examples/chat-page.html) |
 
 Page rules:
@@ -125,6 +125,8 @@ Page rules:
 - A diff marks added and removed lines with `+` and `-` as well as colour, and wraps long lines.
 - Anything collapsed is a `<details>`, so it opens without a script.
 - Draw in HTML and CSS or inline SVG, so a drawing follows the theme and reads without a script. Not Mermaid or ASCII art.
+- Build a flow from the flow styles in `chat-page.html`, as [`flow-before-after.html`](examples/flow-before-after.html) does. Stack before and after at full width, and draw each choice as a fork with a label on every branch.
+- Every box edge and arrow in a drawing must stand out from the background in light and dark. `--border` is too faint for them. Mark what the PR added, changed or removed with a word as well as a colour, and leave unchanged steps plain.
 - Label every drawing or figure that isn't a capture or a measured run: "A drawing based on the diff", "Figures marked 'about' come from the ticket".
 - PR screenshots are evidence of what the author saw. Caption each with the page and the state it shows.
 
@@ -135,6 +137,7 @@ Page rules:
 - Each finding still says why it happens, with every number, link and caveat it had before trimming.
 - Each thing has one name, and no term appears before its few-word explanation.
 - Every flow the diff changes has a drawing, with the PR's steps marked: added, reordered or removed steps, and changed guards and branches. If a paragraph walks through steps in order, draw them instead.
+- Look at each drawing in the preview: the boxes, arrows and marked steps are clear at a glance, in light and dark, and no step sits on a branch it doesn't belong to.
 - Nothing is on the page only because it was gathered.
 
 ### In T3 Code: show it in the thread

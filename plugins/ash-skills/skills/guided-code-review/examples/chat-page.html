@@ -3,7 +3,8 @@ Scenario: a whole review page as shown in a T3 Code thread with html_render (PR 
 a UI fix with two should-fix findings). Use it as the base for the in-thread page: the
 CSS uses T3's theme variables and sets no page background, and nothing needs a script.
 Shortened to one of each pattern: the real page had four screenshots, five notes, four
-steps, twelve claims and more links and terms. The image paths are placeholders.
+steps, twelve claims and more links and terms. The flow styles have no markup here: see
+flow-before-after.html. The image paths are placeholders.
 Code links follow the rule in SKILL.md: a line the diff shows links to the PR's Files
 changed anchor, which T3 opens in its PR view; any other line links to the blob at the head SHA.
 
@@ -79,6 +80,48 @@ the picture, headings and words for the PR in front of you.
   @media (prefers-reduced-motion: no-preference) {
     .bobs { animation: bob 1.6s ease-in-out infinite; }
     @keyframes bob { 50% { transform: translateY(-5px); } }
+  }
+
+  /* flows: --edge and --line are mixed from the text colour, because --border is too faint for a drawing */
+  .flow { --edge: color-mix(in srgb, var(--foreground) 60%, var(--background)); --line: color-mix(in srgb, var(--foreground) 70%, var(--background)); --panel: color-mix(in srgb, var(--foreground) 4%, var(--background)); margin: 12px 0; padding: 14px 16px 16px; border: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--background)); border-radius: var(--radius); background: var(--panel); font-size: 13px; line-height: 1.45; }
+  .flow > .cap { margin-bottom: 12px; font-size: 14px; }
+  .flow > .cap span { font-weight: 400; color: var(--muted-foreground); }
+  .step { --s: var(--edge); padding: 9px 12px; border: 1.5px solid var(--s); border-radius: 8px; background: color-mix(in srgb, var(--foreground) 9%, var(--background)); color: var(--foreground); overflow-wrap: anywhere; }
+  .step > b { display: block; }
+  .step code { padding: 0; background: none; font-size: 12px; }
+  .step.start { width: fit-content; max-width: 100%; box-sizing: border-box; margin: 0 auto; text-align: center; }
+  .step.add, .step.good, .step.chg, .step.del, .step.bad { border-width: 2px; background: color-mix(in srgb, var(--s) 20%, var(--background)); }
+  .step.add, .step.good { --s: color-mix(in srgb, var(--success) 62%, var(--foreground)); }
+  .step.chg { --s: color-mix(in srgb, var(--warning) 62%, var(--foreground)); }
+  .step.del { --s: color-mix(in srgb, var(--destructive) 62%, var(--foreground)); border-style: dashed; }
+  .step.bad { --s: color-mix(in srgb, var(--destructive) 62%, var(--foreground)); }
+  .mark { display: block; width: fit-content; margin-bottom: 5px; padding: 1px 8px; border-radius: 999px; background: var(--s); color: var(--background); font-size: 11px; font-weight: 700; }
+  .go { position: relative; display: grid; place-items: center; min-height: 28px; }
+  .go::before { content: ""; position: absolute; top: 0; bottom: 6px; left: calc(50% - 1px); width: 2px; background: var(--line); }
+  .go::after { content: ""; position: absolute; bottom: 0; left: calc(50% - 6px); border: 6px solid transparent; border-top: 8px solid var(--line); border-bottom: 0; }
+  .go.stem { min-height: 14px; }
+  .go.stem::before { bottom: 0; }
+  .go.stem::after { display: none; }
+  .go span { position: relative; z-index: 1; margin: 7px 0 12px; padding: 1px 8px; background: var(--panel); color: var(--foreground); font-size: 12.5px; font-weight: 600; text-align: center; }
+  .fork { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 14px; }
+  .fork > div { position: relative; display: flex; flex-direction: column; }
+  .fork > div::before { content: ""; position: absolute; top: 0; left: -7px; right: -7px; height: 2px; background: var(--line); }
+  .fork > div:first-child::before { left: calc(50% - 1px); }
+  .fork > div:last-child::before { right: calc(50% - 1px); }
+  .row { display: grid; grid-template-columns: minmax(0, 1fr) 26px minmax(0, 1.35fr) 26px minmax(0, 1.2fr); }
+  .row + .row { margin-top: 10px; }
+  .to { position: relative; }
+  .to::before { content: ""; position: absolute; left: 0; right: 7px; top: calc(50% - 1px); height: 2px; background: var(--line); }
+  .to::after { content: ""; position: absolute; right: 0; top: calc(50% - 6px); border: 6px solid transparent; border-left: 8px solid var(--line); border-right: 0; }
+  @media (max-width: 560px) {
+    .fork { grid-auto-flow: row; gap: 14px; }
+    .fork > div + div, .row + .row { padding-top: 14px; border-top: 1px dashed var(--edge); }
+    .fork > div::before { display: none; }
+    .row { grid-template-columns: minmax(0, 1fr); }
+    .row + .row { margin-top: 14px; }
+    .to { height: 24px; }
+    .to::before { left: calc(50% - 1px); right: auto; top: 0; bottom: 6px; width: 2px; height: auto; }
+    .to::after { top: auto; bottom: 0; right: auto; left: calc(50% - 6px); border: 6px solid transparent; border-top: 8px solid var(--line); border-bottom: 0; }
   }
 
   /* screenshots */
