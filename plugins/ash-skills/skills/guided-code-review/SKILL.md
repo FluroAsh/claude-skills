@@ -1,8 +1,7 @@
 ---
 name: guided-code-review
-description: Guided review of a GitHub PR from its URL. Shows the whole review as one trimmed HTML page, in the thread in T3 Code or as a private Artifact page elsewhere (verdict, the fix before and after, PR screenshots, findings from Matt Pocock's two-axis code-review with their asks, comments ready to post, how the change works with condensed diffs, and the claims checked). Every reference is a link. Invoke it yourself; it never triggers on its own.
+description: Guided review of a GitHub PR from its URL. Shows the whole review as one trimmed HTML page, in the thread in T3 Code or as a private Artifact page elsewhere (verdict, the fix before and after, PR screenshots, findings from Matt Pocock's two-axis code-review with their asks, comments ready to post, how the change works with condensed diffs, and the claims checked). Every reference is a link. Use only when the user, or the prompt that started the thread, asks for it by name ("guided code review", "/guided-code-review"). A plain "review this PR" isn't a request for it.
 argument-hint: "<GitHub PR URL>"
-disable-model-invocation: true
 ---
 
 # Guided code review
