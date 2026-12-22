@@ -14,11 +14,11 @@ Input: a PR URL (`https://github.com/<owner>/<repo>/pull/<n>`). Output: **the re
 
 This is read-only. Leave the PR alone: no comments, reviews, labels or pushes. I post the approval comment myself. Never check out a branch in any working checkout either.
 
-**Examples.** [`examples/`](examples/README.md) holds worked sections from real reviews (a CI-pipeline fix and a small UI fix) and one whole page as shown in a T3 thread. Read the ones that match the PR before writing. They're a guide to shape, density and tone. Don't copy them: every PR needs its own picture, headings and words.
+**Examples.** [`examples/`](examples/README.md) holds worked sections from real reviews (a CI-pipeline fix and a small UI fix) and one whole page as shown in a T3 thread, with invented content. Read the ones that match the PR before writing. They're a guide to shape, density and tone. Don't copy them: every PR needs its own picture, headings and words.
 
 ## Rules for the output
 
-**Write for a newcomer.** The reader hasn't seen the ticket and may never have worked in this area. Every domain noun the review leans on (a "card", a "cycle", a "watermark", a product or workflow name) is explained in a few words where it first appears, and listed in the Terms block. Use one name for each thing throughout: a "popup" doesn't become a "card" two sections later. If the review can't be read without the ticket, it isn't finished.
+**Write for a newcomer.** The reader hasn't seen the ticket and may never have worked in this area. Every domain noun the review leans on (a "card", a "cycle", a "watermark", a product or workflow name) is explained in a few words where it first appears, not in a glossary at the end. Use one name for each thing throughout: a "popup" doesn't become a "card" two sections later. If the review can't be read without the ticket, it isn't finished.
 
 **Trim.** Every section, sentence and table row has to help me decide whether to approve or what to ask for. How the area works in general and how the change ships are context: give them a line where a finding needs them, or fold them into a collapsed block. Never give them a section of their own. Trimming keeps each finding's cause, its numbers and its caveats.
 
@@ -29,6 +29,8 @@ This is read-only. Leave the PR alone: no comments, reviews, labels or pushes. I
 | Ticket key, PR number, commit SHA | its Jira, PR or `…/commit/<sha>` URL, including ones mentioned in passing |
 | `file:line` the diff shows | the PR's Files changed anchor: `…/pull/<N>/files#diff-<sha256 of the path>R<a>-R<b>` (`L` for a removed line). Hash the path as data, quoted, never expanded by the shell: `printf '%s' "$path" \| shasum -a 256`. In T3 it opens the PR view at those lines |
 | Any other `file` or `file:line` | `…/blob/<head sha>/<path>#L<a>-L<b>`, pinned to the head SHA so lines don't drift. That includes a line in a changed file that sits outside the changed blocks |
+| Endpoint | its operation in the OpenAPI spec (`…/operations.yaml#L<n>`, pinned to a SHA), or the client code that calls it when there is no spec. Write the method and full path every time |
+| Function, type, component or flag named in the text | its definition: the PR anchor when the diff shows it, otherwise the blob. "Has a test" links to the test |
 | Check, job or run | its URL from `gh pr checks` or `gh run list` |
 | Workflow | its file at the head SHA, and its runs page (`…/actions/workflows/<file>`) |
 | A count of runs ("six runs failed") | the runs themselves, plus the workflow's runs page filtered to them (`?query=is%3Afailure+event%3Apush`) |
@@ -47,7 +49,7 @@ Don't invent a URL. If one couldn't be resolved, leave the reference plain and l
 
 AC and check status use ✅ met or passing · ⚠️ partly, or unproven until later · ❌ not met or failing · ⏳ pending.
 
-**Fit the size of the PR.** A one-concern PR gets a sentence where a big one gets a table: no numbered steps for one change, no Terms block for well-known code, no empty Standards table. A section with nothing in it becomes one line saying why ("No app route: runs in CI"), never an empty table.
+**Fit the size of the PR.** A one-concern PR gets a sentence where a big one gets a table: no numbered steps for one change, no empty Standards table. A section with nothing in it becomes one line saying why ("No app route: runs in CI"), never an empty table.
 
 ## 1. Gather
 
@@ -99,7 +101,7 @@ Use `mattpocock-skills:code-review` with the fixed point and spec you already ha
 
 For a diff under about 300 changed lines, do both axes inline. For a larger one, give Standards to one background agent with the full brief, and do Spec yourself while it runs.
 
-**Claims.** List the factual claims in the PR description (a cause, a size, "same as X", "also affects Y") and check each against the code, the history or a run. Show them in a collapsed "Claims checked" table on the page. A claim the code or a workflow contradicts becomes a 🟠 Spec finding instead.
+**Claims.** List the factual claims in the PR description (a cause, a size, "same as X", "also affects Y") and check each against the code, the history or a run. Show them on the page under What was checked, leaving out any an AC row already covers. A claim the code or a workflow contradicts becomes a 🟠 Spec finding instead.
 
 ## 3. Write the page
 
@@ -107,33 +109,38 @@ Base every statement on the diff, the PR body, the ticket, a run or a doc, and k
 
 ### The page
 
-A page can show what plain text can't, so use a picture wherever a reviewer would otherwise have to read a paragraph to work it out, and none for decoration. A PR that changes a flow always gets one: a function's or page's control flow, the order of requests, a user's path through pages, or a state and its guards. Draw how it ran before and how it runs now, and mark the steps the PR adds, changes or removes. Draw each flow once: when The fix already shows the whole flow, How it works refers to that drawing instead of drawing it again. Order the page by what I do with it: decide, ask, post, then check the working. A heading states its section's point ("The text now stops at 3,000 characters", not "Summary"). Leave out a section that doesn't apply.
+A page can show what plain text can't, so use a picture wherever a reviewer would otherwise have to read a paragraph to work it out, and none for decoration. A PR that changes a flow always gets one: a function's or page's control flow, the order of requests, a user's path through pages, or a state and its guards. Mark the steps the PR adds, changes or removes. When it only adds a branch or a step, one drawing with the new part marked shows both versions. When it changes or removes one, draw before and after. Order the page by what I do with it: decide, ask, post, then check the working. Keep the five section names in the table. The headings under them state their point ("The text now stops at 3,000 characters", not "Limit change"). Leave out a section that doesn't apply.
 
 | Section | Answers | What goes in it | Example |
 |---|---|---|---|
-| Header | Can I approve? | Verdict, a lede of two or three sentences, the severity tally, and a row of link chips: the PR and its author, the ticket with its title, the diff size, CI, the head commit | [pipeline](examples/header-pipeline.html) · [UI](examples/header-ui.html) |
-| The fix | What changed, at a glance? | One picture: for a UI change, the component before and after, drawn from the diff; for a change to a flow, the flow before and after; for a pipeline fix, the runs as a timeline. Under it the PR's own screenshots, cropped to the part that changed, each with a caption, and a line on what no capture shows | [chat page](examples/chat-page.html) |
-| Findings | What do I ask for? | One line of the ticket's requirements or ACs with their status. Then a card per 🔴 and 🟠 finding: severity and axis, location, a heading that states the problem, its cause, a drawing when it saves a paragraph (always for a finding about a path, such as a dead end or a skipped step), how to reproduce it when it wasn't run, and an **Ask:** box. 🟡 nits share one card. 🔵 notes go in a collapsed `<details>`, and that is where how the change ships goes when it matters. A clean axis gets one line | [findings](examples/findings.html) |
-| Comments to post | What do I post? | The approval comment when nothing is 🔴, then one optional comment per 🟠 finding, each in its own block as GitHub markdown, ready to paste | [approval](examples/approval.html) |
-| How it works | Is the change right? | Numbered steps, each a sentence or two and, where code says it best, a condensed diff under a file header that links to the lines. A chart for limits or sizes. A flow for each step that changes control flow, a sequence when the order of requests matters, and a state drawing for a new state or guard, with what the PR adds marked. Then the Claims checked table, collapsed, with its count in the summary ("11 hold, 1 not checked") | [before and after flow](examples/flow-before-after.html) · [chart, flow, diff](examples/change-chart-flow-diff.html) · [claims](examples/claims-checked.html) |
-| Reference | Where next? | `Link \| What it is` for what isn't linked above (earlier PRs, the epic, linked tickets, bot reviews, Confluence pages), a collapsed Terms table of 3–6 rows for an unfamiliar area, and the not-checked line | [chat page](examples/chat-page.html) |
+| Header | Can I approve? | The PR's title in plain words. A lede of one or two sentences on what it does, which also explains the area's main noun. A verdict band with the verdict, the one thing to decide first, and the severity tally. A row of facts: PR and author, ticket and its title, size, CI, head commit | [chat page](examples/chat-page.html) |
+| What to ask and post | What do I ask for, and what do I post? | One block per 🔴 and 🟠 finding: severity, axis and location, a heading that states the problem, its cause, a drawing when it saves a paragraph (always for a finding about a path, such as a dead end or a skipped step), how to reproduce it when it wasn't run, the **Ask**, and the optional comment to post, as GitHub markdown. Then 🟡 nits in one block, and the approval comment when nothing is 🔴 | [chat page](examples/chat-page.html) · [findings](examples/findings.html) · [approval](examples/approval.html) |
+| What changed | Is the change right? | Numbered steps. Each has a heading that states its point, a sentence or two, its drawing, and a condensed diff folded under "Show the code" when the code says it best. For a UI change, draw the component before and after. For a change to a flow, draw the flow, with a sequence when the order of requests matters and a state drawing for a new state or guard. For limits or sizes, a chart. For a pipeline fix, the runs as a timeline | [chat page](examples/chat-page.html) · [UI](examples/header-ui.html) · [pipeline](examples/header-pipeline.html) · [chart](examples/change-chart-flow-diff.html) |
+| What was checked | What is the proof? | One table of the ticket's requirements or ACs: result and evidence. A second table for claims in the PR description that no AC covers. The PR's own screenshots, cropped to the part that changed, each with a caption. Then **Not checked**: the one place for everything unproven, including states no capture shows and the standards that were read | [chat page](examples/chat-page.html) · [claims](examples/claims-checked.html) |
+| Background | Where next? | Collapsed blocks: the 🔵 notes, including how the change ships when it matters, and `link: what it is` for tickets, specs and pages not linked above | [chat page](examples/chat-page.html) |
 
 Page rules:
 
-- Findings are cards, not a `Severity | Where | Finding` table.
+- Say each fact once, in the section it belongs to. No "see the drawing above", and no caveats in grey notes around the page: they go under Not checked.
+- Prose, tables and drawings share one width. Don't cap the line length of paragraphs on their own.
+- Keep the styling quiet, so what matters stands out: only findings have a coloured edge, and only drawings and the verdict sit in a panel.
+- An endpoint is always the `.ep` style from `chat-page.html`: a method badge and the path, linked. A file, function or type is linked code. Plain code is only for values and field names.
+- Findings are blocks, not a `Severity | Where | Finding` table.
 - Never put two wide tables side by side. Text columns must wrap.
 - A diff marks added and removed lines with `+` and `-` as well as colour, and wraps long lines.
 - Anything collapsed is a `<details>`, so it opens without a script.
 - Draw in HTML and CSS or inline SVG, so a drawing follows the theme and reads without a script. Not Mermaid or ASCII art.
-- Build a flow from the flow styles in `chat-page.html`, as [`flow-before-after.html`](examples/flow-before-after.html) does. Stack before and after at full width, and draw each choice as a fork with a label on every branch.
+- Build a flow from the flow styles in `chat-page.html`, whose opening comment says how. Stack before and after at full width, and draw each choice as a fork with a label on every branch.
 - Every box edge and arrow in a drawing must stand out from the background in light and dark. `--border` is too faint for them. Mark what the PR added, changed or removed with a word as well as a colour, and leave unchanged steps plain.
 - Label every drawing or figure that isn't a capture or a measured run: "A drawing based on the diff", "Figures marked 'about' come from the ticket".
 - PR screenshots are evidence of what the author saw. Caption each with the page and the state it shows.
 
 ### Check before showing
 
-- The tally matches the cards, nits and notes on the page, and the claims count matches its rows.
+- The tally matches the findings, nits and notes on the page.
+- Search the page for code that isn't a link. Each one is a value or a field name, not a file, function, type or endpoint.
 - The PR's `headRefOid` is still the head the page was built from. PR diff anchors open the PR's current diff, so if the author pushed since, gather again and rebuild the page.
+- No fact appears in two sections, and each comment to post sits with its finding.
 - Each finding still says why it happens, with every number, link and caveat it had before trimming.
 - Each thing has one name, and no term appears before its few-word explanation.
 - Every flow the diff changes has a drawing, with the PR's steps marked: added, reordered or removed steps, and changed guards and branches. If a paragraph walks through steps in order, draw them instead.
@@ -148,7 +155,7 @@ First find out whether the thread is full-access: send a one-image test page to 
 
 | | Full-access thread | Any other thread |
 |---|---|---|
-| The page | Write it to a file in the scratchpad and pass `path` to both tools, so you never retype it and the 512,000-character inline limit doesn't apply | Pass it inline as `html`: `path` is refused too. If the page passes the 512,000-character limit, trim the How it works drawings to the steps the PR changes |
+| The page | Write it to a file in the scratchpad and pass `path` to both tools, so you never retype it and the 512,000-character inline limit doesn't apply | Pass it inline as `html`: `path` is refused too. If the page passes the 512,000-character limit, trim the What changed drawings to the steps the PR changes |
 | Screenshots | Crop each to the part that changed, save it as its own file at full resolution, and put it in the page by absolute path, as in the example | Tile them into one or two PNGs with headless Chrome and put those in the reply as markdown images with absolute paths. Say on the page that the captures are under it |
 | The reply | The file links below, and nothing the page already says | Those images and the file links below |
 

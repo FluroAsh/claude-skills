@@ -1,12 +1,28 @@
 <!--
-Scenario: a whole review page as shown in a T3 Code thread with html_render (PR #4355,
-a UI fix with two should-fix findings). Use it as the base for the in-thread page: the
-CSS uses T3's theme variables and sets no page background, and nothing needs a script.
-Shortened to one of each pattern: the real page had four screenshots, five notes, four
-steps, twelve claims and more links and terms. The flow styles have no markup here: see
-flow-before-after.html. The image paths are placeholders.
-Code links follow the rule in SKILL.md: a line the diff shows links to the PR's Files
-changed anchor, which T3 opens in its PR view; any other line links to the blob at the head SHA.
+Scenario: an invented one, for a shop (no real PR behind it). A whole review page as shown in a
+T3 Code thread with html_render: a PR adds gift card refunds, and has one should-fix finding.
+Use it as the base for the in-thread page. The CSS uses T3's theme variables and sets no page
+background, and nothing needs a script. The URLs and the image path are placeholders, and the
+page is shortened: a real one has more steps, checks, notes and captures.
+
+Outside T3, copy the blocks you need and define their variables from page-base.html:
+--foreground: var(--ink); --background: var(--bg); --muted-foreground: var(--mute);
+--success: var(--ok); --warning: var(--amber); --destructive: var(--coral);
+--info: var(--blue); --code-background: var(--panel); --radius: 8px.
+
+How to build the parts:
+- .verdict takes its colour from --tone: success for Approve, warning for Approve with changes,
+  destructive for Request changes.
+- .find is a finding. Its comment to post sits inside it. Orange is should fix; set border-color
+  to var(--destructive) for blocking, and to the neutral mix used here for nits.
+- .ep is an endpoint: a method badge and the path, linked to its spec. .read is GET, .write is
+  every other method. Put <wbr> after each slash and <i> around each {param}.
+- a > code is a file, function, type or flag, linked to its line. Plain code is only for values.
+- .res is a result: .ok, .part, or neither for "Not checked".
+- .flow is one drawing, .cap its title. .step is a box: add .add, .chg or .del with a .mark label
+  for what the PR did, and .good or .bad for an outcome. Leave the rest plain.
+- .go is an arrow down, with an optional label in a <span>. .go.stem leads into a .fork, which
+  holds one <div> per branch, three at most. .row is three boxes with a .to arrow between each.
 
 A guide, not a template: borrow the shape and the level of detail, and write
 the picture, headings and words for the PR in front of you.
@@ -17,71 +33,40 @@ the picture, headings and words for the PR in front of you.
 <meta charset="utf-8">
 <base target="_blank">
 <style>
-  body { margin: 0; font: 14px/1.55 var(--font-sans); color: var(--foreground); }
-  p { margin: 0 0 10px; }
-  a { color: var(--info); text-decoration: none; }
-  a:hover { text-decoration: underline; }
-  p a, li a, td a, .links a, .spec a { text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 45%, transparent); }
-  code { font-family: var(--font-mono); font-size: .9em; background: var(--code-background); padding: 1px 4px; border-radius: 4px; }
-  svg { display: block; }
-  .muted, .note { color: var(--muted-foreground); }
-  .note { font-size: 12.5px; margin: 10px 0 0; }
-
-  /* header */
-  .top { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 16px 24px; align-items: start; }
-  .verdict { display: inline-block; margin-bottom: 10px; padding: 4px 12px; border: 1px solid var(--warning); border-radius: 999px; background: var(--warning-surface); font-weight: 600; }
-  .lede { font-size: 15px; max-width: 62ch; margin: 0; }
-  .tally { display: grid; grid-template-columns: repeat(2, 84px); gap: 8px; }
-  .tally div { padding: 8px 12px; border: 1px solid var(--border); border-left-width: 3px; border-radius: var(--radius); background: var(--card); }
-  .tally b { display: block; font-size: 22px; line-height: 1.2; }
-  .tally span { font-size: 12px; color: var(--muted-foreground); }
-  .tally .or { border-left-color: var(--warning); }
-  .tally .ye { border-left-color: color-mix(in srgb, var(--warning) 45%, var(--border)); }
-  .tally .bl { border-left-color: var(--info); }
-  .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 14px; }
-  .chip { display: inline-flex; gap: 6px; align-items: baseline; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; background: var(--card); font-size: 12.5px; color: var(--muted-foreground); }
-  .chip b { color: var(--foreground); font-weight: 600; }
-  a.chip b { color: var(--info); }
-
-  /* sections */
-  section { margin-top: 30px; padding-top: 22px; border-top: 1px solid var(--border); }
-  .eyebrow { display: flex; align-items: center; gap: 8px; font-size: 11px; font-weight: 700; letter-spacing: .08em; text-transform: uppercase; color: var(--muted-foreground); }
-  .eyebrow i { display: grid; place-items: center; width: 22px; height: 22px; border-radius: 6px; background: color-mix(in srgb, var(--c) 18%, transparent); color: var(--c); }
-  .eyebrow svg { width: 14px; height: 14px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
-  h2 { margin: 8px 0 14px; font-size: 18px; line-height: 1.3; }
-  h3 { margin: 22px 0 6px; font-size: 14px; }
-  h3 .n { display: inline-grid; place-items: center; width: 20px; height: 20px; margin-right: 8px; border-radius: 999px; background: var(--info); color: var(--background); font-size: 12px; }
-
-  /* drawings */
-  .grid { display: grid; gap: 12px; }
-  .two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .mock { padding: 14px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-  .frames .mock { background: none; padding: 10px; }
-  .mock.bad { border-color: var(--warning); }
-  .cap { font-weight: 600; font-size: 13px; margin-bottom: 10px; }
-  .frames .cap { font-size: 12.5px; }
-  .foot { margin-top: 10px; font-size: 12.5px; color: var(--muted-foreground); }
-  .foot strong { color: var(--foreground); }
-  .mock svg { width: 100%; height: auto; margin: 0 auto; }
-  .two .mock svg { max-width: 250px; }
-  .frames .mock svg { max-width: 170px; }
-  svg text { font-family: var(--font-sans); fill: var(--muted-foreground); }
-  .pop { fill: var(--background); stroke: var(--muted-foreground); stroke-opacity: .7; }
-  .frames .pop { fill: var(--card); }
-  .logo { fill: var(--background); stroke: var(--muted-foreground); }
-  .pin { fill: var(--destructive); stroke: var(--foreground); }
-  .dot { fill: var(--card); }
-  .hid { fill: none; stroke: var(--destructive); stroke-width: 1.5; stroke-dasharray: 4 3; }
-  .map { fill: var(--background); stroke: var(--muted-foreground); stroke-opacity: .7; }
-  .mid { stroke: var(--muted-foreground); stroke-dasharray: 3 4; opacity: .6; }
-  .meas { fill: none; stroke: var(--muted-foreground); }
-  .ok { fill: var(--success); }
-  .warn { fill: var(--warning); }
-  @media (prefers-reduced-motion: no-preference) {
-    .bobs { animation: bob 1.6s ease-in-out infinite; }
-    @keyframes bob { 50% { transform: translateY(-5px); } }
-  }
-
+  body { max-width: 860px; margin: 0 auto; font: 14px/1.6 var(--font-sans); color: var(--foreground); }
+  p { margin: 0 0 12px; }
+  a { color: var(--info); text-decoration: underline; text-underline-offset: 2px; text-decoration-color: color-mix(in srgb, currentColor 40%, transparent); }
+  code { font: .9em var(--font-mono); background: var(--code-background); padding: 1px 4px; border-radius: 4px; overflow-wrap: anywhere; }
+  h1 { margin: 0 0 6px; font-size: 25px; line-height: 1.3; letter-spacing: -.01em; }
+  h2 { margin: 44px 0 16px; padding-top: 20px; border-top: 2px solid color-mix(in srgb, var(--foreground) 30%, var(--background)); font-size: 19px; line-height: 1.3; }
+  h3 { margin: 28px 0 6px; font-size: 15px; line-height: 1.4; }
+  h2 + h3 { margin-top: 0; }
+  .find { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 4px solid var(--warning); }
+  .find h3 { margin-top: 0; }
+  .find > :last-child { margin-bottom: 0; }
+  .kind { margin: 0; font-size: 12.5px; color: var(--muted-foreground); } .kind b { color: var(--foreground); }
+  .find ul { margin: 0; padding-left: 18px; } li { margin-bottom: 8px; }
+  .lab { margin: 16px 0 6px; font-size: 13px; font-weight: 600; } .lab span { font-weight: 400; color: var(--muted-foreground); }
+  .sel { margin: 0 0 12px; padding: 12px 14px; border-radius: var(--radius); background: var(--code-background); font: 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; cursor: text; }
+  details { border-top: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--background)); }
+  details:last-of-type { border-bottom: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--background)); }
+  summary { cursor: pointer; padding: 10px 0; font-weight: 600; } summary span { font-weight: 400; color: var(--muted-foreground); }
+  details > div { padding: 0 0 12px; } details ul { margin: 0; padding-left: 18px; }
+  details.src, details.src:last-of-type { margin: 0 0 12px; border: 0; } .src summary { padding: 4px 0; font-size: 13px; }
+  .diff { border-radius: var(--radius); overflow: hidden; background: var(--code-background); }
+  .fh { display: flex; justify-content: space-between; gap: 8px; padding: 8px 12px; font: 12px var(--font-mono); }
+  .code { padding-bottom: 8px; font: 12px/1.65 var(--font-mono); }
+  .code span { display: block; padding: 0 12px 0 30px; text-indent: -18px; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid transparent; }
+  .code .a { background: color-mix(in srgb, var(--success) 14%, transparent); border-left-color: var(--success); }
+  .code .d { background: color-mix(in srgb, var(--destructive) 14%, transparent); border-left-color: var(--destructive); }
+  .code .gap { height: 8px; }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th, td { padding: 8px 14px 8px 0; text-align: left; vertical-align: top; border-bottom: 1px solid color-mix(in srgb, var(--foreground) 16%, var(--background)); }
+  th { color: var(--muted-foreground); font-weight: 600; } td:first-child { width: 38%; } td:nth-child(2):not(:last-child) { width: 7em; }
+  .shots { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 16px; align-items: start; margin-top: 8px; } .shots > div { display: grid; gap: 16px; } .shots .wide { grid-column: 1 / -1; }
+  figure { margin: 0; } img { display: block; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); }
+  figcaption { margin-top: 5px; font-size: 12.5px; color: var(--muted-foreground); } figcaption b { color: var(--foreground); }
+  .cap { font-weight: 600; }
   /* flows: --edge and --line are mixed from the text colour, because --border is too faint for a drawing */
   .flow { --edge: color-mix(in srgb, var(--foreground) 60%, var(--background)); --line: color-mix(in srgb, var(--foreground) 70%, var(--background)); --panel: color-mix(in srgb, var(--foreground) 4%, var(--background)); margin: 12px 0; padding: 14px 16px 16px; border: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--background)); border-radius: var(--radius); background: var(--panel); font-size: 13px; line-height: 1.45; }
   .flow > .cap { margin-bottom: 12px; font-size: 14px; }
@@ -123,322 +108,146 @@ the picture, headings and words for the PR in front of you.
     .to::before { left: calc(50% - 1px); right: auto; top: 0; bottom: 6px; width: 2px; height: auto; }
     .to::after { top: auto; bottom: 0; right: auto; left: calc(50% - 6px); border: 6px solid transparent; border-top: 8px solid var(--line); border-bottom: 0; }
   }
-
-  /* screenshots */
-  figure { margin: 0; }
-  figure img { display: block; width: 100%; border: 1px solid var(--border); border-radius: var(--radius); }
-  .shots img { aspect-ratio: 2 / 1; object-fit: cover; object-position: 50% 100%; }
-  figcaption { margin-top: 5px; font-size: 12px; color: var(--muted-foreground); }
-  figcaption b { color: var(--foreground); }
-
-  /* findings */
-  .spec { display: flex; flex-wrap: wrap; gap: 6px 14px; margin-bottom: 14px; font-size: 13px; }
-  .card { margin-top: 12px; padding: 14px 16px; border: 1px solid var(--border); border-left: 3px solid var(--c, var(--border)); border-radius: var(--radius); background: var(--card); }
-  .card p:last-child { margin-bottom: 0; }
-  .hd { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; margin-bottom: 8px; }
-  .sev { display: inline-flex; gap: 6px; align-items: center; padding: 2px 10px; border-radius: 999px; background: color-mix(in srgb, var(--c) 18%, transparent); font-size: 12px; font-weight: 700; }
-  .sev small { font-weight: 500; font-size: 12px; color: var(--muted-foreground); }
-  .where { font: 12px var(--font-mono); }
-  .card h3 { margin: 0 0 6px; font-size: 14.5px; }
-  .or { --c: var(--warning); }
-  .ye { --c: color-mix(in srgb, var(--warning) 45%, var(--border)); }
-  .bl { --c: var(--info); }
-  .ask { margin-top: 12px; padding: 10px 12px; border-radius: 8px; background: var(--warning-surface); }
-  .ask b { margin-right: 4px; }
-  .card ul, details ul { margin: 0; padding-left: 18px; }
-  .card li, details li { margin-bottom: 6px; }
-  .frames { margin: 12px 0; }
-
-  /* details */
-  details { margin-top: 12px; border: 1px solid var(--border); border-radius: var(--radius); background: var(--card); }
-  summary { cursor: pointer; padding: 10px 14px; font-weight: 600; }
-  summary small { font-weight: 400; color: var(--muted-foreground); font-size: 12.5px; margin-left: 6px; }
-  .in { padding: 2px 14px 14px; }
-  table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
-  th, td { padding: 6px 10px 6px 0; text-align: left; vertical-align: top; border-top: 1px solid var(--border); overflow-wrap: anywhere; }
-  th { border-top: 0; color: var(--muted-foreground); font-weight: 600; }
-  td:last-child, th:last-child { padding-right: 0; white-space: nowrap; }
-  .terms td:last-child { white-space: normal; }
-  .terms td:first-child { width: 9em; font-weight: 600; }
-
-  /* diff */
-  .diff { margin: 10px 0 0; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  .fh { display: flex; justify-content: space-between; gap: 8px; padding: 6px 12px; background: var(--secondary); border-bottom: 1px solid var(--border); font: 12px var(--font-mono); }
-  .fh span { color: var(--muted-foreground); }
-  .code { padding: 6px 0; background: var(--code-background); font: 12px/1.65 var(--font-mono); }
-  .code span { display: block; padding: 0 12px 0 30px; text-indent: -18px; white-space: pre-wrap; overflow-wrap: anywhere; border-left: 3px solid transparent; }
-  .code .a { background: color-mix(in srgb, var(--success) 14%, transparent); border-left-color: var(--success); }
-  .code .d { background: color-mix(in srgb, var(--destructive) 14%, transparent); border-left-color: var(--destructive); }
-  .code .gap { height: 8px; }
-
-  /* gap bars */
-  .bars { display: grid; gap: 6px; margin: 10px 0 12px; }
-  .bar { display: grid; grid-template-columns: 9.5em minmax(0, 1fr) 4.5em; gap: 10px; align-items: center; font-size: 12.5px; }
-  .bar span:last-child { text-align: right; font-family: var(--font-mono); }
-  .bar.pick { font-weight: 700; }
-  .track { position: relative; height: 10px; border-radius: 5px; background: var(--secondary); }
-  .track::after { content: ""; position: absolute; left: 50%; top: -3px; bottom: -3px; width: 1px; background: var(--muted-foreground); }
-  .track i { position: absolute; top: 0; height: 100%; }
-  .neg { right: 50%; background: var(--destructive); border-radius: 5px 0 0 5px; }
-  .pos { left: 50%; background: var(--success); border-radius: 0 5px 5px 0; }
-
-  /* comments to post */
-  .post { margin-top: 12px; border: 1px solid var(--border); border-radius: var(--radius); overflow: hidden; }
-  .post .fh { font-family: var(--font-sans); }
-  .post .fh b { font-weight: 600; }
-  .sel { margin: 0; padding: 12px 14px; background: var(--code-background); font: 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; cursor: text; }
-
-  /* links */
-  .links { display: grid; grid-template-columns: minmax(0, 15em) minmax(0, 1fr); gap: 6px 16px; font-size: 13px; }
-  .links div:nth-child(even) { color: var(--muted-foreground); }
-
-  @media (max-width: 560px) {
-    .top, .two, .links { grid-template-columns: minmax(0, 1fr); }
-    .tally { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-    .tally div { padding: 8px; }
-    .links div:nth-child(even) { margin-bottom: 8px; }
-  }
+  @media (max-width: 560px) { .shots { grid-template-columns: minmax(0, 1fr); } }
+  .lede { margin: 0 0 18px; font-size: 15px; }
+  .verdict { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: center; margin: 0; padding: 14px 16px; border: 1px solid var(--tone); border-left-width: 5px; border-radius: var(--radius); background: color-mix(in srgb, var(--tone) 12%, var(--background)); --tone: color-mix(in srgb, var(--success) 62%, var(--foreground)); }
+  .verdict > div > b { font-size: 17px; }
+  .verdict p { margin: 2px 0 0; }
+  .verdict ul { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; }
+  .verdict li { margin: 0; font-size: 12px; white-space: nowrap; }
+  .verdict li b { display: block; font-size: 20px; line-height: 1.2; }
+  .verdict .zero { color: var(--muted-foreground); }
+  .facts { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 12px 16px; margin: 16px 0 0; font-size: 13.5px; }
+  .facts dt { font-size: 12px; color: var(--muted-foreground); }
+  .facts dd { margin: 0; font-weight: 600; }
+  .facts span { display: block; font-size: 12px; font-weight: 400; color: var(--muted-foreground); }
+  a code { background: color-mix(in srgb, var(--info) 14%, var(--background)); color: color-mix(in srgb, var(--info) 62%, var(--foreground)); }
+  /* endpoints: outlined badge for a read, filled for a write */
+  .ep { display: inline; padding: 1px 6px 1px 0; border-radius: 4px; background: color-mix(in srgb, var(--info) 14%, var(--background)); color: var(--foreground); font: 12px/1.6 var(--font-mono); text-decoration: none; overflow-wrap: anywhere; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .ep:hover span { text-decoration: underline; }
+  .ep b, .step .ep b { display: inline; padding: 2px 6px; border-radius: 4px 0 0 4px; font-size: 11px; font-weight: 700; --m: color-mix(in srgb, var(--info) 62%, var(--foreground)); }
+  .ep .write { background: var(--m); color: var(--background); }
+  .ep .read { box-shadow: inset 0 0 0 1.5px var(--m); color: var(--m); }
+  .ep i { font-style: normal; color: color-mix(in srgb, var(--info) 62%, var(--foreground)); }
+  .step a code { padding: 0 3px; }
+  .step-h { display: flex; align-items: center; gap: 10px; }
+  .step-h i { flex: none; display: grid; place-items: center; width: 24px; height: 24px; border-radius: 999px; background: var(--foreground); color: var(--background); font-size: 13px; font-style: normal; }
+  .res { display: inline-block; padding: 1px 9px; border-radius: 999px; border: 1px solid var(--t); background: color-mix(in srgb, var(--t) 16%, var(--background)); font-size: 12px; font-weight: 600; white-space: nowrap; --t: color-mix(in srgb, var(--foreground) 55%, var(--background)); }
+  .res.ok { --t: color-mix(in srgb, var(--success) 62%, var(--foreground)); } .res.ok::before { content: "✓ "; }
+  .res.part { --t: color-mix(in srgb, var(--warning) 62%, var(--foreground)); } .res.part::before { content: "~ "; }
+  @media (max-width: 640px) { .verdict { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
 
-<div class="top">
-  <div>
-    <span class="verdict">Approve with changes</span>
-    <p class="lede">On the Enabled Locations map, a selected pin grew over the ring of cloud provider logos behind it. The ring now takes its pin's state, so it grows, lifts and bobs with the pin, and the popup stands 30 px higher to clear it. The state mapping and the CSS are right. One camera path misses the new headroom, and the description is two commits behind.</p>
+<header>
+  <h1>Refunds for orders paid by gift card</h1>
+  <p class="lede">An order paid by gift card had no Refund button, so staff credited the card by hand. The button now shows, and a refund goes straight back onto the card.</p>
+  <div class="verdict"><div><b>✓ Approve</b><p>The refund is sound. One question first: may a refused order note drop what staff typed?</p></div>
+    <ul aria-label="Findings by severity"><li class="zero"><b>0</b>🔴 blocking</li><li><b>1</b>🟠 should fix</li><li><b>1</b>🟡 nit</li><li><b>1</b>🔵 note</li></ul></div>
+  <dl class="facts">
+    <div><dt>Pull request</dt><dd><a href="https://github.com/example/shop/pull/812">#812</a><span>by sam-example</span></dd></div>
+    <div><dt>Ticket</dt><dd><a href="https://example.atlassian.net/browse/SHOP-204">SHOP-204</a><span>Refund gift cards</span></dd></div>
+    <div><dt>Size</dt><dd><a href="https://github.com/example/shop/pull/812/files">+180 −12</a><span>9 files, half specs</span></dd></div>
+    <div><dt>CI</dt><dd><a href="https://github.com/example/shop/actions/runs/1">Passing</a><span>needs an approval</span></dd></div>
+    <div><dt>Reviewed at</dt><dd><a href="https://github.com/example/shop/commit/3ac91d7"><code>3ac91d7</code></a><span>head commit</span></dd></div>
+  </dl>
+</header>
+
+<h2>What to ask and post</h2>
+<div class="find">
+  <p class="kind">🟠 <b>Should fix</b> · Spec · <a href="https://github.com/example/shop/blob/3ac91d7/src/orders/NoteEditor.vue#L31-L40"><code>NoteEditor.vue:34</code></a></p>
+  <h3>A refused order note loses what staff typed, and AC3 says it shouldn't</h3>
+  <p>AC3 says "a failed save keeps the values entered". The amount does. The note uses an editor shared by every order, and on any error it calls <a href="https://github.com/example/shop/blob/3ac91d7/src/orders/NoteEditor.vue#L36"><code>restore()</code></a>.</p>
+  <div class="flow" role="group" aria-label="Refused amount: the form shows the reason and keeps the amount. Refused note: the editor restores the old note, so the typed one is lost.">
+    <div class="cap">Two refused saves, two results</div>
+    <div class="row"><div class="step"><b>Amount refused</b><a class="ep" href="https://github.com/example/shop/blob/3ac91d7/openapi/orders.yaml#L40"><b class="write">POST</b>&nbsp;<span>/gift-cards/<wbr><i>{cardId}</i>/<wbr>credits</span></a> answers 422</div><div class="to"></div><div class="step">The form reads the reason</div><div class="to"></div><div class="step good"><b>✅ Input kept</b>Reason inline, amount still there</div></div>
+    <div class="row"><div class="step"><b>Note refused</b><a class="ep" href="https://github.com/example/shop/blob/3ac91d7/openapi/orders.yaml#L40"><b class="write">PATCH</b>&nbsp;<span>/orders/<wbr><i>{orderId}</i></span></a> answers 409</div><div class="to"></div><div class="step">The editor puts the old note back</div><div class="to"></div><div class="step bad"><b>⚠️ Input lost</b>A toast shows the reason</div></div>
   </div>
-  <div class="tally" role="group" aria-label="Findings by severity">
-    <div><b>0</b><span>blocking</span></div>
-    <div class="or"><b>2</b><span>should fix</span></div>
-    <div class="ye"><b>2</b><span>nits</span></div>
-    <div class="bl"><b>5</b><span>notes</span></div>
+  <p><b>Ask:</b> confirm the revert is fine, then reword AC3. Keeping the typed note would change the editor for every order, which is out of scope here.</p>
+  <p class="lab">Comment to post <span>optional, click to select</span></p>
+  <pre class="sel">AC3 says a failed save keeps the values entered, but a refused note puts the old one back ([`NoteEditor`](https://github.com/example/shop/blob/3ac91d7/src/orders/NoteEditor.vue#L31-L40) restores it on error, same as every other order). Is that OK here? If so, could we reword AC3?</pre>
+</div>
+<div class="find" style="border-color:color-mix(in srgb, var(--foreground) 35%, var(--background))">
+  <p class="kind">🟡 <b>1 nit</b> · Standards</p>
+  <ul><li><b>A doc line is now untrue.</b> <a href="https://github.com/example/shop/blob/3ac91d7/src/orders/payment.ts#L9"><code>payment.ts:9</code></a> still says a gift card can't be refunded.</li></ul>
+</div>
+<p class="lab">Approval comment <span>click to select</span></p>
+<pre class="sel">Nice and small. Adding gift cards as one more branch leaves the card and bank refunds alone, and the test for a card that has expired covers the edge I'd have checked. LGTM 👍</pre>
+
+<h2>What changed</h2>
+<h3 class="step-h"><i>1</i>A gift card refund has its own branch</h3>
+<p><a href="https://github.com/example/shop/pull/812/files#diff-9f2cR12-R30"><code>creditGiftCard()</code></a> credits the card, then the page refetches it so the balance is right (<a href="https://github.com/example/shop/pull/812/files#diff-9f2cR12"><code>refund.ts:12</code></a>).</p>
+<div class="flow" role="group" aria-label="A refund has three branches. Card and any other payment are unchanged. This PR adds the gift card branch, which credits the card and then refetches its balance.">
+  <div class="cap">Where a refund goes <span>the green branch is new, the other two are unchanged</span></div>
+  <div class="step start"><b>Refund an order</b></div>
+  <div class="go stem"></div>
+  <div class="fork">
+    <div><div class="go"><span>Card</span></div><div class="step">The card provider's refund</div></div>
+    <div><div class="go"><span>Gift card</span></div><div class="step add"><span class="mark">+ Added</span><b>Credit the gift card</b><a class="ep" href="https://github.com/example/shop/blob/3ac91d7/openapi/orders.yaml#L40"><b class="write">POST</b>&nbsp;<span>/gift-cards/<wbr><i>{cardId}</i>/<wbr>credits</span></a></div><div class="go"></div><div class="step add"><span class="mark">+ Added</span><b>Refetch the balance</b><a class="ep" href="https://github.com/example/shop/blob/3ac91d7/openapi/orders.yaml#L40"><b class="read">GET</b>&nbsp;<span>/gift-cards/<wbr><i>{cardId}</i></span></a></div></div>
+    <div><div class="go"><span>Any other payment</span></div><div class="step"><a class="ep" href="https://github.com/example/shop/blob/3ac91d7/openapi/orders.yaml#L40"><b class="write">PUT</b>&nbsp;<span>/orders/<wbr><i>{orderId}</i>/<wbr>refund</span></a></div></div>
   </div>
 </div>
-<div class="chips">
-  <a class="chip" href="https://github.com/megaport/web-monorepo/pull/4355"><b>#4355</b> selected pin keeps its logo ring, by oli-megaport</a>
-  <a class="chip" href="https://megaportcloud.atlassian.net/browse/ENG-39514"><b>ENG-39514</b> Enabled Location page bugs</a>
-  <span class="chip"><b>+304 −35</b> 14 files, about two thirds specs</span>
-  <a class="chip" href="https://github.com/megaport/web-monorepo/actions/runs/49628141581"><b>CI ✅</b> 11 passing, policy-bot waits on an approval</a>
-  <a class="chip" href="https://github.com/megaport/web-monorepo/commit/9bfb64915230f423d75835a7552a075bdd857df1"><b>9bfb649</b> head commit reviewed</a>
+<details class="src"><summary>Show the code</summary><div><div class="diff">
+  <div class="fh"><a href="https://github.com/example/shop/pull/812/files#diff-9f2cR12"><code>refund.ts:12</code></a><span>condensed</span></div>
+  <div class="code">
+    <span class="d">- if (order.payment === 'gift-card') return</span>
+    <span class="a">+ if (order.payment === 'gift-card') return creditGiftCard(order, amount)</span>
+  </div>
+</div></div></details>
+
+<h3 class="step-h"><i>2</i>An expired card asks before it is credited</h3>
+<p>A question that changed gets a drawing of each version, stacked.</p>
+<div class="flow" role="group" aria-label="Before: the refund button was hidden for a gift card.">
+  <div class="cap">Before</div>
+  <div class="step start"><b>Was it paid by gift card?</b></div>
+  <div class="go stem"></div>
+  <div class="fork">
+    <div><div class="go"><span>Yes</span></div><div class="step">No Refund button</div></div>
+    <div><div class="go"><span>No</span></div><div class="step">Refund button</div></div>
+  </div>
+</div>
+<div class="flow" role="group" aria-label="After: the button always shows, and the question is whether the gift card has expired. If so, staff confirm first.">
+  <div class="cap">After</div>
+  <div class="step start chg"><span class="mark" style="margin-inline:auto">~ Changed</span><b>Has the gift card expired?</b></div>
+  <div class="go stem"></div>
+  <div class="fork">
+    <div><div class="go"><span>Yes</span></div><div class="step add"><span class="mark">+ Added</span>Staff confirm, then the refund runs</div></div>
+    <div><div class="go"><span>No, or no gift card</span></div><div class="step">The refund runs</div></div>
+  </div>
 </div>
 
-<section>
-  <div class="eyebrow"><i style="--c:var(--success)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></i>The fix</div>
-  <h2>What the fix does to a selected pin</h2>
-  <div class="grid two" role="img" aria-label="Before: the selected pin, grown one and a half times, covers the ring of three provider logos behind it, and the popup tail ends 60 pixels above the pin's tip. After: the ring grows with the pin, lifts 10 pixels, its logos sit 53 degrees apart and clear of the pin's head, and the popup tail ends 90 pixels above the tip.">
-    <div class="mock">
-      <div class="cap">Before, v2.14.1 on main</div>
-      <svg viewBox="0 0 214 244" aria-hidden="true">
-        <rect class="pop" x="20" y="1" width="160" height="99" rx="10"/>
-        <path class="pop" d="M90 100h20l-10 10z"/>
-        <text x="100" y="56" font-size="11" text-anchor="middle">popup</text>
-        <g class="logo"><circle cx="71.1" cy="151.7" r="19.8"/><circle cx="128.9" cy="151.7" r="19.8"/><circle cx="100" cy="142" r="19.8"/></g>
-        <g class="bobs">
-          <path class="pin" transform="translate(100 230) scale(3) translate(-12 -32)" d="M12 0C5.4 0 0 5.4 0 12c0 8.4 11 19.3 11.3 19.6.2.2.5.4.7.4s.5-.1.7-.4C12.7 31.3 24 20.4 24 12 24 5.4 18.6 0 12 0z" stroke-width=".4"/>
-          <circle class="dot" cx="100" cy="170" r="12"/>
-        </g>
-        <g class="hid"><circle cx="71.1" cy="151.7" r="19.8"/><circle cx="128.9" cy="151.7" r="19.8"/><circle cx="100" cy="142" r="19.8"/></g>
-        <path class="meas" d="M204 110v120M200 110h8M200 230h8"/>
-        <text x="198" y="176" font-size="10.5" text-anchor="end">60 px</text>
-      </svg>
-      <div class="foot">The pin grows 1.5× from its tip and bobs. The ring stays at rest size behind it (dashed), so the top logo is hidden and the side ones mostly are.</div>
-    </div>
-    <div class="mock">
-      <div class="cap">After, this PR (v2.14.2)</div>
-      <svg viewBox="0 0 214 244" aria-hidden="true">
-        <rect class="pop" x="20" y="1" width="160" height="39" rx="10"/>
-        <path class="pop" d="M90 40h20l-10 10z"/>
-        <text x="100" y="25" font-size="11" text-anchor="middle">popup</text>
-        <g class="bobs">
-          <g class="logo"><circle cx="42.5" cy="126.7" r="29.7"/><circle cx="157.5" cy="126.7" r="29.7"/><circle cx="100" cy="98" r="29.7"/></g>
-          <g font-size="13" font-weight="600" text-anchor="middle"><text x="42.5" y="131">G</text><text x="100" y="102.5">aws</text><text x="157.5" y="131">O</text></g>
-          <path class="pin" transform="translate(100 230) scale(3) translate(-12 -32)" d="M12 0C5.4 0 0 5.4 0 12c0 8.4 11 19.3 11.3 19.6.2.2.5.4.7.4s.5-.1.7-.4C12.7 31.3 24 20.4 24 12 24 5.4 18.6 0 12 0z" stroke-width=".4"/>
-          <circle class="dot" cx="100" cy="170" r="12"/>
-        </g>
-        <path d="M204 50v180M200 50h8M200 230h8" fill="none" stroke="var(--success)"/>
-        <text x="198" y="200" font-size="10.5" text-anchor="end" font-weight="600" style="fill:var(--success)">90 px</text>
-      </svg>
-      <div class="foot">The ring reads the pin's <code>--pin-grow</code>: 1.5× bigger, lifted 10 px, logos 53° apart and about 3 px clear of the head. The popup tail starts 30 px higher.</div>
-    </div>
-  </div>
-  <p class="note">A drawing at 2× from the CSS values and the pin's SVG. Letters stand in for the provider logos.</p>
+<h2>What was checked</h2>
+<table>
+  <thead><tr><th>Ticket AC</th><th>Result</th><th>Evidence</th></tr></thead>
+  <tbody>
+    <tr><td><b>AC1</b> Refund to a gift card</td><td><span class="res ok">Met</span></td><td><a href="https://github.com/example/shop/pull/812/files#diff-9f2cR12"><code>refund.ts:12</code></a> and the capture below</td></tr>
+    <tr><td><b>AC2</b> Expired cards ask first</td><td><span class="res ok">Met</span></td><td><a href="https://github.com/example/shop/pull/812/files#diff-9f2cR44"><code>refund.spec.ts:44</code></a></td></tr>
+    <tr><td><b>AC3</b> Failed saves keep input</td><td><span class="res part">Partly</span></td><td>The amount does, the note doesn't: see the 🟠 finding</td></tr>
+  </tbody>
+</table>
+<h3>Other claims in the PR description</h3>
+<table>
+  <tbody>
+    <tr><td>Card refunds are unchanged</td><td><span class="res ok">Holds</span></td><td>That branch isn't in the diff</td></tr>
+    <tr><td>Refunds arrive within a minute</td><td><span class="res">Not checked</span></td><td>Needs a live gift card</td></tr>
+  </tbody>
+</table>
+<h3>The author's captures</h3>
+<div class="shots">
+  <figure><img src="/absolute/path/to/shots/refund-after.png" alt="An order paid by gift card, with the Refund button and the new balance"><figcaption><b>AC1</b> Order page, after the refund</figcaption></figure>
+</div>
+<h3>Not checked</h3>
+<p>Nothing was run locally or in a browser. No capture shows an expired card. The flow drawings are based on the diff.</p>
 
-  <div class="grid two shots" style="margin-top:16px">
-    <figure><img src="/absolute/path/to/shots/sp4-before.jpg" alt="Equinix São Paulo SP4 selected on v2.14.1: the pin covers its three provider logos"><figcaption><b>Before · SP4</b> Google, AWS and Oracle are behind the pin</figcaption></figure>
-    <figure><img src="/absolute/path/to/shots/sp4-after.jpg" alt="Equinix São Paulo SP4 selected after the fix: Google, AWS and Oracle logos fan out above the pin"><figcaption><b>After · SP4</b> the three logos fan out, clear of each other</figcaption></figure>
-  </div>
-  <p class="note">The author's captures from the PR, of Equinix São Paulo SP2 and SP4 (Chrome, localhost), cropped here to the pin. They predate the two camera commits. Nothing shows the hovered or linked state, a six-logo ring, a short map or a phone.</p>
-</section>
-
-<section>
-  <div class="eyebrow"><i style="--c:var(--warning)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4 3 20h18L12 4z"/><path d="M12 10v5M12 17.5v.5"/></svg></i>Findings</div>
-  <h2>Two things to ask for, neither blocking</h2>
-  <div class="spec">
-    <span class="muted">Ticket requirements, both met:</span>
-    <span>✅ <b>Long DC names</b> (shipped in <a href="https://github.com/megaport/web-monorepo/pull/4355/files#diff-870fa1dfe7097d0b6d49db26b1bce6bd767193c9ec629332dd7f3920b611e3c1R10">v2.13.5</a>)</span>
-    <span>✅ <b>The map shows the providers the list shows</b> (this PR, on top of v2.14.0)</span>
-  </div>
-
-  <div class="card or">
-    <div class="hd"><span class="sev">🟠 Should fix <small>Spec</small></span><span class="where"><a href="https://github.com/megaport/web-monorepo/blob/9bfb64915230f423d75835a7552a075bdd857df1/apps/widgets/src/enabled-locations-map/features/global-map-view/utilities/useCameraView.ts#L177-L194">useCameraView.ts:182</a> · <a href="https://github.com/megaport/web-monorepo/pull/4355/files#diff-b00fda839efb41692032a58124edcb884b90dfa536641bc3f579f55d09647f5eR152-R158">MapContainer.vue:158</a></span></div>
-    <h3>Picking a DC from the list while zoomed out leaves the popup 30 px too high</h3>
-    <p>The last two commits drop a ringed pin 30 px lower in the frame so the taller popup still fits. That only happens when the ring is already drawn at the moment of selection. <code>hasPinRing</code> is true only while the ring marker exists, which needs zoom 9 or closer, Cloud Mode off (no cloud provider filter) and the DC in view (<a href="https://github.com/megaport/web-monorepo/blob/9bfb64915230f423d75835a7552a075bdd857df1/apps/widgets/src/enabled-locations-map/features/global-map-view/utilities/useMarkerClusters.ts#L149-L171">useMarkerClusters.ts:149</a>).</p>
-    <p>The map opens at zoom 2. Pick a DC from the list there and the flight uses the old 120 px offset. It lands, the ring appears, the popup moves up 30 px, and nothing re-runs the camera, because no watcher reads <code>hasPinRing</code>.</p>
-    <div class="grid two frames" role="img" aria-label="Two map frames 600 pixels tall with a 320 pixel popup. When a pin whose ring is showing is clicked, 40 pixels remain above the popup, the same as in v2.14.1. When a location is picked from the list while zoomed out, 10 pixels remain.">
-      <div class="mock">
-        <div class="cap">Click a pin whose ring is showing</div>
-        <svg viewBox="0 0 200 250" aria-hidden="true">
-          <rect class="map" x=".5" y=".5" width="199" height="249" rx="6"/>
-          <rect class="ok" x="1" y="1" width="198" height="19" opacity=".35"/>
-          <text x="6" y="14" font-size="9">40 px</text>
-          <path class="mid" d="M0 150h200"/><text x="6" y="146" font-size="8">centre</text>
-          <rect class="pop" x="40" y="20" width="120" height="160" rx="6"/>
-          <path class="pop" d="M94 180h12l-6 6z"/>
-          <text x="100" y="104" font-size="10" text-anchor="middle">popup, 320 px</text>
-          <g class="logo"><circle cx="85.6" cy="199.2" r="7.4"/><circle cx="114.4" cy="199.2" r="7.4"/><circle cx="100" cy="192" r="7.4"/></g>
-          <path class="pin" transform="translate(100 225) scale(.75) translate(-12 -32)" d="M12 0C5.4 0 0 5.4 0 12c0 8.4 11 19.3 11.3 19.6.2.2.5.4.7.4s.5-.1.7-.4C12.7 31.3 24 20.4 24 12 24 5.4 18.6 0 12 0z"/>
-          <path class="meas" d="M176 180v45M172 180h8M172 225h8"/><text x="170" y="216" font-size="8.5" text-anchor="end">90</text>
-        </svg>
-        <div class="foot">Pin 150 px below centre, tail 90 px above it. <strong>40 px</strong> spare, the same as v2.14.1.</div>
-      </div>
-      <div class="mock bad">
-        <div class="cap">Pick it from the list while zoomed out</div>
-        <svg viewBox="0 0 200 250" aria-hidden="true">
-          <rect class="map" x=".5" y=".5" width="199" height="249" rx="6"/>
-          <rect class="warn" x="1" y="1" width="198" height="4"/>
-          <text x="6" y="16" font-size="9" font-weight="600" style="fill:var(--foreground)">10 px</text>
-          <path class="mid" d="M0 150h200"/><text x="6" y="146" font-size="8">centre</text>
-          <rect class="pop" x="40" y="5" width="120" height="160" rx="6"/>
-          <path class="pop" d="M94 165h12l-6 6z"/>
-          <text x="100" y="89" font-size="10" text-anchor="middle">popup, 320 px</text>
-          <g class="logo"><circle cx="85.6" cy="184.2" r="7.4"/><circle cx="114.4" cy="184.2" r="7.4"/><circle cx="100" cy="177" r="7.4"/></g>
-          <path class="pin" transform="translate(100 210) scale(.75) translate(-12 -32)" d="M12 0C5.4 0 0 5.4 0 12c0 8.4 11 19.3 11.3 19.6.2.2.5.4.7.4s.5-.1.7-.4C12.7 31.3 24 20.4 24 12 24 5.4 18.6 0 12 0z"/>
-          <path class="meas" d="M176 165v45M172 165h8M172 210h8"/><text x="170" y="201" font-size="8.5" text-anchor="end">90</text>
-        </svg>
-        <div class="foot">Pin 120 px below centre, the old offset, tail 90 px above it. <strong>10 px</strong> spare.</div>
-      </div>
-    </div>
-    <p>A 320 px popup then starts to lose its top, where the close button is, on a map shorter than about 580 px, against about 520 px on the click path. The spec passes a fixed <code>hasPinRing: true</code> (<a href="https://github.com/megaport/web-monorepo/pull/4355/files#diff-164487249afdcb74c39c498b469de8017fea6fb4ee1f7da8cba12bd3d2efa5f6R231-R244">useCameraView.spec.ts:231</a>), so nothing tests the ring appearing after the flight. The nearby-anchor view (<a href="https://github.com/megaport/web-monorepo/blob/9bfb64915230f423d75835a7552a075bdd857df1/apps/widgets/src/enabled-locations-map/features/global-map-view/utilities/useCameraView.ts#L219-L234">:219</a>) doesn't read the flag at all. CodeRabbit raised the same point in its <a href="https://github.com/megaport/web-monorepo/pull/4355#pullrequestreview-6358847214">second review</a> and it has no reply.</p>
-    <p class="note" style="margin-top:0">Traced in the code only. The frames are drawn at half size for a 600 px map, and leave out map padding and the tail's own height. To see it in a browser: <code>nx dev widgets</code>, open <code>localhost:8091/enabled-locations-map</code> (it needs a Mapbox token in the gitignored <code>dev-parameters.json</code>), zoom right out and pick Equinix São Paulo SP2 from the list.</p>
-    <div class="ask"><b>Ask:</b> base the clearance on where the flight lands. A single-location flight always ends zoomed in, so whether the DC has provider logos and Cloud Mode is off predicts whether the ring will appear. Re-running the frame once when the ring appears would also work. If it stays as it is, say so in the PR's Not checked list.</div>
-  </div>
-
-  <div class="card or">
-    <div class="hd"><span class="sev">🟠 Should fix <small>Spec</small></span><span class="where"><a href="https://github.com/megaport/web-monorepo/pull/4355">PR description</a></span></div>
-    <h3>The description covers the first commit only</h3>
-    <ul>
-      <li>"What changed" has no camera bullet, though <a href="https://github.com/megaport/web-monorepo/commit/e1e354d1fc88da558be53f45b81855c8340ab20d">e1e354d</a> and <a href="https://github.com/megaport/web-monorepo/commit/9bfb64915230f423d75835a7552a075bdd857df1">9bfb649</a> changed two camera moves: the frame that fits a site together with its linked sites, and the flight to a single location.</li>
-      <li>"Not checked" still says the camera headroom was not changed.</li>
-      <li>The Release paragraph says the website bump (<a href="https://github.com/megaport/megaport-website/pull/575">megaport-website#575</a>) goes to v2.14.1 and would move to v2.14.2. It already targets v2.14.2.</li>
-    </ul>
-    <div class="ask"><b>Ask:</b> add a Camera bullet, reword the small-viewport line to what is still unchecked, and update the website bump sentence.</div>
-  </div>
-
-  <div class="card ye">
-    <div class="hd"><span class="sev">🟡 Nits <small>Standards</small></span><span class="where"><a href="https://github.com/megaport/web-monorepo/pull/4355/files#diff-da3e52155a860e9e2b14de3ba53938a2d1e624f3fcbe99373e842801c8960424R184-R198">style.css:185 to 197</a> · <a href="https://github.com/megaport/web-monorepo/pull/4355/files#diff-34c36fd438d7e05a0bafc4a80ebf00503f2d99ad77ab4622ec10d485b97f9173R115">createPinElement.ts:115</a></span></div>
-    <ul>
-      <li><b>Copied values.</b> <code>9px</code> (<a href="https://github.com/megaport/web-monorepo/pull/4355/files#diff-da3e52155a860e9e2b14de3ba53938a2d1e624f3fcbe99373e842801c8960424R186">:186</a>) repeats the base logo font size at <a href="https://github.com/megaport/web-monorepo/blob/9bfb64915230f423d75835a7552a075bdd857df1/apps/widgets/src/enabled-locations-map/style.css#L302">:302</a>, and <code>1.6s ease-in-out</code> (<a href="https://github.com/megaport/web-monorepo/pull/4355/files#diff-da3e52155a860e9e2b14de3ba53938a2d1e624f3fcbe99373e842801c8960424R196-R198">:197</a>) repeats the pin's bob at <a href="https://github.com/megaport/web-monorepo/pull/4355/files#diff-da3e52155a860e9e2b14de3ba53938a2d1e624f3fcbe99373e842801c8960424R54-R57">:56</a>. The bob's distance already moved into <code>--pin-float-px</code>, and these two could follow it.</li>
-      <li><b>Near-synonym names.</b> <code>--pin-ring-rise</code> is the fixed 20 px from the pin's tip to the ring's centre, and <code>--pin-ring-lift</code> is how far growth moves the ring. Renaming the first to <code>--pin-ring-centre-height</code> would let the comment above it shrink.</li>
-    </ul>
-  </div>
-
-  <details class="bl" style="border-left:3px solid var(--info)">
-    <summary>🔵 5 notes <small>context, nothing to act on in this PR</small></summary>
-    <div class="in"><ul>
-      <li><b>Not live yet.</b> megaport.com loads v2.13.4 and rings arrived in v2.14.0, so visitors never saw this bug. Merging publishes nothing by itself: <a href="https://github.com/megaport/web-monorepo/actions/workflows/deploy-widgets.yml">Deploy Widgets</a> is a manual run.</li>
-      <li><b>Hand-worked clearance</b> (<a href="https://github.com/megaport/web-monorepo/pull/4355/files#diff-4b07852ebc78527486d20f628a14d714215a4f2b331c0a8925967610f6c5235eR102-R106">mapbox.ts:106</a>). The 30 px comes from four CSS values and leaves about 3 px between the top logo and the popup's tail: the logo peaks 86.9 px above the tip and the tail starts at 90. No spec can catch a mismatch, since the values live in CSS.</li>
-    </ul></div>
-  </details>
-  <p class="note">Standards were checked against <a href="https://github.com/megaport/web-monorepo/blob/9bfb64915230f423d75835a7552a075bdd857df1/AGENTS.md">AGENTS.md</a> and the rules for comments, tests, test-utils, styling, TypeScript and Vue components. Nothing beyond the two nits. One spec imports <code>screen</code> from <code>@testing-library/vue</code>, which the test-utils rule discourages, but 32 widget specs already do.</p>
-</section>
-
-<section>
-  <div class="eyebrow"><i style="--c:var(--success)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></i>To post</div>
-  <h2>Comments to post</h2>
-  <p class="muted">Click a block to select all of it, then copy.</p>
-  <div class="post">
-    <div class="fh"><b>Approval comment</b><span>GitHub markdown</span></div>
-    <pre class="sel">Nice one. Sharing a single `--pin-grow` between the pin and its ring keeps the two in step from one value, and growing the logos through font size is a neat way around the blurry scaled layer. The specs for the below-pin and bubble popups cover the edges I'd have checked. LGTM 👍</pre>
-  </div>
-  <div class="post">
-    <div class="fh"><b>Optional inline comment</b><span>on useCameraView.ts:182</span></div>
-    <pre class="sel">Picking a ringed DC from the list while zoomed out still flies with the old 120 px offset, since the ring isn't drawn until the flight lands, so the popup ends up 30 px higher than when you click the pin. Could the clearance come from the destination (the DC has providers and Cloud Mode is off)? CodeRabbit flagged the same line.</pre>
-  </div>
-  <div class="post">
-    <div class="fh"><b>Optional comment</b><span>on the PR description</span></div>
-    <pre class="sel">The description still only covers the first commit. Could you add a Camera bullet, reword the small-viewport line under Not checked, and update the megaport-website#575 sentence? It already targets v2.14.2.</pre>
-  </div>
-</section>
-
-<section>
-  <div class="eyebrow"><i style="--c:var(--info)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 7-5 5 5 5M16 7l5 5-5 5"/></svg></i>How it works</div>
-  <h2>The ring reads its pin's state and grows through font size and radius</h2>
-
-  <h3><span class="n">1</span>The pin's state is mapped onto its ring</h3>
-  <p>A ring marker has its own id, built from its providers. The new code looks the ring up by location id and hands <code>useMarkers</code> the ring's id, which then writes the same <code>data-pin-*</code> attributes it writes on pins.</p>
-  <div class="diff">
-    <div class="fh"><a href="https://github.com/megaport/web-monorepo/blob/9bfb64915230f423d75835a7552a075bdd857df1/apps/widgets/src/enabled-locations-map/features/global-map-view/ui/MapContainer.vue#L152-L174">MapContainer.vue:152</a><span>condensed</span></div>
-    <div class="code">
-      <span class="a">+ const pinRingIdByLocationId = computed(() =&gt; new Map(pinRingLocations.value.map(ring =&gt; [ring.clusterId, ring.id])))</span>
-      <span class="a">+ const selectedPinRingId = computed(() =&gt; pinRingIdOf(props.selectedId))</span>
-      <span class="a">+ const hasSelectedPinRing = computed(() =&gt; selectedPinRingId.value !== null)</span>
-      <span>  useMarkers&lt;ClusteredLocation&gt;({</span>
-      <span>    locations: pinRingLocations,</span>
-      <span class="a">+   selectedId: selectedPinRingId,</span>
-      <span class="a">+   hoveredId: hoveredPinRingId,</span>
-      <span class="a">+   highlightedIds: highlightedPinRingIds,</span>
-      <span>    className: 'mp-pin-ring-marker',</span>
-      <span>  })</span>
-    </div>
-  </div>
-
-  <!-- Step 2 had a second diff block, built the same way. -->
-
-  <h3><span class="n">2</span>Logos sit 53° apart, up from 37°</h3>
-  <p>This applies to every lone pin, selected or not. Six slots (five logos and a <code>+N</code> chip) hit the 240° cap and use 48° (<a href="https://github.com/megaport/web-monorepo/pull/4355/files#diff-34c36fd438d7e05a0bafc4a80ebf00503f2d99ad77ab4622ec10d485b97f9173R134-R141">createPinElement.ts:134</a>). The gap between two neighbouring logos on a selected pin:</p>
-  <div class="bars" role="img" aria-label="Gap between neighbouring logos on a selected pin by step angle: 37 degrees overlaps by 6.9 pixels, 48 degrees overlaps by 0.4, 50 degrees leaves 0.7, 53 degrees leaves 2.4, 55 degrees leaves 3.5.">
-    <div class="bar"><span>37° (v2.14.1)</span><span class="track"><i class="neg" style="width:49.3%"></i></span><span>−6.9 px</span></div>
-    <div class="bar"><span>48° (six slots)</span><span class="track"><i class="neg" style="width:2.9%"></i></span><span>−0.4 px</span></div>
-    <div class="bar"><span>50°</span><span class="track"><i class="pos" style="width:5%"></i></span><span>+0.7 px</span></div>
-    <div class="bar pick"><span>53° (chosen)</span><span class="track"><i class="pos" style="width:17.1%"></i></span><span>+2.4 px</span></div>
-    <div class="bar"><span>55°</span><span class="track"><i class="pos" style="width:25%"></i></span><span>+3.5 px</span></div>
-  </div>
-  <p class="note">The bars are computed: 2 × 36 px × sin(step ÷ 2) between centres, less a 29.7 px circle.</p>
-
-  <details>
-    <summary>Claims in the PR description <small>11 hold, 1 not checked</small></summary>
-    <div class="in"><table>
-      <thead><tr><th>Claim</th><th>Checked against</th><th>Result</th></tr></thead>
-      <tbody>
-        <tr><td>Follow-up to the PR that added the lone-pin ring</td><td><a href="https://github.com/megaport/web-monorepo/pull/4253">#4253</a> merged on 14 December and added it</td><td>✅</td></tr>
-        <tr><td>Chrome draws a scaled layer at rest size and stretches it, which blurred the logos</td><td>Browser behaviour. The code matches the workaround described</td><td>Not checked</td></tr>
-        <tr><td>All widget specs pass</td><td><a href="https://github.com/megaport/web-monorepo/actions/runs/49628141581/job/152842382920">unit-test-other</a>: 68 files, 800 tests</td><td>✅</td></tr>
-      </tbody>
-    </table></div>
-  </details>
-</section>
-
-<section>
-  <div class="eyebrow"><i style="--c:var(--muted-foreground)"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></i>Reference</div>
-  <h2>Links and terms</h2>
-  <div class="links">
-    <div><a href="https://github.com/megaport/web-monorepo/pull/4253">#4253</a></div><div>The merged PR that added the lone-pin ring (v2.14.0 and v2.14.1)</div>
-    <div><a href="https://github.com/megaport/megaport-website/pull/575">megaport-website#575</a></div><div>The draft website bump from v2.13.4 to v2.14.2, to merge once this is published</div>
-    <div><a href="https://claude.ai/artifact/JbydwvDEApWiAh8pUTqKFz">Full review page</a></div><div>The longer artefact version, with the release steps and the files to read first</div>
-  </div>
-
-  <details>
-    <summary>Terms used above <small>for anyone new to the widget</small></summary>
-    <div class="in"><table class="terms">
-      <tbody>
-        <tr><td>Lone pin</td><td>A data centre (DC) drawn as its own red pin. That happens from zoom 9 inward. Further out, nearby DCs merge into a bubble, a numbered circle.</td></tr>
-        <tr><td>Provider ring</td><td>Small round logos of the cloud providers a DC connects to, fanned around the top of its pin. Lone pins have had one since v2.14.0. It is a separate map marker stacked under the pin.</td></tr>
-        <tr><td>Cloud Mode</td><td>A cloud provider filter is on. Every DC is then a bubble with its own ring, so lone-pin rings don't exist.</td></tr>
-      </tbody>
-    </table></div>
-  </details>
-  <p class="note">Not checked: nothing was run in a browser, so the camera finding is a code trace. Tests were not run locally; the CI run was read. Chrome's layer behaviour was not verified. The live version (v2.13.4) is taken from the website bump's description.</p>
-</section>
+<h2>Background</h2>
+<details><summary>🔵 1 note <span>nothing to change in this PR</span></summary><div><ul>
+  <li><b>Partial refunds are next.</b> <a href="https://example.atlassian.net/browse/SHOP-219">SHOP-219</a> covers splitting a refund between a gift card and a bank card.</li>
+</ul></div></details>
+<details><summary>Related tickets and specs <span>2 links</span></summary><div><ul>
+  <li><a href="https://example.atlassian.net/browse/SHOP-190">SHOP-190</a>: the epic, Gift cards</li>
+  <li><a class="ep" href="https://github.com/example/shop/blob/3ac91d7/openapi/orders.yaml#L40"><b class="write">POST</b>&nbsp;<span>/gift-cards/<wbr><i>{cardId}</i>/<wbr>credits</span></a>: credits one card and returns its new balance</li>
+</ul></div></details>
 
 </body>
 </html>
