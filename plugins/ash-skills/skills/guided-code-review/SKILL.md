@@ -61,11 +61,13 @@ AC and check status use ✅ met or passing · ⚠️ partly, or unproven until l
 **Git refs.** Fetch into a bare repo under a private namespace, so no working tree or branch is touched. Use an existing bare mirror if there is one (eg `~/workspaces/.mirrors/<repo>.git`). Otherwise make a blobless bare clone in the scratchpad (`git clone --bare --filter=blob:none`).
 
 ```bash
-H=refs/review/<N>/head
-git -C $M fetch -q origin +refs/heads/<base>:refs/review/<N>/base +refs/pull/<N>/head:${H}
+git -C $M fetch -q origin +refs/heads/<base>:refs/review/<N>/base +refs/pull/<N>/head:refs/review/<N>/head
+B=$(git -C $M rev-parse refs/review/<N>/base); H=$(git -C $M rev-parse refs/review/<N>/head); echo "$B $H"
 ```
 
-Diff `refs/review/<N>/base...${H}`, and check that its file count matches `gh`'s `files`. A stale base pulls in other people's merged work.
+`H` must equal `headRefOid`; if it doesn't, the author has pushed, so gather the PR again. From here on use those two SHAs, not the refs: another review of the same PR can move the refs while this one runs.
+
+Diff `${B}...${H}`, and check that its file count matches `gh`'s `files`. A stale base pulls in other people's merged work.
 
 **Screenshots.** If the PR body has images, fetch them so the page can show them. The plain `github.com/user-attachments/…` links answer a script with a sign-in page, so read the signed links from the rendered body instead and download them straight away, because they expire within minutes:
 
@@ -94,7 +96,7 @@ Save each with `curl -sSL -o <scratchpad>/shots/pr-<i>.png "<url>"`, check it's 
 
 Use `mattpocock-skills:code-review` with the fixed point and spec you already have:
 
-- **Diff**: `refs/review/<N>/base...${H}` in the mirror. Read files with `git show "${H}:<path>"`.
+- **Diff**: `${B}...${H}` in the mirror. Read files with `git show "${H}:<path>"`.
 - **Spec**: the Jira ticket.
 - **Standards**: root and per-app or per-lib `AGENTS.md` and `CLAUDE.md`, plus `.claude/rules/*`. These may exist only on disk in a local checkout. If so, read them there and say so.
 
