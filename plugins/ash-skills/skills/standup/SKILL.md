@@ -165,12 +165,12 @@ In this order, empty ones omitted. A ticket appears in one block only, apart fro
 4. **`New date:`** only when a date from the last standup has slipped (Step 1.9): what was said, then the new date. Take the new date from something the user wrote since. With no source, leave `____` for the user to fill in. Never guess one.
 5. **`I need:`** only when the user's own work can't go on or finish without someone. Say what and from whom ("Priya's backend PR merged", "a reviewer", "Priya, does the orders endpoint already return cancelled orders?"). A blocked ticket always has one.
 
-**A row in Done or in QA** is the key and one sentence. **A note** is a short topic, its key when it has one, and one or two sentences to say if it comes up.
+**A row in Done or in QA** is the key and one sentence: what's finished, and who has it now if someone does. **A note** is one point: a short topic, its key when it has one, and one or two sentences to say if it comes up. Two unrelated points are two notes.
 
 #### Wording
 
 - First person, as the user would say it: "I found", "I'm building", "I've planned it", "I need". Every sentence can be read out as written.
-- **One point per line.** The user looks down at this mid-sentence, so each line has to make sense on its own. Two findings, open points or PRs joined by "and" or a comma are two bullets. A point and its reason or result stay together ("saved carts keep the old tax rate, so I'm fixing that first"). An open point says who it affects and when, so the user can explain it from the line alone.
+- **One point per line**, in every block. The user looks down at this mid-sentence, so each line has to make sense on its own, without the line above it ("Next, I'm adding…", never "After that…"). Two findings, open points or PRs joined by "and" or a comma are two bullets. A point and its reason or result stay together ("saved carts keep the old tax rate, so I'm fixing that first"). An open point says who it affects and when, so the user can explain it from the line alone.
   - Blended: "What I'm settling is how the list handles a card that fails to load, and skipping the expiry warning for support staff."
   - Split: "I'm working out whether support staff should see the expiry warning when they add a card for a customer." Then: "I'm also deciding what the list shows when a card fails to load."
 - Plain words. No endpoints, field names, flag names, component names, Jira field values or metadata; say what they mean for the people in the room.
@@ -220,7 +220,7 @@ Both are shapes, not content to reuse: keys, statuses, names and dates always co
 **In progress · [PROJ-101]({JIRA_SERVER}/browse/PROJ-101)**
 I'm building the saved cards list, and it's about halfway.
 - I found that saved carts keep the old tax rate, so I'm fixing that first.
-- After that, I'm adding a way to delete a card.
+- Next, I'm adding a way to delete a card.
 - **New date:** on Monday I said end of day. It'll now be ____.
 
 **Ready for review · [PROJ-102]({JIRA_SERVER}/browse/PROJ-102) · [#130]({PR_URL})**
@@ -234,7 +234,7 @@ I can't build the cancel flow yet.
 - **I need:** Priya's backend PR merged.
 
 **Done or in QA**
-- [PROJ-107]({JIRA_SERVER}/browse/PROJ-107): I fixed the refund reasons showing in the wrong order. Jordan has it for QA.
+- [PROJ-107]({JIRA_SERVER}/browse/PROJ-107): My fix for the order of the refund reasons is with Jordan for QA.
 - Reviews: I approved Sam's order history change ([#412]({PR_URL})).
 
 **Notes**
