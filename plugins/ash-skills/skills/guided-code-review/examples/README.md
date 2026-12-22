@@ -21,6 +21,6 @@ The reviews:
 | [`change-chart-flow-diff.html`](change-chart-flow-diff.html) | A chart, a flow and a short diff | Limits or sizes changed, or a flow that is new in the PR. For a flow that changed, use `chat-page.html` |
 | [`claims-checked.html`](claims-checked.html) | A condensed diff and the claims checked | The PR description states causes, sizes or "same as X" |
 | [`findings.html`](findings.html) | AC cards and finding cards | Always. Shows should-fix with an Ask:, notes, and runs folded away |
-| [`approval.html`](approval.html) | Approval comment with a Copy button | Nothing blocks |
+| [`approval.html`](approval.html) | Approval comment with a Copy button | Nothing blocks, and the author has something to act on |
 
 `chat-page.html` is a complete page, and the section order in `SKILL.md` follows it. The other HTML files are fragments from Artifact pages with older section names: each starts with a comment on its scenario, then its own CSS on top of `page-base.html`, its markup and any script. They still show how a section is built, so in T3 borrow the structure and take the styling from `chat-page.html`. Links in them point at real PRs, runs and files at the reviewed head SHA, so treat their content as an illustration of that review, not as facts about yours.

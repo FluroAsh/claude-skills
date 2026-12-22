@@ -1,6 +1,6 @@
 # Terminal summary examples
 
-The terminal summary is a pointer to the review page, not a copy of it. It answers "can I approve, what do I need to ask, and where's the detail", in this order: the at-a-glance table, one line on what the PR does, the 🔴 and 🟠 findings with their asks, the approval comment, the page link, and what wasn't checked. Notes and nits appear only as a count.
+The terminal summary is a pointer to the review page, not a copy of it. It answers "can I approve, what do I need to ask, and where's the detail", in this order: the at-a-glance table, one line on what the PR does, the 🔴 and 🟠 findings with their asks, the approval comment (or "Approve with no comment"), the page link, and what wasn't checked. Notes and nits appear only as a count.
 
 Two examples follow. They're a guide to length and tone, not text to reuse.
 
@@ -30,7 +30,7 @@ Plus 1 nit and 3 notes on the page.
 
 **Approval comment**
 
-> Nice fix. Threading a budget through `fitText` rather than adding a second renderer kept the retry to a few lines, and the second-refusal spec pins down that nothing gets saved on a double failure. LGTM 👍
+> LGTM. Step 2 in the description says 2.8.1, but `tools/i18n` is at 2.10.0 on main.
 
 📄 **Full review:** https://claude.ai/artifact/TYkz1conJjgQhmecGZTkdC (background on the plan card, the failing runs, the retry flow, and every finding)
 
@@ -54,9 +54,7 @@ _Not checked: tests not run locally, CI logs opened only for the failing transla
 
 **To raise:** nothing. 2 notes on the page.
 
-**Approval comment**
-
-> Nice catch tracing it back to #3935. Swapping the flex `div` for `MpHStack` fixes the gap and follows the design-system rule in one go, and matching `LocationModeSelect`'s shape keeps the two selectors consistent. LGTM 👍
+**Approve with no comment.**
 
 📄 **Full review:** https://claude.ai/artifact/FmXLodRN4vTRVJ9TTB3Rts (before/after, the PR's screenshot, routes to check, claims checked)
 
