@@ -2,7 +2,7 @@
 Scenario: an invented one, for a shop (no real PR behind it). A whole review page as shown in a
 T3 Code thread with html_render: a PR adds gift card refunds, and has one should-fix finding.
 Use it as the base for the in-thread page. The CSS uses T3's theme variables and sets no page
-background, and nothing needs a script. The URLs and the image path are placeholders, and the
+background, and only the Copy buttons use a script. The URLs and the image path are placeholders, and the
 page is shortened: a real one has more steps, checks, notes and captures.
 
 Outside T3, copy the blocks you need and define their variables from page-base.html:
@@ -13,8 +13,9 @@ Outside T3, copy the blocks you need and define their variables from page-base.h
 How to build the parts:
 - .verdict takes its colour from --tone: success for Approve, warning for Approve with changes,
   destructive for Request changes.
-- .find is a finding. Its comment to post sits inside it. Orange is should fix; set border-color
-  to var(--destructive) for blocking, and to the neutral mix used here for nits.
+- .find is a finding card: .red blocking, .or should fix, .ye nits. .kind is its header strip, and
+  .body holds the rest, with the comment to post last. The same classes colour the .tally.
+- .post is a comment to post, with a Copy button. The script at the end of the page runs it.
 - .ep is an endpoint: a method badge and the path, linked to its spec. .read is GET, .write is
   every other method. Put <wbr> after each slash and <i> around each {param}.
 - a > code is a file, function, type or flag, linked to its line. Plain code is only for values.
@@ -41,13 +42,7 @@ the picture, headings and words for the PR in front of you.
   h2 { margin: 44px 0 16px; padding-top: 20px; border-top: 2px solid color-mix(in srgb, var(--foreground) 30%, var(--background)); font-size: 19px; line-height: 1.3; }
   h3 { margin: 28px 0 6px; font-size: 15px; line-height: 1.4; }
   h2 + h3 { margin-top: 0; }
-  .find { margin: 0 0 24px; padding: 2px 0 2px 16px; border-left: 4px solid var(--warning); }
-  .find h3 { margin-top: 0; }
-  .find > :last-child { margin-bottom: 0; }
-  .kind { margin: 0; font-size: 12.5px; color: var(--muted-foreground); } .kind b { color: var(--foreground); }
   .find ul { margin: 0; padding-left: 18px; } li { margin-bottom: 8px; }
-  .lab { margin: 16px 0 6px; font-size: 13px; font-weight: 600; } .lab span { font-weight: 400; color: var(--muted-foreground); }
-  .sel { margin: 0 0 12px; padding: 12px 14px; border-radius: var(--radius); background: var(--code-background); font: 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; cursor: text; }
   details { border-top: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--background)); }
   details:last-of-type { border-bottom: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--background)); }
   summary { cursor: pointer; padding: 10px 0; font-weight: 600; } summary span { font-weight: 400; color: var(--muted-foreground); }
@@ -113,10 +108,6 @@ the picture, headings and words for the PR in front of you.
   .verdict { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 12px 24px; align-items: center; margin: 0; padding: 14px 16px; border: 1px solid var(--tone); border-left-width: 5px; border-radius: var(--radius); background: color-mix(in srgb, var(--tone) 12%, var(--background)); --tone: color-mix(in srgb, var(--success) 62%, var(--foreground)); }
   .verdict > div > b { font-size: 17px; }
   .verdict p { margin: 2px 0 0; }
-  .verdict ul { display: flex; gap: 16px; margin: 0; padding: 0; list-style: none; }
-  .verdict li { margin: 0; font-size: 12px; white-space: nowrap; }
-  .verdict li b { display: block; font-size: 20px; line-height: 1.2; }
-  .verdict .zero { color: var(--muted-foreground); }
   .facts { display: grid; grid-template-columns: repeat(5, auto); justify-content: space-between; gap: 12px 16px; margin: 16px 0 0; font-size: 13.5px; }
   .facts dt { font-size: 12px; color: var(--muted-foreground); }
   .facts dd { margin: 0; font-weight: 600; }
@@ -136,6 +127,34 @@ the picture, headings and words for the PR in front of you.
   .res.ok { --t: color-mix(in srgb, var(--success) 62%, var(--foreground)); } .res.ok::before { content: "✓ "; }
   .res.part { --t: color-mix(in srgb, var(--warning) 62%, var(--foreground)); } .res.part::before { content: "~ "; }
   @media (max-width: 640px) { .verdict { grid-template-columns: minmax(0, 1fr); } .facts { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+  /* severity: one colour each, used by the tally, the finding cards and the notes */
+  .red { --c: color-mix(in srgb, var(--destructive) 62%, var(--foreground)); }
+  .or { --c: color-mix(in srgb, var(--warning) 75%, var(--foreground)); }
+  .ye { --c: color-mix(in srgb, var(--foreground) 65%, var(--background)); }
+  .bl { --c: color-mix(in srgb, var(--info) 62%, var(--foreground)); }
+  .tally { display: grid; grid-template-columns: repeat(4, 74px); margin: 0; padding: 0; list-style: none; text-align: center; }
+  .tally li { margin: 0; padding: 2px 0; font-size: 12px; line-height: 1.3; white-space: nowrap; }
+  .tally li + li { border-left: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--background)); }
+  .tally b { display: block; margin-bottom: 2px; color: var(--c); font-size: 22px; line-height: 1.2; font-variant-numeric: tabular-nums; }
+  .tally .zero, .tally .zero b { color: var(--muted-foreground); }
+  /* finding cards */
+  .find { margin: 0 0 16px; border: 1px solid color-mix(in srgb, var(--c) 60%, var(--background)); border-left: 5px solid var(--c); border-radius: var(--radius); overflow: hidden; }
+  .kind { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 10px; margin: 0; padding: 9px 16px; background: color-mix(in srgb, var(--c) 13%, var(--background)); font-size: 12.5px; }
+  .kind b { padding: 1px 10px; border-radius: 999px; background: var(--c); color: var(--background); font-size: 12px; }
+  .kind > :last-child:not(b):not(span) { margin-left: auto; }
+  .body { padding: 14px 16px 16px; }
+  .body > :first-child { margin-top: 0; } .body > :last-child { margin-bottom: 0; }
+  .body h3 { margin-bottom: 8px; font-size: 16px; }
+  .dot { display: inline-block; width: 9px; height: 9px; margin-right: 7px; border-radius: 999px; background: var(--c); }
+  /* comments to post */
+  .post { margin: 16px 0; border: 1px solid color-mix(in srgb, var(--foreground) 22%, var(--background)); border-radius: var(--radius); overflow: hidden; }
+  .post > div { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 7px 8px 7px 14px; background: color-mix(in srgb, var(--foreground) 8%, var(--background)); font-size: 13px; }
+  .post div span { color: var(--muted-foreground); }
+  .copy { padding: 4px 12px; border: 1px solid color-mix(in srgb, var(--foreground) 60%, var(--background)); border-radius: 6px; background: var(--background); color: var(--foreground); font: 600 12px var(--font-sans); cursor: pointer; white-space: nowrap; }
+  .copy:hover { background: color-mix(in srgb, var(--foreground) 14%, var(--background)); }
+  .copy:focus-visible { outline: 2px solid var(--ring); outline-offset: 2px; }
+  .sel { margin: 0; padding: 12px 14px; background: var(--code-background); font: 13px/1.6 var(--font-mono); white-space: pre-wrap; overflow-wrap: anywhere; user-select: all; -webkit-user-select: all; cursor: text; }
+  @media (max-width: 640px) { .tally { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
 </style>
 </head>
 <body>
@@ -144,7 +163,7 @@ the picture, headings and words for the PR in front of you.
   <h1>Refunds for orders paid by gift card</h1>
   <p class="lede">An order paid by gift card had no Refund button, so staff credited the card by hand. The button now shows, and a refund goes straight back onto the card.</p>
   <div class="verdict"><div><b>✓ Approve</b><p>The refund is sound. One question first: may a refused order note drop what staff typed?</p></div>
-    <ul aria-label="Findings by severity"><li class="zero"><b>0</b>🔴 blocking</li><li><b>1</b>🟠 should fix</li><li><b>1</b>🟡 nit</li><li><b>1</b>🔵 note</li></ul></div>
+    <ul class="tally" aria-label="Findings by severity"><li class="red zero"><b>0</b>blocking</li><li class="or"><b>1</b>should fix</li><li class="ye"><b>1</b>nit</li><li class="bl"><b>1</b>note</li></ul></div>
   <dl class="facts">
     <div><dt>Pull request</dt><dd><a href="https://github.com/example/shop/pull/812">#812</a><span>by sam-example</span></dd></div>
     <div><dt>Ticket</dt><dd><a href="https://example.atlassian.net/browse/SHOP-204">SHOP-204</a><span>Refund gift cards</span></dd></div>
@@ -155,8 +174,9 @@ the picture, headings and words for the PR in front of you.
 </header>
 
 <h2>What to ask and post</h2>
-<div class="find">
-  <p class="kind">🟠 <b>Should fix</b> · Spec · <a href="https://github.com/example/shop/blob/3ac91d7/src/orders/NoteEditor.vue#L31-L40"><code>NoteEditor.vue:34</code></a></p>
+<div class="find or">
+  <div class="kind"><b>Should fix</b><span>Spec</span><a href="https://github.com/example/shop/blob/3ac91d7/src/orders/NoteEditor.vue#L31-L40"><code>NoteEditor.vue:34</code></a></div>
+  <div class="body">
   <h3>A refused order note loses what staff typed, and AC3 says it shouldn't</h3>
   <p>AC3 says "a failed save keeps the values entered". The amount does. The note uses an editor shared by every order, and on any error it calls <a href="https://github.com/example/shop/blob/3ac91d7/src/orders/NoteEditor.vue#L36"><code>restore()</code></a>.</p>
   <div class="flow" role="group" aria-label="Refused amount: the form shows the reason and keeps the amount. Refused note: the editor restores the old note, so the typed one is lost.">
@@ -165,15 +185,18 @@ the picture, headings and words for the PR in front of you.
     <div class="row"><div class="step"><b>Note refused</b><a class="ep" href="https://github.com/example/shop/blob/3ac91d7/openapi/orders.yaml#L40"><b class="write">PATCH</b>&nbsp;<span>/orders/<wbr><i>{orderId}</i></span></a> answers 409</div><div class="to"></div><div class="step">The editor puts the old note back</div><div class="to"></div><div class="step bad"><b>⚠️ Input lost</b>A toast shows the reason</div></div>
   </div>
   <p><b>Ask:</b> confirm the revert is fine, then reword AC3. Keeping the typed note would change the editor for every order, which is out of scope here.</p>
-  <p class="lab">Comment to post <span>optional, click to select</span></p>
-  <pre class="sel">AC3 says a failed save keeps the values entered, but a refused note puts the old one back ([`NoteEditor`](https://github.com/example/shop/blob/3ac91d7/src/orders/NoteEditor.vue#L31-L40) restores it on error, same as every other order). Is that OK here? If so, could we reword AC3?</pre>
+  <div class="post"><div><p style="margin:0"><b>Comment to post</b><span> · optional</span></p><button class="copy" type="button">Copy</button></div>
+  <pre class="sel">AC3 says a failed save keeps the values entered, but a refused note puts the old one back ([`NoteEditor`](https://github.com/example/shop/blob/3ac91d7/src/orders/NoteEditor.vue#L31-L40) restores it on error, same as every other order). Is that OK here? If so, could we reword AC3?</pre></div>
+  </div>
 </div>
-<div class="find" style="border-color:color-mix(in srgb, var(--foreground) 35%, var(--background))">
-  <p class="kind">🟡 <b>1 nit</b> · Standards</p>
+<div class="find ye">
+  <div class="kind"><b>1 nit</b><span>Standards</span></div>
+  <div class="body">
   <ul><li><b>A doc line is now untrue.</b> <a href="https://github.com/example/shop/blob/3ac91d7/src/orders/payment.ts#L9"><code>payment.ts:9</code></a> still says a gift card can't be refunded.</li></ul>
+  </div>
 </div>
-<p class="lab">Approval comment <span>click to select</span></p>
-<pre class="sel">Nice and small. Adding gift cards as one more branch leaves the card and bank refunds alone, and the test for a card that has expired covers the edge I'd have checked. LGTM 👍</pre>
+<div class="post"><div><p style="margin:0"><b>Approval comment</b></p><button class="copy" type="button">Copy</button></div>
+  <pre class="sel">Nice and small. Adding gift cards as one more branch leaves the card and bank refunds alone, and the test for a card that has expired covers the edge I'd have checked. LGTM 👍</pre></div>
 
 <h2>What changed</h2>
 <h3 class="step-h"><i>1</i>A gift card refund has its own branch</h3>
@@ -223,7 +246,7 @@ the picture, headings and words for the PR in front of you.
   <tbody>
     <tr><td><b>AC1</b> Refund to a gift card</td><td><span class="res ok">Met</span></td><td><a href="https://github.com/example/shop/pull/812/files#diff-9f2cR12"><code>refund.ts:12</code></a> and the capture below</td></tr>
     <tr><td><b>AC2</b> Expired cards ask first</td><td><span class="res ok">Met</span></td><td><a href="https://github.com/example/shop/pull/812/files#diff-9f2cR44"><code>refund.spec.ts:44</code></a></td></tr>
-    <tr><td><b>AC3</b> Failed saves keep input</td><td><span class="res part">Partly</span></td><td>The amount does, the note doesn't: see the 🟠 finding</td></tr>
+    <tr><td><b>AC3</b> Failed saves keep input</td><td><span class="res part">Partly</span></td><td>The amount does, the note doesn't: see the finding above</td></tr>
   </tbody>
 </table>
 <h3>Other claims in the PR description</h3>
@@ -241,7 +264,7 @@ the picture, headings and words for the PR in front of you.
 <p>Nothing was run locally or in a browser. No capture shows an expired card. The flow drawings are based on the diff.</p>
 
 <h2>Background</h2>
-<details><summary>🔵 1 note <span>nothing to change in this PR</span></summary><div><ul>
+<details><summary class="bl"><i class="dot"></i>1 note <span>nothing to change in this PR</span></summary><div><ul>
   <li><b>Partial refunds are next.</b> <a href="https://example.atlassian.net/browse/SHOP-219">SHOP-219</a> covers splitting a refund between a gift card and a bank card.</li>
 </ul></div></details>
 <details><summary>Related tickets and specs <span>2 links</span></summary><div><ul>
@@ -249,5 +272,17 @@ the picture, headings and words for the PR in front of you.
   <li><a class="ep" href="https://github.com/example/shop/blob/3ac91d7/openapi/orders.yaml#L40"><b class="write">POST</b>&nbsp;<span>/gift-cards/<wbr><i>{cardId}</i>/<wbr>credits</span></a>: credits one card and returns its new balance</li>
 </ul></div></details>
 
+<script>
+// The text is selectable without this. If the frame blocks the clipboard, the comment is left selected.
+document.querySelectorAll('.copy').forEach(button => button.addEventListener('click', async () => {
+  const text = button.closest('.post').querySelector('.sel')
+  getSelection().selectAllChildren(text)
+  let copied = false
+  try { copied = document.execCommand('copy') } catch {}
+  if (!copied) try { await navigator.clipboard.writeText(text.textContent); copied = true } catch {}
+  button.textContent = copied ? 'Copied' : 'Selected: press ⌘C'
+  setTimeout(() => { button.textContent = 'Copy' }, 2500)
+}))
+</script>
 </body>
 </html>

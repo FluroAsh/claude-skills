@@ -123,9 +123,10 @@ Page rules:
 
 - Say each fact once, in the section it belongs to. No "see the drawing above", and no caveats in grey notes around the page: they go under Not checked.
 - Prose, tables and drawings share one width. Don't cap the line length of paragraphs on their own.
-- Keep the styling quiet, so what matters stands out: only findings have a coloured edge, and only drawings and the verdict sit in a panel.
+- Keep the styling quiet, so what matters stands out: only the verdict and the finding cards have a coloured edge. A card has a header strip with its severity, axis and location, and its comment to post sits inside it.
 - An endpoint is always the `.ep` style from `chat-page.html`: a method badge and the path, linked. A file, function or type is linked code. Plain code is only for values and field names.
-- Findings are blocks, not a `Severity | Where | Finding` table.
+- On the page, show severity as a word with its colour, and leave the emoji marks for the terminal summary. The tally's four counts are centred in columns of equal width.
+- Findings are cards, not a `Severity | Where | Finding` table.
 - Never put two wide tables side by side. Text columns must wrap.
 - A diff marks added and removed lines with `+` and `-` as well as colour, and wraps long lines.
 - Anything collapsed is a `<details>`, so it opens without a script.
@@ -161,7 +162,7 @@ First find out whether the thread is full-access: send a one-image test page to 
 
 Don't embed screenshots as base64 in an inline page. A size that's safe to type comes out blurry, and one mistyped character breaks the image. When the thread isn't full-access, say so once in the reply: switching it to full access gives a sharper page.
 
-- **Comments to post.** Each block is a `<pre>` with `user-select: all`, so one click selects the whole comment. Don't rely on a script for copying.
+- **Comments to post.** Each is a `.post` block with a **Copy** button and a `<pre>` with `user-select: all`. The script in `chat-page.html` copies the text, and leaves it selected if the frame blocks the clipboard, so a click on the text still works without it.
 - **File links.** T3 hands a link clicked on the page to its chat link handler. A PR Files changed anchor (see Link everything) opens T3's PR view at the file and lines, as long as Settings › Integrations › "Open pull requests in T3 Code" is on, which is the default. Any other link opens in a browser: the page passes only `http(s)` links to T3, and no link from it reaches the file viewer. So in the reply, give each line the page links outside the diff (a 🔴 or 🟠 finding, or a line a nit points at) as a markdown link to the absolute path in the local checkout, with the line after a colon: `[useDiagramHostedPorts.ts:90](/Users/me/repo/apps/portal/src/composables/useDiagramHostedPorts.ts:90)`. T3 opens those in its file viewer. The checkout stays where it is (never check out the PR branch), so when it isn't at the head SHA, say which commit it's at and that the line numbers may be off.
 - **The reply** under the page holds only what the page couldn't, as in the table above. No summary.
 
