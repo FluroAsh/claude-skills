@@ -246,7 +246,7 @@ the picture, headings and words for the PR in front of you.
   <tbody>
     <tr><td><b>AC1</b> Refund to a gift card</td><td><span class="res ok">Met</span></td><td><a href="https://github.com/example/shop/pull/812/files#diff-9f2cR12"><code>refund.ts:12</code></a> and the capture below</td></tr>
     <tr><td><b>AC2</b> Expired cards ask first</td><td><span class="res ok">Met</span></td><td><a href="https://github.com/example/shop/pull/812/files#diff-9f2cR44"><code>refund.spec.ts:44</code></a></td></tr>
-    <tr><td><b>AC3</b> Failed saves keep input</td><td><span class="res part">Partly</span></td><td>The amount does, the note doesn't: see the finding above</td></tr>
+    <tr><td><b>AC3</b> Failed saves keep input</td><td><span class="res part">Partly</span></td><td>The note is the gap: see the finding above</td></tr>
   </tbody>
 </table>
 <h3>Other claims in the PR description</h3>
@@ -274,13 +274,12 @@ the picture, headings and words for the PR in front of you.
 
 <script>
 // The text is selectable without this. If the frame blocks the clipboard, the comment is left selected.
-document.querySelectorAll('.copy').forEach(button => button.addEventListener('click', async () => {
+document.querySelectorAll('.copy').forEach(button => button.addEventListener('click', () => {
   const text = button.closest('.post').querySelector('.sel')
   getSelection().selectAllChildren(text)
   let copied = false
   try { copied = document.execCommand('copy') } catch {}
-  if (!copied) try { await navigator.clipboard.writeText(text.textContent); copied = true } catch {}
-  button.textContent = copied ? 'Copied' : 'Selected: press ⌘C'
+  button.textContent = copied ? 'Copied' : 'Selected, now copy it'
   setTimeout(() => { button.textContent = 'Copy' }, 2500)
 }))
 </script>

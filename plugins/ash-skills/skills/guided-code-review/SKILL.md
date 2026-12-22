@@ -107,6 +107,8 @@ For a diff under about 300 changed lines, do both axes inline. For a larger one,
 
 Base every statement on the diff, the PR body, the ticket, a run or a doc, and keep every link. Run the prose (not code, paths, URLs, keys or table data) through this plugin's `humanizer` skill in embedded mode, or read `../humanizer/SKILL.md` if it isn't loaded.
 
+The page runs script, so HTML-escape everything that comes from the PR, the ticket, the code or a run (`&`, `<`, `>`, and quotes inside an attribute), and link only to `https://` URLs. Quoted code and comments are where markup slips in.
+
 ### The page
 
 A page can show what plain text can't, so use a picture wherever a reviewer would otherwise have to read a paragraph to work it out, and none for decoration. A PR that changes a flow always gets one: a function's or page's control flow, the order of requests, a user's path through pages, or a state and its guards. Mark the steps the PR adds, changes or removes. When it only adds a branch or a step, one drawing with the new part marked shows both versions. When it changes or removes one, draw before and after. Order the page by what I do with it: decide, ask, post, then check the working. Keep the five section names in the table. The headings under them state their point ("The text now stops at 3,000 characters", not "Limit change"). Leave out a section that doesn't apply.
