@@ -161,7 +161,7 @@ In this order, empty ones omitted. A ticket appears in one block only, apart fro
 
 1. **Label line:** the status, the full key (`PROJ-101`, never the bare number, so it reads well aloud) and its open PR.
 2. **Main line:** one sentence saying what the user is doing or has done, and where it stands. It makes sense alone to someone outside the ticket.
-3. **Up to two bullets**, one sentence or two short ones each: what the user found, what they decided, what happens next. None is fine.
+3. **Up to three bullets**, one point each in one sentence: what the user found, what they decided, what happens next. None is fine.
 4. **`New date:`** only when a date from the last standup has slipped (Step 1.9): what was said, then the new date. Take the new date from something the user wrote since. With no source, leave `____` for the user to fill in. Never guess one.
 5. **`I need:`** only when the user's own work can't go on or finish without someone. Say what and from whom ("Priya's backend PR merged", "a reviewer", "Priya, does the orders endpoint already return cancelled orders?"). A blocked ticket always has one.
 
@@ -170,11 +170,14 @@ In this order, empty ones omitted. A ticket appears in one block only, apart fro
 #### Wording
 
 - First person, as the user would say it: "I found", "I'm building", "I've planned it", "I need". Every sentence can be read out as written.
+- **One point per line.** The user looks down at this mid-sentence, so each line has to make sense on its own. Two findings, open points or PRs joined by "and" or a comma are two bullets. A point and its reason or result stay together ("saved carts keep the old tax rate, so I'm fixing that first"). An open point says who it affects and when, so the user can explain it from the line alone.
+  - Blended: "What I'm settling is how the list handles a card that fails to load, and skipping the expiry warning for support staff."
+  - Split: "I'm working out whether support staff should see the expiry warning when they add a card for a customer." Then: "I'm also deciding what the list shows when a card fails to load."
 - Plain words. No endpoints, field names, flag names, component names, Jira field values or metadata; say what they mean for the people in the room.
 - Raise an open question (Step 2d) as the question itself, to the person by name, with what it holds up. Never "no answer yet" or "waiting on a reply". A question the user still owes someone is a bullet saying so ("Jordan, I still owe you an answer on the mobile cards").
 - Next steps only when a source shows them. Nothing moved on an in-scope ticket: say so in the main line and stop.
 - A PR that is waiting (Step 2b) says since when.
-- **About 250 words in all.** Over that, cut in this order: notes, second bullets, detail in Done or in QA. Never cut a block's main line, a `New date`, an `I need` or an item to raise, even when that leaves the sheet longer.
+- **About 250 words in all.** Over that, cut in this order: notes, third then second bullets, detail in Done or in QA. Never cut a block's main line, a `New date`, an `I need` or an item to raise, even when that leaves the sheet longer.
 - **At most three notes**, not counting items to raise. Anything else worth keeping goes in the chat reply (Step 7).
 
 #### Items to raise
@@ -189,7 +192,7 @@ Every unticked item (Step 1.7) appears, in the user's own words lightly reworded
 | Any kind a source has since answered | A bullet or a note giving the answer, never an `I need:` |
 | Any kind with a `Raised` line | The same places, saying who is on it instead of asking again |
 
-An item in a ticket's block may go over the two bullets. Its `Why` and `Context` lines are for the user to answer follow-ups from, so use them only where the sentence doesn't stand without them.
+An item in a ticket's block may go over the three bullets. Its `Why` and `Context` lines are for the user to answer follow-ups from, so use them only where the sentence doesn't stand without them.
 
 #### Page format (default)
 
@@ -197,7 +200,7 @@ In T3 Code (its `mcp__t3-code__*` tools are present). Copy `${CLAUDE_PLUGIN_ROOT
 
 Everything taken from Jira, GitHub, Slack or a session goes in as text: escape `&`, `<`, `>` and `"`. Build each link from the Jira server URL and the key, or from the PR URL `gh` returned, never from a URL found in that text.
 
-Pass the HTML inline to `html_preview` and check the screenshot: every key, PR number, name and date against its source, and nothing clipped. Then `html_render` at the preview's `contentHeight`, titled `Standup · <Day D Mon>`. If either call returns an error, write the markdown format and say the page failed.
+Pass the HTML inline to `html_preview` and check the screenshot: one point per line, every key, PR number, name and date against its source, and nothing clipped. Then `html_render` at the preview's `contentHeight`, titled `Standup · <Day D Mon>`. If either call returns an error, write the markdown format and say the page failed.
 
 #### Markdown format (`--cli`, or no page tools)
 
@@ -216,8 +219,8 @@ Both are shapes, not content to reuse: keys, statuses, names and dates always co
 
 **In progress · [PROJ-101]({JIRA_SERVER}/browse/PROJ-101)**
 I'm building the saved cards list, and it's about halfway.
-- The list shows up. I'm on deleting a card next.
 - I found that saved carts keep the old tax rate, so I'm fixing that first.
+- After that, I'm adding a way to delete a card.
 - **New date:** on Monday I said end of day. It'll now be ____.
 
 **Ready for review · [PROJ-102]({JIRA_SERVER}/browse/PROJ-102) · [#130]({PR_URL})**
@@ -227,7 +230,7 @@ I've built the new receipt email.
 
 **Blocked · [PROJ-104]({JIRA_SERVER}/browse/PROJ-104)**
 I can't build the cancel flow yet.
-- I've planned it, and the backend change it uses is still in review.
+- The backend change it uses is still in review.
 - **I need:** Priya's backend PR merged.
 
 **Done or in QA**
