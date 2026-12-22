@@ -131,7 +131,7 @@ Page rules:
 - A diff marks added and removed lines with `+` and `-` as well as colour, and wraps long lines.
 - Anything collapsed is a `<details>`, so it opens without a script.
 - Draw in HTML and CSS or inline SVG, so a drawing follows the theme and reads without a script. Not Mermaid or ASCII art.
-- Build a flow from the flow styles in `chat-page.html`, whose opening comment says how. Stack before and after at full width, and draw each choice as a fork with a label on every branch.
+- Build a flow from the flow styles in `chat-page.html`, whose opening comment says how. When a flow needs both a before and an after drawing (see above), stack them at full width. Draw each choice as a fork with a label on every branch.
 - Every box edge and arrow in a drawing must stand out from the background in light and dark. `--border` is too faint for them. Mark what the PR added, changed or removed with a word as well as a colour, and leave unchanged steps plain.
 - Label every drawing or figure that isn't a capture or a measured run: "A drawing based on the diff", "Figures marked 'about' come from the ticket".
 - PR screenshots are evidence of what the author saw. Caption each with the page and the state it shows.
@@ -139,7 +139,7 @@ Page rules:
 ### Check before showing
 
 - The tally matches the findings, nits and notes on the page.
-- Search the page for code that isn't a link. Each one is a value or a field name, not a file, function, type or endpoint.
+- Search the page for code that isn't a link, outside diffs (their header links to the lines). Each one is a value or a field name, not a file, function, type or endpoint.
 - The PR's `headRefOid` is still the head the page was built from. PR diff anchors open the PR's current diff, so if the author pushed since, gather again and rebuild the page.
 - No fact appears in two sections, and each comment to post sits with its finding.
 - Each finding still says why it happens, with every number, link and caveat it had before trimming.
@@ -174,8 +174,8 @@ Then print the terminal summary. It points me to the page and doesn't repeat it:
 
 ## Approval comment
 
-Write it only when nothing is 🔴 and approval is a given. It replaces a bare "LGTM": one or two sentences, then `LGTM 👍`. Name something reused rather than rebuilt, an edge case the tests pin down, or a small diff for the job, with no findings or suggestions in it. For example:
+Write it only when nothing is 🔴 and approval is a given. It replaces a bare "LGTM": one or two sentences, then `LGTM 👍`. Name something reused rather than rebuilt, an edge case the tests pin down, or a small diff for the job, with no findings or suggestions in it. If it mentions a test, link the test. For example:
 
-> Nice and tidy. Reusing `multiSelect` kept this to a couple of lines, and the "No role" combo cases plus the lone-value URL test cover the edges I'd have checked. LGTM 👍
+> Nice and tidy. Reusing `multiSelect` kept this to a couple of lines, and [the "No role" combo cases](…) plus [the lone-value URL test](…) cover the edges I'd have checked. LGTM 👍
 
-A 🟠 finding worth passing on gets its own optional comment under the approval comment, never inside it: say what happens and ask a question. If anything is 🔴, replace the approval comment with one line saying what blocks it.
+A 🟠 finding worth passing on gets its own optional comment, inside its finding card and never in the approval comment: say what happens and ask a question. If anything is 🔴, replace the approval comment with one line saying what blocks it.

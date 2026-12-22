@@ -16,8 +16,8 @@ How to build the parts:
 - .find is a finding card: .red blocking, .or should fix, .ye nits. .kind is its header strip, and
   .body holds the rest, with the comment to post last. The same classes colour the .tally.
 - .post is a comment to post, with a Copy button. The script at the end of the page runs it.
-- .ep is an endpoint: a method badge and the path, linked to its spec. .read is GET, .write is
-  every other method. Put <wbr> after each slash and <i> around each {param}.
+- .ep is an endpoint: a method badge and the path, linked to its spec. .read is GET, HEAD
+  or OPTIONS, .write is every other method. Put <wbr> after each slash and <i> around each {param}.
 - a > code is a file, function, type or flag, linked to its line. Plain code is only for values.
 - .res is a result: .ok, .part, or neither for "Not checked".
 - .flow is one drawing, .cap its title. .step is a box: add .add, .chg or .del with a .mark label
@@ -196,7 +196,7 @@ the picture, headings and words for the PR in front of you.
   </div>
 </div>
 <div class="post"><div><p style="margin:0"><b>Approval comment</b></p><button class="copy" type="button">Copy</button></div>
-  <pre class="sel">Nice and small. Adding gift cards as one more branch leaves the card and bank refunds alone, and the test for a card that has expired covers the edge I'd have checked. LGTM 👍</pre></div>
+  <pre class="sel">Nice and small. Adding gift cards as one more branch leaves the card and bank refunds alone, and the [test for an expired card](https://github.com/example/shop/pull/812/files#diff-9f2cR44) covers the edge I'd have checked. LGTM 👍</pre></div>
 
 <h2>What changed</h2>
 <h3 class="step-h"><i>1</i>A gift card refund has its own branch</h3>
