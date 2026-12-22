@@ -22,7 +22,7 @@ Both shapes use Mermaid code blocks, placed under the text they explain: the Out
 - **Pick the type by the question:** `flowchart` for rules and data paths, `sequenceDiagram` for calls in order, `stateDiagram-v2` for statuses.
 - **Keep it small:** about ten nodes, labelled in the user's terms, with an endpoint or status where it matters. Split a bigger one, one diagram per question.
 - **Don't repeat it in prose.** Cut the sentences the diagram replaces, and keep sources in the text.
-- **Render it before the Implement gate** (`npx -y @mermaid-js/mermaid-cli -i <file>.mmd -o <file>.png`) and look at the result. A syntax error shows up as an error box in the plan.
+- **Render it before the Implement gate** (`npx -y @mermaid-js/mermaid-cli@12.2.0 -i <file>.mmd -o <file>.png`) and look at the result. Keep the version pinned, so a new release never runs unreviewed. A syntax error shows up as an error box in the plan.
 
 This is for plans in `.ai/` only. Vault notes use SVGs from `svg-diagram`.
 
