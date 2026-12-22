@@ -1,0 +1,49 @@
+<!--
+Scenario: an invented one, for a shop. The PR adds one branch to a refund flow: gift cards.
+A before drawing, an after drawing with the new branch marked, and the drawing from a
+finding about a path that loses the user's input.
+
+The styles are the "flows" block in chat-page.html. Outside T3, copy that block and define its
+variables from page-base.html on .flow: --foreground: var(--ink); --background: var(--bg);
+--muted-foreground: var(--mute); --success: var(--ok); --warning: var(--amber);
+--destructive: var(--coral); --radius: 8px.
+
+How to build one:
+- .flow is one drawing, .cap its title. Stack before and after, each at full width.
+- .step is a box. Add .add, .chg or .del with a .mark label for what the PR added, changed or
+  removed, and .good or .bad for an outcome. Leave the rest plain.
+- .go is an arrow down, with an optional label in a <span>. .go.stem leads into a .fork.
+- .fork holds one <div> per branch, three at most. Put a step in the branch it belongs to.
+- .row is a sequence of three boxes, with a .to arrow between each.
+- Put <wbr> before a {param} in a long path, so it wraps there.
+
+A guide, not a template: borrow the shape and the level of detail, and write
+the picture, headings and words for the PR in front of you.
+-->
+<div class="flow" role="img" aria-label="Before: a refund goes to the card provider for a card payment, and to the general refund endpoint for any other payment.">
+  <div class="cap">Before <span>a gift card had no Refund button, so it never got here</span></div>
+  <div class="step start"><b>Refund an order</b></div>
+  <div class="go stem"></div>
+  <div class="fork">
+    <div><div class="go"><span>Card</span></div><div class="step">The card provider's refund</div></div>
+    <div><div class="go"><span>Any other payment</span></div><div class="step"><code>PUT /orders/<wbr>{orderId}/refund</code></div></div>
+  </div>
+</div>
+<div class="flow" role="img" aria-label="After: the same two branches are unchanged, and this PR adds a third for gift cards, which credits the card and then refetches its balance.">
+  <div class="cap">After <span>one new branch, the other two unchanged</span></div>
+  <div class="step start"><b>Refund an order</b></div>
+  <div class="go stem"></div>
+  <div class="fork">
+    <div><div class="go"><span>Card</span></div><div class="step">The card provider's refund</div></div>
+    <div><div class="go"><span>Gift card</span></div><div class="step add"><span class="mark">+ Added</span><b>Credit the gift card</b><code>POST /gift-cards/<wbr>{cardId}/credits</code></div><div class="go"></div><div class="step add"><span class="mark">+ Added</span><b>Refetch the balance</b><code>GET /gift-cards/<wbr>{cardId}</code></div></div>
+    <div><div class="go"><span>Any other payment</span></div><div class="step"><code>PUT /orders/<wbr>{orderId}/refund</code></div></div>
+  </div>
+</div>
+<p class="note">A drawing based on the diff.</p>
+
+<!-- from the finding card -->
+<div class="flow" role="img" aria-label="Refused amount: the form shows the reason and keeps the amount. Refused note: the editor restores the old note, so the typed one is lost.">
+  <div class="cap">Two refused saves, two results</div>
+  <div class="row"><div class="step"><b>Amount refused</b><code>POST /gift-cards/<wbr>{cardId}/credits</code> answers 422</div><div class="to"></div><div class="step">The form reads the reason</div><div class="to"></div><div class="step good"><b>✅ Input kept</b>Reason inline, amount still there</div></div>
+  <div class="row"><div class="step"><b>Note refused</b><code>PATCH /orders/<wbr>{orderId}</code> answers 409</div><div class="to"></div><div class="step">The editor puts the old note back</div><div class="to"></div><div class="step bad"><b>⚠️ Input lost</b>A toast shows the reason</div></div>
+</div>
