@@ -73,7 +73,7 @@ If the work grows partway through (a new entry point, a flag, a contradiction wi
 
 ## `plan`
 
-[references/plans.md](references/plans.md) defines the short and full plans, with a skeleton of each. Follow its structure exactly. Don't add sections, and don't leave a section with nothing in it (write "None").
+[references/plans.md](references/plans.md) defines the short and full plans, with a skeleton of each. Follow its structure exactly, and add Mermaid diagrams where its Diagrams section calls for them. Don't add sections, and don't leave a section with nothing in it (write "None").
 
 - **S:** no file. In chat, say what changes, in which files, the tests, and one manual check.
 - **M:** short plan.
