@@ -1,5 +1,6 @@
 <!--
-The approval comment with a Copy button. The button copies GitHub markdown (backticks
+The approval comment with a Copy button, for when there is something the author can
+act on. Otherwise leave this section out and say "Approve with no comment". The button copies GitHub markdown (backticks
 kept), which is why the text lives in the script as well as the quote. If the clipboard
 is blocked, the text is selected and the page says to press Cmd-C.
 
@@ -15,13 +16,13 @@ blockquote{margin:0;padding:16px 20px;background:var(--panel);border-left:3px so
 <section class="band" id="approve"><div class="wrap">
   <h2>Approval comment, ready to paste</h2>
   <p class="q">Nothing blocks.</p>
-  <blockquote id="approval">Nice catch tracing it back to #3935. Swapping the flex <code>div</code> for <code>MpHStack</code> fixes the gap and follows the design-system rule in one go, and matching <code>LocationModeSelect</code>'s shape keeps the two selectors consistent. LGTM 👍</blockquote>
+  <blockquote id="approval">LGTM. Non-blocking: <a href="https://github.com/example/shop/blob/3ac91d7/src/orders/payment.ts#L9"><code>payment.ts:9</code></a> still says a gift card can't be refunded.</blockquote>
   <div style="display:flex;gap:12px;align-items:center;margin-top:12px"><button id="copy" type="button" class="copy">Copy comment</button><span id="copied" class="note" style="margin:0" aria-live="polite"></span></div>
 </div></section>
 <script>
 {
 // Markdown, so the backticks survive when pasted into GitHub.
-const comment="Nice catch tracing it back to #3935. Swapping the flex `div` for `MpHStack` fixes the gap and follows the design-system rule in one go, and matching `LocationModeSelect`'s shape keeps the two selectors consistent. LGTM 👍";
+const comment="LGTM. Non-blocking: [`payment.ts:9`](https://github.com/example/shop/blob/3ac91d7/src/orders/payment.ts#L9) still says a gift card can't be refunded.";
 const status=document.getElementById('copied');
 document.getElementById('copy').addEventListener('click',async()=>{
   try{await navigator.clipboard.writeText(comment);status.textContent='Copied, ready to paste into the PR'}
