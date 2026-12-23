@@ -92,6 +92,7 @@ Rebuilds one day (default today) from evidence. The request to organise the day 
    - Timebox each work block to its task (`timebox_a_task_to_calendar`).
    - Create a task for finished work that had none, then complete it. A review is a ticked subtask on `Code Reviews`, and its block is a timebox of that task.
    - Tick ladder subtasks the evidence proves, and complete a task only when its work is finished. Unfinished work keeps its block and stays open.
+   - On a past day, `timebox_a_task_to_calendar` moves the task to that day and marks it complete, and `create_task` may put a new task on today whatever `day` you pass. After timeboxing, read the day back: mark each unfinished task incomplete (`mark_task_as_incomplete`) and move it to today (`move_task_to_day`); its past blocks stay. Complete finished tasks with `mark_task_as_completed` and `finishedDay` set to the past day.
 5. **Report.** A table of time, block and the evidence behind it, then what you left alone and why: tasks marked done that look like another day's, odd recurring instances, reviews started but not approved.
 
 Leave personal recurring tasks (meditation, training, spaced repetition) as they are unless the evidence contradicts them.
