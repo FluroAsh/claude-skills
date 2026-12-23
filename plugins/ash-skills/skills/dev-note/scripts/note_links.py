@@ -4,6 +4,7 @@ navigates in a plain Markdown viewer as well as in Obsidian.
 
 - converts [[wikilinks]] and image ![[embeds]] (keeps a width: ![name|560](…))
 - re-points standard links whose target moved, when one file in the vault has that name
+- lists links to a heading (or ^block) its target note doesn't have
 - leaves frontmatter, code, non-image embeds and anything it cannot resolve to one file, and lists those
 
 usage: note_links.py [--write] <note or folder>...      (dry run without --write)
@@ -42,6 +43,30 @@ def resolve(idx, name, log, miss, shown):
 
 def rel(path, note_dir):
     return quote(os.path.relpath(path, note_dir).replace(os.sep, '/'))
+
+def plain(heading):
+    return re.sub(r'[\W_]+', '', heading).lower()       # Obsidian ignores punctuation when it matches a heading
+
+def has_anchor(text, anchor):
+    last = unquote(anchor).split('#')[-1]                # [[note#H1#H2]] points at H2
+    text = re.sub(r'(?ms)^(`{3,}|~{3,}).*?^\1', '', text)
+    if last.startswith('^'):
+        return re.search(re.escape(last) + r'[ \t]*\r?$', text, re.M) is not None
+    return plain(last) in {plain(h) for h in re.findall(r'^(?:> ?)*#{1,6} +(.+?)\r?$', text, re.M)}
+
+def missing_headings(path):
+    """The note's links whose file exists but whose heading doesn't."""
+    def read(p):
+        with open(p, encoding='utf-8') as f: return f.read()
+    text = read(path); body = text[len((FRONTMATTER.match(text) or [''])[0]):]; out = []
+    for m in TOKEN.finditer(body):
+        href = m.group('href')
+        if not href or href.startswith('/') or re.match(r'[A-Za-z][A-Za-z0-9+.-]*:', href): continue
+        target, _, anchor = href.partition('#')
+        file = os.path.normpath(os.path.join(os.path.dirname(os.path.abspath(path)), unquote(target))) if target else path
+        if anchor and file.endswith('.md') and os.path.isfile(file) and not has_anchor(read(file), anchor):
+            out.append(href)
+    return out
 
 def convert(text, idx, note_dir, log, exists=os.path.exists):
     m = FRONTMATTER.match(text)
@@ -104,6 +129,9 @@ def selfcheck():
     assert convert(got, idx, '/v/x', collections.defaultdict(list), nothing) == got   # a second run changes nothing
     crlf = '﻿---\r\nr: "[[a]]"\r\n---\r\n'
     assert convert(crlf + '[[a]]', idx, '/v/x', log, nothing) == crlf + '[a](a.md)'
+    note = '# A9 · The backend\'s 409\n```\n# no\n```\n- item ^b1\n> ## In a callout\n'
+    assert has_anchor(note, 'A9%20%C2%B7%20The%20backend%27s%20409') and has_anchor(note, 'x#In%20a%20callout') and has_anchor(note, '^b1')
+    assert not has_anchor(note, 'A9') and not has_anchor(note, 'no') and not has_anchor(note, '^b2')
 
 def vault_of(path):
     d = os.path.abspath(path)
@@ -135,9 +163,10 @@ if __name__ == '__main__':
         # written in place: a synced vault tracks the file itself, and replacing it by rename swaps that file for a new one
         if write:
             with open(p, 'w', encoding='utf-8', newline='') as f: f.write(new)
+    for p in notes: log['no such heading'] += [f'{os.path.basename(p)}: {h}' for h in missing_headings(p)]
     print(('wrote' if write else 'dry run:'), f'{changed} of {len(notes)} notes; converted {len(log["links"])} links and '
           f'{len(log["embeds"])} embeds, repaired {len(log["repaired"])}')
-    for k in ('kept: unresolved', 'broken', 'kept: non-image embed', 'kept: ambiguous', 'skipped: edited while this ran'):
+    for k in ('kept: unresolved', 'broken', 'no such heading', 'kept: non-image embed', 'kept: ambiguous', 'skipped: edited while this ran'):
         c = collections.Counter(log[k])
         if c: print(f'{k}: {sum(c.values())}')
         for v, n in c.most_common(): print(f'   {n}x {v}')
