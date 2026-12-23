@@ -43,6 +43,7 @@ A row's id is its address: `AC` acceptance criteria · `A` assumptions · `C` co
 - **Settle a row.** If its reason, not counting source links, fits in about two sentences with no screenshot, table or list, shorten it in place and stop: the table is its only home. Otherwise move the detail to Settled, in the entry shape its template sets (plain answer first, then labelled sections, code and steps collapsed), and leave the outcome and the link. The link holds the whole heading, `KEY-000%20-%20Settled.md#A9%20%C2%B7%20Short%20title`.
 - **Reopen a row.** Move its entry back into the dev note's table whole, under the same id, and delete it from Settled.
 - **Ticket or feature?** What only this ticket needs stays in its folder. It moves up to the feature's file when a second ticket needs it, or when it answers how the product behaves for anyone. Move it, and leave a link.
+- **Moving detail between files:** write it to its new home and check it's there before shortening or deleting the original.
 - **After creating a companion file**, add it to the dev note's Files line.
 - **Pulling rows for another skill or a chat answer:** read the dev note's row first, and follow its link only when the detail is needed. Name a row as its ticket and id (ENG-12345 A9).
 
@@ -74,8 +75,8 @@ It converts any `[[wikilink]]` or `![[embed]]` still in the body (the templates'
 Several tickets about one feature share a **feature folder** (not "project", which means a Jira project or initiative here): a folder under `{DEV}` holding `<Feature> Index.md`, one folder per ticket, and `Diagrams/<Feature> Diagrams.md`. A ticket folder whose parent holds an Index is in a feature folder.
 
 - **Create one** when a second ticket joins a topic that already has a ticket folder, or when I ask. On confirmation, move the ticket folders in, write the Index and the diagrams note from the Feature Diagrams Template, move in any diagram or mock-up the tickets already share, and update links. If the vault has no Feature Diagrams Template, stop and say so rather than inventing a layout.
-- **The feature's diagrams note** holds the diagrams, mental models and mock-ups two or more tickets share, each once. One ticket's own go in its `<KEY> - Diagrams.md`. Its template owns the layout (index, status callouts, captions); this skill owns when entries are added, refreshed and settled (`--diagrams`).
-- **Ticket notes link to an entry** (`[<Entry>](../Diagrams/<Feature>%20Diagrams.md#<Entry>)`, every space in `<Feature>` and `<Entry>` as `%20`) and never copy or redraw it. Folding one in means embedding the same file, so an edit still reaches every note. Every ticket note in the folder has `[[<Feature> Diagrams]]` in `resources`.
+- **The feature's diagrams note** holds the diagrams, mental models and mock-ups two or more tickets share, each once. One ticket's own go in its `<KEY> - Diagrams.md`. A ticket links its own as `[<Entry>](<KEY>%20-%20Diagrams.md#<Entry>)`. The template owns the layout (index, status callouts, captions); this skill owns when entries are added, refreshed and settled (`--diagrams`).
+- **Ticket notes link to a shared entry** (`[<Entry>](../Diagrams/<Feature>%20Diagrams.md#<Entry>)`, every space in `<Feature>` and `<Entry>` as `%20`) and never copy or redraw it. Folding one in means embedding the same file, so an edit still reaches every note. Every ticket note in the folder has `[[<Feature> Diagrams]]` in `resources`.
 - **Settled entries are context**, like a Decided assumption: read the Index and diagrams note before planning a ticket in the folder.
 
 ## Every invocation

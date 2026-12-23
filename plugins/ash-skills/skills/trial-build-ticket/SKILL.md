@@ -13,7 +13,7 @@ A ticket moves through **start → size → plan → build → wrap**. Its size 
 
 | What | Home | Written by |
 | --- | --- | --- |
-| Ticket summary, Approach, Assumptions, Code table, API flow, Issues, Manual testing | Vault dev note and its companion files, `<dev notes folder>/…/<KEY>/` | `dev-note` skill |
+| Ticket summary, Approach, Assumptions, Code table, API flow, Issues, Manual testing | Vault dev note and its companion files, `<dev notes folder>/…/<KEY> - <short name>/` (an older one may be `<KEY>/`) | `dev-note` skill |
 | The plan | `.ai/<key>-<slug>/plan.md` | this skill |
 | What was done, decided or found, or is waiting, with a time | `.ai/<key>-<slug>/progress.md` | this skill, as it happens |
 | Index of the folder and the ground rules | `.ai/<key>-<slug>/README.md` | this skill, once |
