@@ -40,7 +40,7 @@ A row's id is its address: `AC` acceptance criteria · `A` assumptions · `C` co
 | Manual testing | Steps, observations, screenshots | The result row, linked by its `M` id |
 | Known issues | Follow-ups with no home (`--after` offers it) | The Follow-up row |
 
-- **Settle a row.** If its reason, not counting source links, fits in about two sentences with no screenshot, table or list, shorten it in place and stop: the table is its only home. Otherwise move the detail to Settled and leave the outcome and the link. The link holds the whole heading, `KEY-000%20-%20Settled.md#A9%20%C2%B7%20Short%20title`.
+- **Settle a row.** If its reason, not counting source links, fits in about two sentences with no screenshot, table or list, shorten it in place and stop: the table is its only home. Otherwise move the detail to Settled, in the entry shape its template sets (plain answer first, then labelled sections, code and steps collapsed), and leave the outcome and the link. The link holds the whole heading, `KEY-000%20-%20Settled.md#A9%20%C2%B7%20Short%20title`.
 - **Reopen a row.** Move its entry back into the dev note's table whole, under the same id, and delete it from Settled.
 - **Ticket or feature?** What only this ticket needs stays in its folder. It moves up to the feature's file when a second ticket needs it, or when it answers how the product behaves for anyone. Move it, and leave a link.
 - **After creating a companion file**, add it to the dev note's Files line.
@@ -132,6 +132,7 @@ Applies to every row or paragraph added, edited, moved or resolved.
 
 - **Concise.** Each point once, in the fewest words that keep its reason, source, owner and date. Cite another row, the ticket or the PR (I3, A16, ENG-…) instead of restating it.
 - **One point per paragraph**: current state, then the reason, then the pointer. In a table cell, separate paragraphs with `<br><br>`. A row's bold lead is one sentence; the rest goes in Detail.
+- **No blank line between a label and its list.** A heading, bold label or lead-in ending in a colon has its first bullet on the next line. Tables still need the blank line.
 - **Present tense, nothing stale.** Rewrite the whole row as it stands now, not just the changed clause. Drop superseded states, dated "**MM-DD-YYYY:** …" updates, how a settled finding was reached (intermediate commits, review rounds, rebase mechanics), caveats since answered, and context that no longer touches the work. Keep why a call was made, the evidence for an open issue, who agreed and when, and how a row was resolved. Git, the PR and Jira hold the history.
 - **"AC" or "AC3"**, or "acceptance criteria", never "criterion": I hate the word.
 - **Nothing ephemeral.** No scratchpad or `/tmp` paths, unpushed-commit counts or draft locations; they're gone next session.
