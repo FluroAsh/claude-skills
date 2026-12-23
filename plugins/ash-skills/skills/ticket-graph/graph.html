@@ -1,0 +1,579 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Dependency graph</title>
+<style>
+  .dg { font: 12px/1.35 var(--font-sans, system-ui, sans-serif); color: var(--foreground, #111); }
+  .dg-head { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 14px; margin-bottom: 16px; color: var(--muted-foreground, #666); }
+  .dg-head strong { color: var(--foreground, #111); font-weight: 600; }
+  .dg-legend { display: inline-flex; align-items: center; gap: 6px; }
+  .dg-icon { display: inline-flex; flex: none; width: 14px; height: 14px; color: var(--c); }
+  .dg-icon svg { width: 100%; height: 100%; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+  .dg-line { width: 20px; border-top: 2px solid var(--muted-foreground, #888); }
+  .dg-line.tie { border-top-style: dashed; }
+  .dg-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .dg-canvas { position: relative; }
+  .dg-card { position: absolute; box-sizing: border-box; background: var(--card, #fff); border: 1px solid var(--border, #ddd); border-radius: var(--radius, 8px); padding: 6px 8px 7px; cursor: pointer; transition: opacity .15s; z-index: 1; }
+  .dg-key { display: flex; flex-wrap: wrap; justify-content: space-between; column-gap: 6px; font: 600 10.5px/1.3 var(--font-mono, ui-monospace, monospace); }
+  .dg-key > span:first-child { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+  .dg-pr { display: inline-flex; gap: 6px; font-weight: 400; color: var(--muted-foreground, #666); white-space: nowrap; }
+  .dg-card a { color: inherit; text-decoration: none; }
+  .dg-card a:hover { text-decoration: underline; }
+  .dg-title { margin: 2px 0 3px; font-size: 11.5px; line-height: 1.3; }
+  .dg-meta { font-size: 10px; color: var(--muted-foreground, #666); }
+  .dg-status { font-weight: 600; }
+  .dg-status.progress { color: var(--info, #2563eb); }
+  .dg-status.review { color: var(--warning, #b45309); }
+  .dg-status.done { color: var(--success, #15803d); }
+  .dg-flag { font-size: 10px; color: var(--destructive, #b91c1c); margin-top: 2px; }
+  .dg-note { font-size: 10px; color: var(--muted-foreground, #666); font-style: italic; margin-top: 2px; }
+  .dg-edges { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; z-index: 0; }
+  .dg-edges path.e { fill: none; stroke: var(--muted-foreground, #888); stroke-width: 1.4; opacity: .8; transition: opacity .15s; }
+  .dg-edges path.e.tie { stroke-dasharray: 5 4; }
+  .dg-edges text { font: 10px var(--font-sans, system-ui, sans-serif); fill: var(--foreground, #111); paint-order: stroke; stroke: var(--background, #fff); stroke-width: 4px; stroke-linejoin: round; transition: opacity .15s; }
+  .dg-edges text.blocks { fill: var(--muted-foreground, #666); }
+  .dg.focus .dg-card:not(.on) { opacity: .2; }
+  .dg.focus .dg-edges path.e:not(.on), .dg.focus .dg-edges text:not(.on) { opacity: .07; }
+  .dg.focus .dg-edges path.e.on { opacity: 1; stroke: var(--foreground, #111); stroke-width: 1.8; }
+  .dg-card.done { background: var(--background, #fff); }
+  .dg-card.done .dg-key, .dg-card.done .dg-title { color: var(--muted-foreground, #666); }
+  .dg-meta .dg-icon { width: 11px; height: 11px; vertical-align: -2px; margin-right: 3px; }
+  .dg-edges path.e.done, .dg-edges text.done { opacity: .35; }
+  .dg.focus .dg-edges text.on { opacity: 1; }
+  .dg-card.center, .dg-card.picked { outline: 2px solid var(--ring, #2563eb); outline-offset: 2px; }
+  .dg-find { display: inline-flex; align-items: center; gap: 8px; margin-left: auto; }
+  .dg-find input { font: inherit; width: 230px; padding: 4px 8px; color: var(--foreground, #111); background: var(--card, #fff); border: 1px solid var(--border, #ddd); border-radius: var(--radius, 8px); }
+  .dg-find input:focus { outline: 2px solid var(--ring, #2563eb); outline-offset: 1px; }
+  .dg.search:not(.focus) .dg-card:not(.hit) { opacity: .2; }
+  .dg.search:not(.focus) .dg-edges path.e:not(.near), .dg.search:not(.focus) .dg-edges text:not(.near) { opacity: .07; }
+  .dg.search .dg-card.hit:not(.picked) { outline: 2px dashed var(--ring, #2563eb); outline-offset: 2px; }
+  .dg-loose-head { margin: 18px 0 8px; font-weight: 600; }
+  .dg-loose { display: flex; flex-wrap: wrap; gap: 12px; }
+  .dg-loose .dg-card { position: relative; }
+  .dg-aside { margin-top: 18px; color: var(--muted-foreground, #666); font-size: 11px; }
+  .dg-aside p { margin: 4px 0; }
+  .dg-aside b { color: var(--foreground, #111); font-weight: 600; }
+  .dg-step { position: absolute; top: -9px; left: -9px; min-width: 18px; height: 18px; padding: 0 5px; box-sizing: border-box; border-radius: 9px; background: var(--primary, #2563eb); color: var(--primary-foreground, #fff); font: 600 10px/18px var(--font-mono, ui-monospace, monospace); text-align: center; }
+  .dg-legend .dg-step { position: static; }
+  .dg-plan { display: flex; gap: 4px; margin-top: 3px; font-size: 10px; }
+  .dg-plan .dg-icon { width: 11px; height: 11px; margin-top: 1px; }
+  .dg-stage { position: absolute; top: 0; box-sizing: border-box; padding: 0 4px 6px; border-bottom: 2px solid var(--border, #ddd); font-size: 11px; }
+  .dg-stage b { display: block; font-weight: 600; }
+  .dg-stage span { color: var(--muted-foreground, #666); font-size: 10.5px; }
+  .dg-band { position: absolute; top: 0; border-radius: var(--radius, 8px); }
+  .dg-band.shade { background: color-mix(in srgb, var(--muted-foreground, #888) 7%, transparent); }
+  /* Opened straight in a browser there's no T3 theme, so default to dark. */
+  html.standalone { color-scheme: dark; background: #1f2124; --background: #1f2124; --foreground: #e4e4e7; --muted-foreground: #9ca3af; --card: #2a2d31; --border: #3b3f45; --ring: #60a5fa; --primary: #60a5fa; --primary-foreground: #0b1220; --info: #60a5fa; --warning: #fbbf24; --success: #4ade80; --destructive: #f87171; --chart-2: #2dd4bf; --chart-3: #fbbf24; --chart-4: #e879f9; }
+  html.standalone body { margin: 16px; }
+</style>
+<script>if (!getComputedStyle(document.documentElement).getPropertyValue('--background').trim()) document.documentElement.classList.add('standalone')</script>
+</head>
+<body>
+<div class="dg">
+  <div class="dg-head"></div>
+  <div class="dg-scroll">
+    <div class="dg-canvas">
+      <svg class="dg-edges" aria-hidden="true">
+        <defs>
+          <marker id="dg-arrow" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill: var(--muted-foreground, #888)"/></marker>
+          <marker id="dg-arrow-on" viewBox="0 0 8 8" refX="7" refY="4" markerWidth="7" markerHeight="7" orient="auto"><path d="M0,0 L8,4 L0,8 z" style="fill: var(--foreground, #111)"/></marker>
+        </defs>
+      </svg>
+    </div>
+  </div>
+  <div class="dg-loose-head" hidden>No links to other tickets yet</div>
+  <div class="dg-loose"></div>
+  <div class="dg-aside"></div>
+</div>
+
+<!--
+  The data. Rewrite only this block when the graph changes.
+  asOf: the date. ticketUrl: the ticket link with {key} where the key goes. center?: for a one-ticket graph, the key whose card stands out.
+  nodes: key, title, owner, side ("mine" | "fe" | "be" | "other" | "none"), status, prs? ([{ label, url }]), flag? (a risk), note? (context)
+  edges: from → to means "to" relies on "from". kind "blocks" is a Jira blocks link; "tie" is a weaker tie,
+         with a label of a few words saying what it is.
+  aside: lines under the graph for tickets that aren't drawn. A node with no edges is drawn in a grid under the graph.
+  sideLabels?: renames legend entries, e.g. { "mine": "Jordan" } for a page shared with the team.
+  stages?: makes the page a build order: [{ label, note? }], left to right. A node with stage (an index into stages)
+         is in the order; step? is the number on its card and plan? says what can be planned now. A node without a
+         stage sits just before the ticket it holds up. An edge that runs against the order is listed under the page.
+-->
+<script type="application/json" id="dg-data">
+{
+  "asOf": "1 Jan 2030",
+  "ticketUrl": "https://example.atlassian.net/browse/{key}",
+  "nodes": [
+    {
+      "key": "PROJ-101",
+      "title": "order summary page",
+      "owner": "Jordan (me)",
+      "side": "mine",
+      "status": "In Progress",
+      "prs": [
+        {
+          "label": "#12",
+          "url": "https://github.com/example/app/pull/12"
+        }
+      ]
+    },
+    {
+      "key": "PROJ-102",
+      "title": "confirm and pay step",
+      "owner": "Jordan (me)",
+      "side": "mine",
+      "status": "Open",
+      "note": "no thread"
+    },
+    {
+      "key": "PROJ-103",
+      "title": "shared price breakdown",
+      "owner": "Sam",
+      "side": "fe",
+      "status": "Code Review",
+      "flag": "Sam away to 10 Jan",
+      "prs": [
+        {
+          "label": "#10",
+          "url": "https://github.com/example/app/pull/10"
+        }
+      ]
+    },
+    {
+      "key": "PROJ-104",
+      "title": "BE: totals in the cart response",
+      "owner": "Alex",
+      "side": "be",
+      "status": "Done"
+    },
+    {
+      "key": "PROJ-105",
+      "title": "BE: payment retries",
+      "owner": "unassigned",
+      "side": "none",
+      "status": "Open"
+    },
+    {
+      "key": "PROJ-107",
+      "title": "SSO login change",
+      "owner": "Robin",
+      "side": "other",
+      "status": "Open"
+    }
+  ],
+  "edges": [
+    {
+      "from": "PROJ-101",
+      "to": "PROJ-102",
+      "kind": "blocks"
+    },
+    {
+      "from": "PROJ-103",
+      "to": "PROJ-101",
+      "kind": "tie",
+      "label": "reuses its component"
+    },
+    {
+      "from": "PROJ-104",
+      "to": "PROJ-101",
+      "kind": "blocks"
+    },
+    {
+      "from": "PROJ-105",
+      "to": "PROJ-102",
+      "kind": "tie",
+      "label": "error states"
+    },
+    {
+      "from": "PROJ-107",
+      "to": "PROJ-102",
+      "kind": "tie",
+      "label": "login step"
+    }
+  ],
+  "aside": [
+    "<b>Not drawn:</b> PROJ-106 (copy changes, mine) has no open dependencies."
+  ]
+}
+</script>
+
+<script>
+(() => {
+  const data = JSON.parse(document.getElementById('dg-data').textContent);
+  const root = document.querySelector('.dg');
+  const scroller = root.querySelector('.dg-scroll');
+  const canvas = root.querySelector('.dg-canvas');
+  const svg = root.querySelector('.dg-edges');
+  const CARD_W = 150, GAP_Y = 20, SLOT_H = 8, GAP_X_MIN = 80, GAP_X_MAX = 190, CURVE = 40;
+  const SIDES = {
+    mine: ['Mine', 'var(--primary, #2563eb)'],
+    fe: ['Frontend teammate', 'var(--chart-2, #0d9488)'],
+    be: ['Backend teammate', 'var(--chart-4, #c026d3)'],
+    other: ['Another team', 'var(--chart-3, #d97706)'],
+    none: ['Unassigned', 'var(--destructive, #dc2626)'],
+    done: ['Done', 'var(--success, #15803d)'],
+    plan: ['Plan now', 'var(--warning, #b45309)'],
+  };
+  Object.entries(data.sideLabels || {}).forEach(([k, v]) => { SIDES[k][0] = v; });
+  // Icons from Lucide (ISC licence): user-round, monitor, server, users, circle-help, circle-check, pencil
+  const ICONS = {
+    mine: '<circle cx="12" cy="8" r="5"/><path d="M20 21a8 8 0 0 0-16 0"/>',
+    fe: '<rect width="20" height="14" x="2" y="3" rx="2"/><path d="M8 21h8M12 17v4"/>',
+    be: '<rect width="20" height="8" x="2" y="2" rx="2"/><rect width="20" height="8" x="2" y="14" rx="2"/><path d="M6 6h.01M6 18h.01"/>',
+    other: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87M16 3.13a4 4 0 0 1 0 7.75"/>',
+    none: '<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3M12 17h.01"/>',
+    done: '<circle cx="12" cy="12" r="10"/><path d="m9 12 2 2 4-4"/>',
+    plan: '<path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/>',
+  };
+  const icon = side => {
+    const i = document.createElement('span');
+    i.className = 'dg-icon';
+    i.style.setProperty('--c', SIDES[side][1]);
+    i.title = SIDES[side][0];
+    i.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true">${ICONS[side]}</svg>`;
+    return i;
+  };
+  const NS = 'http://www.w3.org/2000/svg';
+  const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+  const link = (text, url) => {
+    if (!url) return el('span', '', text);
+    const a = el('a', '', text);
+    a.href = url; a.target = '_blank'; a.rel = 'noopener';
+    return a;
+  };
+  const mean = a => (a.length ? a.reduce((s, v) => s + v, 0) / a.length : null);
+  const statusClass = s => (/progress/i.test(s) ? 'progress' : /review|qa/i.test(s) ? 'review' : /done|closed/i.test(s) ? 'done' : '');
+
+  // Header: date and legend
+  const head = root.querySelector('.dg-head');
+  head.append(el('strong', '', `${data.stages ? 'Build order, as of' : 'As of'} ${data.asOf}`));
+  const used = new Set(data.nodes.flatMap(n => [n.side, statusClass(n.status) === 'done' && 'done', n.plan && 'plan']));
+  if (data.stages) {
+    const item = el('span', 'dg-legend');
+    item.append(el('span', 'dg-step', '1'), 'Order to build in');
+    head.append(item);
+  }
+  for (const [side, [label]] of Object.entries(SIDES)) {
+    if (!used.has(side)) continue;
+    const item = el('span', 'dg-legend');
+    item.append(icon(side), label);
+    head.append(item);
+  }
+  for (const [cls, label] of [['', 'blocks (Jira)'], ['tie', 'weaker tie']]) {
+    const item = el('span', 'dg-legend');
+    item.append(el('span', `dg-line ${cls}`), label);
+    head.append(item);
+  }
+  head.append(el('span', '', 'Click a ticket to trace its chain.'));
+  const finder = el('label', 'dg-find');
+  const input = el('input');
+  input.type = 'search';
+  input.placeholder = 'Find by key, title, owner or PR';
+  input.title = 'Separate several with commas. Enter traces the first match.';
+  input.setAttribute('aria-label', 'Find tickets');
+  const count = el('span');
+  finder.append(input, count);
+  finder.addEventListener('click', ev => ev.stopPropagation());
+  head.append(finder);
+
+  // Graph model
+  const nodes = {};
+  data.nodes.forEach(n => { nodes[n.key] = { ...n, ins: [], outs: [], up: [], down: [] }; });
+  data.edges.forEach(e => { nodes[e.from].outs.push(e); nodes[e.to].ins.push(e); });
+  const staged = data.stages ? Object.values(nodes).filter(n => n.stage != null) : [];
+  const linked = Object.values(nodes).filter(n => n.ins.length || n.outs.length || staged.includes(n));
+  const loose = Object.values(nodes).filter(n => !linked.includes(n));
+  const shown = [...linked, ...loose];
+
+  const depth = {};
+  let stageCols = [];
+  if (data.stages) {
+    // Build order: each stage gets its own columns, and a ticket sits after the tickets in its stage that it waits on
+    const sub = {};
+    const inStage = key => {
+      if (key in sub) return sub[key];
+      sub[key] = 0; // a cycle: break it rather than loop
+      const n = nodes[key];
+      return (sub[key] = Math.max(0, ...n.ins.filter(e => nodes[e.from].stage === n.stage).map(e => 1 + inStage(e.from))));
+    };
+    staged.forEach(n => inStage(n.key));
+    let col = 0;
+    stageCols = data.stages.map((_, s) => {
+      const c = [col, col + Math.max(0, ...staged.filter(n => n.stage === s).map(n => sub[n.key]))];
+      col = c[1] + 1;
+      return c;
+    });
+    staged.forEach(n => { depth[n.key] = stageCols[n.stage][0] + sub[n.key]; });
+    // A ticket outside the order sits just before the first ticket that waits on it, else just after the last one it waits on
+    const placing = new Set();
+    const place = key => {
+      if (key in depth) return depth[key];
+      if (placing.has(key)) return 0;
+      placing.add(key);
+      const n = nodes[key];
+      return (depth[key] = n.outs.length ? Math.min(...n.outs.map(e => place(e.to))) - 1 : 1 + Math.max(...n.ins.map(e => place(e.from))));
+    };
+    linked.forEach(n => place(n.key));
+    const lo = Math.min(...linked.map(n => depth[n.key]));
+    linked.forEach(n => { depth[n.key] -= lo; });
+    stageCols.forEach(c => { c[0] -= lo; c[1] -= lo; });
+  } else {
+    // Layers: longest path from a source; a source sits one layer before the first ticket that relies on it
+    const visiting = new Set();
+    const deep = key => {
+      if (key in depth) return depth[key];
+      if (visiting.has(key)) return 0; // a cycle: break it rather than loop
+      visiting.add(key);
+      const n = nodes[key];
+      return (depth[key] = n.ins.length ? 1 + Math.max(...n.ins.map(e => deep(e.from))) : 0);
+    };
+    linked.forEach(n => deep(n.key));
+    linked.forEach(n => { if (!n.ins.length) depth[n.key] = Math.max(0, Math.min(...n.outs.map(e => depth[e.to])) - 1); });
+  }
+  // An edge that runs against the order can't be drawn left to right, so it's listed under the page instead
+  const against = data.edges.filter(e => depth[e.from] >= depth[e.to]);
+  data.edges = data.edges.filter(e => !against.includes(e));
+  against.forEach(e => { nodes[e.from].outs = nodes[e.from].outs.filter(x => x !== e); nodes[e.to].ins = nodes[e.to].ins.filter(x => x !== e); });
+  const layers = [];
+  linked.forEach(n => { n.layer = depth[n.key]; (layers[n.layer] ??= []).push(n); });
+  for (let l = 0; l < layers.length; l++) layers[l] ??= [];
+
+  // An edge that skips layers gets an empty slot in each layer it crosses, so it runs between cards, not behind them
+  data.edges.forEach(e => {
+    const a = nodes[e.from], b = nodes[e.to];
+    e.chain = [a];
+    for (let l = a.layer + 1; l < b.layer; l++) {
+      const slot = { slot: true, layer: l, h: SLOT_H, up: [], down: [] };
+      layers[l].push(slot);
+      e.chain.push(slot);
+    }
+    e.chain.push(b);
+    for (let i = 1; i < e.chain.length; i++) { e.chain[i - 1].down.push(e.chain[i]); e.chain[i].up.push(e.chain[i - 1]); }
+  });
+
+  // Order each layer by where its neighbours sit, sweeping both ways, to cut crossings
+  const index = () => layers.forEach(L => L.forEach((v, i) => { v.i = (i + 0.5) / L.length; }));
+  for (let round = 0; round < 6; round++) {
+    index();
+    for (let l = 1; l < layers.length; l++) { layers[l].forEach(v => { v.w = mean(v.up.map(u => u.i)) ?? v.i; }); layers[l].sort((p, q) => p.w - q.w); index(); }
+    for (let l = layers.length - 2; l >= 0; l--) { layers[l].forEach(v => { v.w = mean(v.down.map(u => u.i)) ?? v.i; }); layers[l].sort((p, q) => p.w - q.w); index(); }
+  }
+
+  // Cards, measured before they're placed
+  const looseEl = root.querySelector('.dg-loose');
+  root.querySelector('.dg-loose-head').hidden = !loose.length;
+  shown.forEach(n => {
+    n.done = statusClass(n.status) === 'done';
+    const card = el('div', `dg-card ${n.key === data.center ? 'center' : ''} ${n.done ? 'done' : ''}`);
+    card.style.width = `${CARD_W}px`;
+    const key = el('div', 'dg-key');
+    const id = el('span');
+    id.append(icon(n.side), link(n.key, data.ticketUrl && data.ticketUrl.replace('{key}', n.key)));
+    key.append(id);
+    if (n.prs?.length) {
+      const prs = el('span', 'dg-pr');
+      n.prs.forEach(pr => prs.append(link(pr.label, pr.url)));
+      key.append(prs);
+    }
+    const meta = el('div', 'dg-meta', `${n.owner} · `);
+    if (n.done) meta.append(icon('done'));
+    meta.append(el('span', `dg-status ${statusClass(n.status)}`, n.status));
+    card.append(key, el('div', 'dg-title', n.title), meta);
+    if (n.flag) card.append(el('div', 'dg-flag', n.flag));
+    if (n.note) card.append(el('div', 'dg-note', n.note));
+    if (n.plan) { const plan = el('div', 'dg-plan'); plan.append(icon('plan'), el('span', '', n.plan)); card.append(plan); }
+    if (n.step != null) card.append(el('span', 'dg-step', String(n.step)));
+    card.addEventListener('click', ev => { ev.stopPropagation(); if (ev.target.closest('a')) return; focus(focused === n.key ? null : n.key); });
+    (linked.includes(n) ? canvas : looseEl).append(card);
+    n.card = card;
+    n.h = card.offsetHeight;
+  });
+
+  // Stage headers and their bands, measured now and placed with the columns
+  const PAD = data.stages ? 12 : 0;
+  const stageEls = (data.stages || []).map((s, i) => {
+    const band = el('div', `dg-band ${i % 2 ? '' : 'shade'}`);
+    const head = el('div', 'dg-stage');
+    head.append(el('b', '', s.label));
+    if (s.note) head.append(el('span', '', s.note));
+    head.style.width = `${CARD_W + 2 * PAD}px`;
+    canvas.prepend(band);
+    canvas.append(head);
+    return { band, head };
+  });
+  let HEAD = 0, height = 0;
+
+  // Heights: pull each card or slot towards its neighbours, keeping the layer's order and spacing
+  const centre = v => v.y + v.h / 2;
+  const pack = (L, want) => {
+    const blocks = [];
+    L.forEach(v => {
+      let b = { vs: [v], off: [0], h: v.h, sum: want(v) - v.h / 2, n: 1 };
+      while (blocks.length) {
+        const p = blocks[blocks.length - 1];
+        if (p.sum / p.n + p.h + GAP_Y <= b.sum / b.n) break;
+        const shift = p.h + GAP_Y;
+        b.vs.forEach((x, i) => { p.vs.push(x); p.off.push(b.off[i] + shift); });
+        p.sum += b.sum - shift * b.n; p.n += b.n; p.h = shift + b.h;
+        blocks.pop(); b = p;
+      }
+      blocks.push(b);
+    });
+    blocks.forEach(b => { const top = b.sum / b.n; b.vs.forEach((v, i) => { v.y = top + b.off[i]; }); });
+  };
+  // Measured on every layout: a frame that isn't laid out yet gives every card a height of 0
+  function place() {
+  HEAD = stageEls.length ? Math.max(...stageEls.map(s => s.head.offsetHeight)) + 18 : 0;
+  linked.forEach(n => { n.h = n.card.offsetHeight; });
+  layers.forEach(L => { let y = 0; L.forEach(v => { v.y = y; y += v.h + GAP_Y; }); });
+  for (let round = 0; round < 8; round++) {
+    for (let l = 1; l < layers.length; l++) pack(layers[l], v => mean(v.up.map(centre)) ?? centre(v));
+    for (let l = layers.length - 2; l >= 0; l--) pack(layers[l], v => mean(v.down.map(centre)) ?? centre(v));
+  }
+  layers.forEach(L => pack(L, v => mean([...v.up, ...v.down].map(centre)) ?? centre(v)));
+  const all = layers.flat();
+  const top = Math.min(...all.map(v => v.y));
+  all.forEach(v => { v.y += HEAD - top; });
+  height = Math.max(...all.map(v => v.y + v.h));
+  linked.forEach(n => { n.card.style.top = `${n.y}px`; });
+  }
+
+  // Widths and edges, redrawn when the frame resizes
+  const edgeEls = [];
+  function layout() {
+    place();
+    svg.querySelectorAll('path.e, text').forEach(x => x.remove());
+    edgeEls.length = 0;
+    // Labels first: each gap is only as wide as its longest label plus room for the curve
+    const gaps = layers.map(() => GAP_X_MIN);
+    data.edges.forEach(e => {
+      const label = e.label || (e.kind === 'blocks' ? 'blocks' : '');
+      e.t = null; e.labelW = 0;
+      if (label) {
+        e.t = document.createElementNS(NS, 'text');
+        e.t.textContent = label;
+        e.t.setAttribute('class', `${e.label ? '' : 'blocks'} ${nodes[e.from].done ? 'done' : ''}`);
+        svg.append(e.t);
+        e.labelW = e.t.getComputedTextLength();
+      }
+      const l = nodes[e.from].layer;
+      gaps[l] = Math.min(GAP_X_MAX, Math.max(gaps[l], e.labelW + 16 + CURVE));
+    });
+    let left = PAD;
+    const xs = layers.map((L, l) => { const x = left; L.forEach(v => { v.x = x; }); left += CARD_W + gaps[l]; return x; });
+    linked.forEach(n => { n.card.style.left = `${n.x}px`; });
+    canvas.style.width = `${left - gaps[layers.length - 1] + PAD}px`;
+    canvas.style.height = `${height + 4}px`;
+    stageEls.forEach(({ band, head }, s) => {
+      const x = xs[stageCols[s][0]] - PAD, w = xs[stageCols[s][1]] + CARD_W + PAD - x;
+      Object.assign(head.style, { left: `${x}px`, width: `${w}px` });
+      Object.assign(band.style, { left: `${x}px`, width: `${w}px`, height: `${height + 4}px` });
+    });
+    // Spread each card's ports down its side, ordered by the height of the other end
+    const ports = (n, list, nextOf) => {
+      const sorted = [...list].sort((p, q) => centre(nextOf(p)) - centre(nextOf(q)));
+      return e => n.y + (n.h * (sorted.indexOf(e) + 1)) / (sorted.length + 1);
+    };
+    const outY = {}, inY = {};
+    linked.forEach(n => {
+      outY[n.key] = ports(n, n.outs, e => e.chain[1]);
+      inY[n.key] = ports(n, n.ins, e => e.chain[e.chain.length - 2]);
+    });
+    const curve = (x1, y1, x2, y2) => { const m = (x2 - x1) / 2; return ` C${x1 + m},${y1} ${x2 - m},${y2} ${x2},${y2}`; };
+    data.edges.forEach(e => {
+      const a = nodes[e.from], b = nodes[e.to];
+      let x = a.x + CARD_W, y = outY[e.from](e);
+      const t = e.t;
+      const run = t ? Math.min(e.labelW + 16, gaps[a.layer] - CURVE) : 12;
+      if (t) { t.setAttribute('x', x + 8); t.setAttribute('y', y - 4); }
+      let d = `M${x},${y} H${x + run}`;
+      x += run;
+      e.chain.slice(1, -1).forEach(slot => {
+        const sy = slot.y + SLOT_H / 2;
+        d += curve(x, y, slot.x, sy) + ` H${slot.x + CARD_W}`;
+        x = slot.x + CARD_W; y = sy;
+      });
+      d += curve(x, y, b.x - 2, inY[e.to](e));
+      const p = document.createElementNS(NS, 'path');
+      p.setAttribute('d', d);
+      p.setAttribute('class', `e ${e.kind === 'tie' ? 'tie' : ''} ${a.done ? 'done' : ''}`);
+      p.setAttribute('marker-end', 'url(#dg-arrow)');
+      svg.prepend(p);
+      edgeEls.push({ e, p, t });
+    });
+    focus(focused);
+    search();
+  }
+
+  // Find: cards whose key, title, owner or PR contain any of the comma-separated terms, and the edges that touch them
+  let hits = [];
+  function search() {
+    const terms = input.value.toLowerCase().split(',').map(s => s.trim()).filter(Boolean);
+    const text = n => [n.key, n.title, n.owner, ...(n.prs || []).map(pr => pr.label)].join(' ').toLowerCase();
+    hits = terms.length ? shown.filter(n => terms.some(t => text(n).includes(t))) : [];
+    const on = new Set(hits.map(n => n.key));
+    root.classList.toggle('search', terms.length > 0);
+    shown.forEach(n => n.card.classList.toggle('hit', on.has(n.key)));
+    edgeEls.forEach(({ e, p, t }) => {
+      const near = on.has(e.from) || on.has(e.to);
+      p.classList.toggle('near', near);
+      if (t) t.classList.toggle('near', near);
+    });
+    count.textContent = terms.length ? `${hits.length} of ${shown.length}` : '';
+  }
+  input.addEventListener('input', () => {
+    focus(null);
+    search();
+    if (hits.some(n => n.x != null)) scroller.scrollTo({ left: Math.min(...hits.filter(n => n.x != null).map(n => n.x)) - 24, behavior: 'smooth' });
+  });
+  input.addEventListener('keydown', ev => { if (ev.key === 'Enter' && hits.length) focus(hits[0].key); });
+
+  // Focus: the picked ticket, everything upstream of it and everything downstream
+  let focused = null;
+  function reach(key, dir) {
+    const seen = new Set(), stack = [key];
+    while (stack.length) {
+      const k = stack.pop();
+      for (const e of dir === 'up' ? nodes[k].ins : nodes[k].outs) {
+        const next = dir === 'up' ? e.from : e.to;
+        if (!seen.has(next)) { seen.add(next); stack.push(next); }
+      }
+    }
+    return seen;
+  }
+  function focus(key) {
+    focused = key;
+    root.classList.toggle('focus', !!key);
+    const up = key ? reach(key, 'up') : new Set(), down = key ? reach(key, 'down') : new Set();
+    const chainUp = new Set([...up, key]), chainDown = new Set([...down, key]);
+    shown.forEach(n => {
+      n.card.classList.toggle('on', !!key && (chainUp.has(n.key) || down.has(n.key)));
+      n.card.classList.toggle('picked', n.key === key);
+    });
+    edgeEls.forEach(({ e, p, t }) => {
+      const on = !!key && ((up.has(e.from) && chainUp.has(e.to)) || (chainDown.has(e.from) && down.has(e.to)));
+      p.classList.toggle('on', on);
+      p.setAttribute('marker-end', on ? 'url(#dg-arrow-on)' : 'url(#dg-arrow)');
+      if (t) t.classList.toggle('on', on);
+    });
+  }
+  root.addEventListener('click', () => focus(null));
+
+  // Notes under the graph (HTML the skill writes; text from a ticket is escaped first)
+  const aside = root.querySelector('.dg-aside');
+  (data.aside || []).forEach(line => { const p = el('p'); p.innerHTML = line; aside.append(p); });
+  if (against.length) {
+    const p = el('p');
+    const name = key => `${key} (${nodes[key].title})`;
+    const verb = e => (e.kind === 'blocks' ? 'blocks' : `ties to${e.label ? ` (${e.label})` : ''}`);
+    p.append(el('b', '', 'Against the order: '), against.map(e => `${name(e.from)} ${verb(e)} ${name(e.to)}, but doesn't come before it here`).join('. ') + '.');
+    aside.append(p);
+  }
+
+  new ResizeObserver(layout).observe(scroller);
+  document.fonts?.ready.then(layout);
+  layout();
+})();
+</script>
+</body>
+</html>
