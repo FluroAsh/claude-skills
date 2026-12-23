@@ -26,6 +26,7 @@ import svglib  # noqa: E402
 
 
 def load(path):
+    sys.path.insert(1, str(path.parent))  # so a definition can import its collection's _helper.py
     spec = importlib.util.spec_from_file_location(path.stem.replace("-", "_"), path)
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
@@ -67,6 +68,9 @@ def main():
             print(f"{coll.name}/{f.name} -> {out}")
             continue
         mod = load(f)
+        if not hasattr(mod, "build"):
+            print(f"skipped {f}: only a plan so far")
+            continue
         out.mkdir(parents=True, exist_ok=True)
         target, warnings = mod.build().save(out, mod.NAME)
         warned |= bool(warnings)

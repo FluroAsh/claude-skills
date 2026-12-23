@@ -6,16 +6,17 @@ Design each visual for its own subject. The guide fixes the things that keep you
 
 1. Write the one thing the reader should see before they read any label.
 2. Ask what the subject is like: a place, a cable, a queue, a journey, a fork, a stack, a budget running down. Real objects can be drawn as themselves. For abstract subjects, let position, length, area or thickness stand for the thing that varies.
-3. Sketch two or three different compositions in your head and take the one that shows step 1 fastest.
+3. Sketch two or three different compositions and take the one that shows step 1 fastest.
 4. Try the swap test: if the picture would work for another subject once you changed the labels, it's too generic, so go back to step 2.
 
 Boxes and arrows suit parts that really are interchangeable nodes, such as services calling each other. A table suits facts people look up or compare cell by cell. Use either when it's the best form for this subject.
 
-Don't open an earlier visual to copy its layout. Open one only for its facts or for a technique.
+Lay each visual out for its own subject. Earlier ones are for facts, techniques and shared drawings, such as a rack or a building.
 
 ## Compose it
 
-- One element is clearly the largest or brightest, and it's the answer to step 1. Everything else is quieter.
+- One element is clearly the largest or brightest, and it's the answer to step 1. When the answer is a state (paid, expired), write that word in the largest type. Everything else is quieter, props such as buildings and cables included.
+- Read it one way, left to right or top to bottom, ending on the answer. When someone does two things in one place, put both steps there, so no arrow has to double back.
 - Put labels on or beside the thing they name. Add a legend only for a colour or line style that can't be labelled in place.
 - Show what differs and draw what stays the same once.
 - Join related ideas in one picture before adding a second. Two pictures should look different when they answer different questions.
@@ -52,6 +53,8 @@ Look at the rendered image at the size the reader gets.
 
 - Does the finding from step 1 come through before you read the labels?
 - Does it pass the swap test?
+- Does a caption explain something the drawing could show?
+- Is the main thing drawn small, or is there a large empty area?
 - Is every icon the right one for its thing, and named?
 - Is any text clipped, crossed by a line or touching an edge?
 - Is there anything you could remove without losing a fact?
