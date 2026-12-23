@@ -11,7 +11,7 @@ Input: a PR URL (`https://github.com/<owner>/<repo>/pull/<n>`). Output: **the re
 - **In T3 Code** (its `mcp__t3-code__*` tools are present) the page is shown in the thread with `html_render`, so I read it without opening a browser.
 - **Anywhere else** it is a private Artifact page, followed by a terminal summary that gives me the verdict and the link. Shape: [`examples/terminal-summary.md`](examples/terminal-summary.md).
 
-This is read-only. Leave the PR alone: no comments, reviews, labels or pushes. I post the approval comment myself. Never check out a branch in any working checkout either.
+This is read-only. Leave the PR alone: no comments, reviews, labels or pushes. I post the approval comment myself. Never check out a branch in any working checkout either. The one exception is the review worktree T3 makes for this thread (step 1).
 
 **Examples.** [`examples/`](examples/README.md) holds worked sections from real reviews (a CI-pipeline fix and a small UI fix) and one whole page as shown in a T3 thread, with invented content. Read the ones that match the PR before writing. They're a guide to shape, density and tone. Don't copy them: every PR needs its own picture, headings and words.
 
@@ -51,6 +51,12 @@ AC and check status use ✅ met or passing · ⚠️ partly, or unproven until l
 **Fit the size of the PR.** A one-concern PR gets a sentence where a big one gets a table: no numbered steps for one change, no empty Standards table. A section with nothing in it becomes one line saying why ("No app route: runs in CI"), never an empty table.
 
 ## 1. Gather
+
+**Review worktree (T3 Code only).** A review thread gets its own worktree at the PR's head, so the local file links match the code under review and the PR can be run. Do this before anything else. Skip it as a subagent, because the worktree belongs to the parent thread.
+
+1. Call `t3_worktree_status`. If `attached` is true, stay in that worktree and go to step 3.
+2. If `attached` is false, call `t3_worktree_handoff` with `branch: "t3/review-pr-<N>"`, `baseRef: "<the PR's base branch>"`, `startFromOrigin: true` and a `continuationPrompt` that names this skill and the PR URL and repeats any limits the first prompt set. End the turn there: the review starts when the thread resumes. If the handoff fails, say so in one line and review from the current checkout.
+3. On a `t3/review-pr-<N>` branch, compare `git rev-parse HEAD` with the PR's `headRefOid`. A project setup script may have moved it already. If it differs and `git status --porcelain` is empty, run `git fetch origin pull/<N>/head && git reset --hard FETCH_HEAD`. Never reset any other branch: someone may be working there.
 
 **Shell.** Keep refs in a variable and always write `"${H}:<path>"`, with braces. In zsh, `$H:t`, `$H:l` and `$H:a` are path modifiers and silently mangle the ref. Call git as `/usr/bin/git` or with `GIT_DIR` set if a shell wrapper intercepts `git`.
 
@@ -166,7 +172,7 @@ First find out whether the thread is full-access: send a one-image test page to 
 Don't embed screenshots as base64 in an inline page. A size that's safe to type comes out blurry, and one mistyped character breaks the image. When the thread isn't full-access, say so once in the reply: switching it to full access gives a sharper page.
 
 - **Comments to post.** Each is a `.post` block with a **Copy** button and a `<pre>` with `user-select: all`. The script in `chat-page.html` copies the text, and leaves it selected if the frame blocks the clipboard, so a click on the text still works without it.
-- **File links.** T3 hands a link clicked on the page to its chat link handler. A PR Files changed anchor (see Link everything) opens T3's PR view at the file and lines, as long as Settings › Integrations › "Open pull requests in T3 Code" is on, which is the default. Any other link opens in a browser: the page passes only `http(s)` links to T3, and no link from it reaches the file viewer. So in the reply, give each line the page links in a file the PR doesn't touch (a 🔴 or 🟠 finding, or a line a nit points at) as a markdown link to the absolute path in the local checkout, with the line after a colon: `[useDiagramHostedPorts.ts:90](/Users/me/repo/apps/portal/src/composables/useDiagramHostedPorts.ts:90)`. T3 opens those in its file viewer. The checkout stays where it is (never check out the PR branch), so when it isn't at the head SHA, say which commit it's at and that the line numbers may be off.
+- **File links.** T3 hands a link clicked on the page to its chat link handler. A PR Files changed anchor (see Link everything) opens T3's PR view at the file and lines, as long as Settings › Integrations › "Open pull requests in T3 Code" is on, which is the default. Any other link opens in a browser: the page passes only `http(s)` links to T3, and no link from it reaches the file viewer. So in the reply, give each line the page links in a file the PR doesn't touch (a 🔴 or 🟠 finding, or a line a nit points at) as a markdown link to the absolute path in the local checkout, with the line after a colon: `[useDiagramHostedPorts.ts:90](/Users/me/repo/apps/portal/src/composables/useDiagramHostedPorts.ts:90)`. T3 opens those in its file viewer. Use the review worktree's path. If the thread has no review worktree, leave its checkout where it is, and when that isn't at the head SHA, say which commit it's at and that the line numbers may be off.
 - **The reply** under the page holds only what the page couldn't, as in the table above. No summary.
 
 ### Anywhere else: publish an Artifact
