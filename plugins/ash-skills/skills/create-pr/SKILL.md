@@ -18,6 +18,7 @@ The description is for a reviewer who knows the codebase and has the diff open: 
 2. `git fetch origin {base}`, then `git log origin/{base}..HEAD --oneline` and `git diff origin/{base}...HEAD --stat`, so the description matches what GitHub will compare against. Read the diff itself only where the commits don't explain the change.
 3. `gh pr view --json url,title,body` — if a PR already exists for this branch, update it in Step 4 instead of creating one.
 4. Ticket id: taken from the branch name (e.g. `feature/PROJ-123-add-trending-badge`) or given by the user. Never invent one or use a placeholder (`PROJ-xxxxx`, `NO-TICKET`, `N/A`).
+5. Acceptance criteria: when there is a ticket, read it (get issue, e.g. `getJiraIssue`) and take its Acceptance Criteria section as written. Step 3 puts it in a collapsed block. Skip this when the ticket has no ACs or the Atlassian MCP isn't connected.
 
 ## Step 1a — Extra context, only when the description needs it
 
@@ -28,7 +29,7 @@ The commits and diff are the default source. Reach for Jira, Confluence or other
 - **The change is stacked on, depends on, or revisits an earlier PR** — `gh pr view {number|branch} --json title,body,url,state`; to find past PRs for the same ticket, `gh pr list --state all --search "{TICKET}" --json number,title,url,state`.
 - **The ticket points to a Confluence page that defines the behaviour being implemented** (a spec or design doc, not a general wiki link) — read that page (e.g. `getConfluencePage`), and take only the section that applies.
 
-Use what you read to sharpen the summary and the bullets, and to link related tickets and PRs. Don't paste ticket or page content into the body. If the Atlassian MCP isn't connected, carry on without it.
+Use what you read to sharpen the summary and the bullets, and to link related tickets and PRs. Don't paste ticket or page content into the body; the acceptance criteria from Step 1 are the one exception. If the Atlassian MCP isn't connected, carry on without it.
 
 ## Step 2 — Title
 
@@ -56,7 +57,7 @@ The repo's PR template is the base every description is built on; this skill's s
 {Only non-obvious engineering context: an environment caveat, a side effect, a migration step. Optional.}
 ```
 
-Everything the skill adds sits under the template's description heading, in this order: ticket heading, summary, What changed, Worth a close look, the optional sections below, Notes, then the collapsed complementary material. The template's other headings follow as the template has them.
+Everything the skill adds sits under the template's description heading, in this order: ticket heading, summary, What changed, Worth a close look, the optional sections below, Notes, then the collapsed acceptance criteria and complementary material. The template's other headings follow as the template has them.
 
 **Worth a close look** is what replaces a file list: 1–3 bullets that send the reviewer to where the risk is (timing, a shared API, an edge case the tests lean on). Name just enough code to find it. Leave it out for a change with nothing subtle in it.
 
@@ -64,7 +65,8 @@ Optional sections, each only when it earns its place, in this order after **Wort
 
 - **Impact** (name it for what's affected, e.g. "Analytics impact"): keep it visible, since QA tests from it. A table, when the change alters what other people see or rely on (UI states, analytics, an API, config) across several cases. One row per case, with Before and After columns against the base branch.
 - **Decisions**: the calls a reviewer might question, as a table (`Decision | Why`), one short line of reasoning each. Not every choice made while building. Rationale isn't something to test, so it usually belongs in the collapsed block at the end; keep it visible only when the PR is mainly a design choice.
-- **Testing**: one or two sentences on what the tests prove and anything checked by hand, and where. When the template has a testing section, this goes there instead, under its checkboxes, and not under the description too.
+- **Testing**: one or two sentences on what the tests prove and anything checked by hand, and where. When the template has a testing section, this goes there instead, under its checkboxes, and not under the description too. Any detail beyond those sentences, such as a table of manual checks and their results, goes in a collapsed `<details>` (summary "Manual checks") under them, never on the description outright.
+- **Acceptance criteria**: whenever Step 1 found them, in a collapsed `<details>` (summary "Acceptance criteria"), with a line linking the ticket and the ACs as the ticket words them: each AC heading, then its Given / When / Then bullets. Don't reword, merge or tick them off.
 - **Complementary material** last, in a collapsed `<details>` with a plain summary line named for its content ("Edge cases and follow-ups"), not for an audience: out of scope, follow-ups, and secondary detail. It's there for whoever wants it but isn't the first thing a reviewer reads.
 
 ### Match the shape to the PR
@@ -99,7 +101,7 @@ Part of an initiative or larger project (a PR in a series under one epic, like t
 - **No test file lists, QA scripts or verification checklists.** Testing notes say what is covered, not how to rerun it.
 - Omit the ticket heading when there is no ticket (use the bare key as the heading when the Jira site isn't known), and any of this skill's sections with nothing in it. A template's own headings stay.
 - Stacked PR (the base is another feature branch): link the parent PR, found with `gh pr list --head {base} --json url`, not the branch.
-- **Screenshots are evidence.** Any change a user can see gets them, bug fixes and copy changes included: before and after for a fix or a changed screen, each state for a feature (flag on and off, empty, error). Crop each one to the change, tighter the smaller it is, as `pr-screenshots` sets out; a reused manual-testing capture is no exception. A one-line caption under each says what to look at. They're the reviewer's and QA's visual reference, so short descriptions still carry them. Only a change with nothing on screen (logic, analytics, CI, types, tests) says "No visual change".
+- **Screenshots are evidence.** Any change a user can see gets them, bug fixes and copy changes included: before and after for a fix or a changed screen, each state for a feature (flag on and off, empty, error). Show only the screens this PR changes: leave out pages it doesn't touch, even ones that confirm the change matches them (say that in a sentence instead). Mocked or extra states can go in a collapsed `<details>`, one shot per distinct state, never two that look the same. Crop each one to the change, tighter the smaller it is, as `pr-screenshots` sets out; a reused manual-testing capture is no exception. A one-line caption under each says what to look at. They're the reviewer's and QA's visual reference, so short descriptions still carry them. Only a change with nothing on screen (logic, analytics, CI, types, tests) says "No visual change".
 - `gh` cannot upload images. If a screenshot skill is installed, use it to capture and attach them; otherwise leave the screenshots heading in place (the template's, or a `### Screenshots` you add) with the captions as placeholders, and tell the user which shots to drag in on GitHub.
 - Domain terms: if a glossary skill for the company's domain is installed, use product and domain terms as it defines them.
 
