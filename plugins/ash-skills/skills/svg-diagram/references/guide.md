@@ -7,6 +7,7 @@ source should read like the picture.
 | File | What it does |
 |---|---|
 | `svglib.py` | Palette (semantic colour classes, light and dark), boxes, arrows, label pills, legends, `grid` and `panel` for small multiples, a rough text-fit check and the a11y wrapper |
+| `parts.py` | Ready-drawn parts to pass to `d.add()`: `browser`, `server`, `rack`, `data_centre`, `office`, `cloud`, `drum`, `socket`, `wire`, `winding` |
 | `<diagrams>/<collection>/<name>.py` | One diagram: `NAME` (the .svg file name) and `build()`. `<diagrams>` is `--diagrams DIR` or `DIAGRAMS_DIR`, else `diagrams/` beside `build.py` (examples only) |
 | `<diagrams>/<collection>/_config.py` | `OUT_DIR`, where the collection's SVGs live |
 | `build.py` | Runs the definitions and writes the SVGs |
@@ -17,7 +18,7 @@ Point a collection's `OUT_DIR` at the vault's attachments folder, so a note embe
 
 ## Add a diagram
 
-1. Find the form with `style-guide.md`, then create `<diagrams>/<collection>/<name>.py` and set `NAME = "<name>.svg"`. The files in `diagrams/examples/` show the API.
+1. Write the plan ("Making a diagram" in `SKILL.md`) as the docstring of `<diagrams>/<collection>/<name>.py`, then set `NAME = "<name>.svg"`. The files in `diagrams/examples/` show the API.
 2. Write `LABEL`: the full text alternative, saying what connects to what. It becomes the
    `aria-label` and `<title>`.
 3. Place things with `box`, `edge`, `label`, `frame`, `text` and `legend`, or pass any SVG markup to `d.add()` for shapes they don't cover. Use the palette variables in your own markup. Colour by meaning (table below).
@@ -37,6 +38,8 @@ Point a collection's `OUT_DIR` at the vault's attachments folder, so a note embe
    Modifiers: `dashed`, `surface`, `strong`, `ghost` (a `<g>`), `solid` (frames). Don't name a
    class after a Tailwind utility (`outline`, `border`, `hidden`…): Tailwind's browser build styles
    any such class it finds in the page.
+
+   `import parts` gives you ready-drawn buildings, racks and clouds (`references/parts.png`). Pass `css=parts.CSS` to `Diagram`, with your own rules added after it: it colours the parts, sets the larger text sizes (`h1`, `h2`, `cap`, `m`) and has the classes to match your own shapes to them. `example-private-link.py` shows it. When a second diagram needs a drawing of yours, move it to a helper module in the collection whose name starts with `_`.
 4. Label colours in place. Add a legend for a colour you can't label there.
 
 ## Small multiples
