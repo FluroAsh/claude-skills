@@ -1,9 +1,11 @@
 ---
 name: daily-work-wrap
-description: Quick daily catch-up for the Obsidian weekly log — drafts today's entry from git, GitHub, Slack, Jira (and Sunsama, if available) when you forgot to track during the day.
+description: Quick daily catch-up for the Obsidian weekly log — drafts the day's entry from git, GitHub, Slack, Jira (and Sunsama, if available) when you forgot to track during the day, then fills in that day's Sunsama calendar from the same evidence. Takes an optional day (`yesterday`, a weekday or `YYYY-MM-DD`).
 ---
 
 End-of-day catch-up for the weekly work log in the user's Obsidian vault. This is the lightweight, single-day version of the `weekly-work-wrap` skill — use it any day you forgot to log as you went, not just Friday.
+
+It wraps today unless the user names a day (`yesterday`, a weekday such as `monday`, or `YYYY-MM-DD`). Below, "today" and `{date}` mean that day. Run late at night, "yesterday" still means the calendar day before, so check `date` before resolving it.
 
 ## Configuration
 
@@ -27,7 +29,7 @@ Resolved at runtime, not plugin config:
 
 ## Step 1 — Locate today's entry
 
-Calculate the Monday of the current week based on today's date, derive the log file path from the weekly logs folder and file naming above, and read it via the Obsidian CLI.
+Calculate the Monday of the week that holds today (the target day), derive the log file path from the weekly logs folder and file naming above, and read it via the Obsidian CLI.
 
 If the file doesn't exist, tell the user and stop — this skill assumes the week's log was already seeded (by the `weekly-work-wrap` skill the prior week).
 
@@ -67,12 +69,26 @@ Write the drafted bullets into today's section (respecting the Step 1 append/rep
 
 For only the tickets touched today (not the whole table), check current status via get issue (e.g. `getJiraIssue`). If it differs from the **This Weeks Tickets** table, update the table and mention the change. Skip tickets not touched today — full sync is the weekly skill's job.
 
-## Step 5 — Summary
+## Step 5 — Fill in the day in Sunsama
+
+Skip this step if the Sunsama MCP isn't connected, and say so in the summary.
+
+Run the `ash-skills:sunsama` skill's `--day {date}` mode with the evidence already gathered in Step 2; don't fetch it again. That skill owns the task format, the ladder ticks and the calendar rules, so follow it over anything here. The request to wrap the day is the go-ahead to apply its changes, including blocks in the past. In short:
+
+- Every block of work the evidence shows gets a timebox on that day's calendar, mapped to its ticket task. Create a task for work that had none (a bug raised that day, a ticket picked up from someone else).
+- Reviews become ticked subtasks on that day's `Code Reviews` task, one per PR.
+- Move lunch and other personal blocks to where the evidence puts them. Meetings keep their slot.
+- Tick ladder subtasks the evidence proves. Complete a task only when its work is finished; unfinished tickets stay open on today's list (the real today, not the wrapped day) with their blocks left on the wrapped day.
+
+Then read the day back (`sunsama://tasks/{date}` and `sunsama://calendar/events/{date}`) and check that every unfinished ticket is still open.
+
+## Step 6 — Summary
 
 Briefly confirm to the user:
 
 - What was written into today's entry
 - Any ticket status changes made
+- The Sunsama day as a table (time, block, evidence), the tasks created, and anything left alone and why
 - Reviews logged, and anything skipped: dismissed reviews, ambiguous Slack/DM threads, so the user can confirm or add them
 - Any items left unresolved because they were too vague to draft (so they know what to clarify before Friday's wrap-up)
 
@@ -81,5 +97,5 @@ Briefly confirm to the user:
 - **Humanize prose** — run drafted prose through `ash-skills:humanizer` (embedded mode) before showing or writing it. Keep names, numbers, links and this skill's format.
 - **Obsidian CLI first** for vault reads/writes (`obsidian vault='{VAULT_NAME}' ...`) — fall back to Read/Edit only if CLI fails
 - **Do not fabricate detail** — if there's no commit/note to support a bullet, ask rather than invent one
-- **Don't touch other sections** — this skill only writes today's daily entry (and, narrowly, today's ticket statuses). Leave Achievements, Goals, Brain Dump, AI-free Reflection, and next week's seeding alone; that's the `weekly-work-wrap` skill's job
+- **Don't touch other sections** — this skill only writes today's daily entry (and, narrowly, today's ticket statuses) in the log, plus that day's Sunsama tasks and calendar. Leave Achievements, Goals, Brain Dump, AI-free Reflection, and next week's seeding alone; that's the `weekly-work-wrap` skill's job
 - **Formatting** — no blank lines between list items, no trailing `-` after a ticket subheading
