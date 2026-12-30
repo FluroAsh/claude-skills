@@ -23,6 +23,7 @@ Lay each visual out for its own subject. Earlier ones are for facts, techniques 
 - Use space and alignment to group things. Add a border or a filled panel when it stands for something real, such as a building, a system or a boundary.
 - Write the heading as the finding ("Nothing is billed until the cable is in"), so the picture proves it.
 - Every shape and gradient says something about the subject.
+- When a scene stands in for something else (a story or an analogy), give each place its own silhouette, so the reader knows it before reading the label: a beach house on stilts, a barn with a silo, a tall terrace. Things that share a role share a colour, such as green for everything the reader owns.
 
 ## Use real icons
 
