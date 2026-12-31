@@ -32,6 +32,8 @@ Other skills cover nearby work: a diagram for a vault note is `svg-diagram`, and
 
 3. **Find the form.** Follow "Find the form" in the style guide for this question and these findings. One picture or block per idea; drop any that repeats another.
 
+   When the question is who owns, contains or connects to what, and a skill that draws story scenes for this product is installed, use it for the main picture. Draw the relationship as the scene, and put exact values, such as limits or permissions, in a small table under it. Request flows, code, ticket status and data keep the forms in the style guide.
+
 4. **Build** one self-contained HTML page (inline `<style>`, no external assets), following the style guide and the render rules below. Keep the source in the session scratchpad.
 
 5. **Preview and check.** Run `html_preview` with the HTML inline, then read the screenshot. Check every label and cell against its source from step 2 (a PR marked merged may still be open). Check that text fits its boxes, that every ticket, PR, thread and doc is a link with its description, that nothing is cut off, and run "Check it" in the style guide. Fix and preview again. Done when every cell is sourced and nothing clips.
